@@ -6,13 +6,13 @@ const Footer = () => {
       <div>
         © 2026 Data Admin. All rights reserved.
       </div>
-      <div className="flex items-center gap-4">
+      {/* <div className="flex items-center gap-4">
         <button className="hover:text-gray-800 transition">Privacy</button>
         <span className="text-gray-300">|</span>
         <button className="hover:text-gray-800 transition">Terms</button>
         <span className="text-gray-300">|</span>
         <button className="hover:text-gray-800 transition">Support</button>
-      </div>
+      </div> */}
     </footer>
   );
 };
