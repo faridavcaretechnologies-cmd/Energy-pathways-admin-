@@ -128,7 +128,7 @@ const DataUpload = () => {
       if (!response.ok) {
         throw new Error(
           (result && (result.message || result.messages)) ||
-            `Upload failed (HTTP ${response.status})`
+          `Upload failed (HTTP ${response.status})`
         );
       }
 
@@ -166,7 +166,7 @@ const DataUpload = () => {
         </div>
 
         {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-sm text-gray-400 self-start sm:self-auto">
+        {/* <div className="flex items-center gap-1.5 text-sm text-gray-400 self-start sm:self-auto">
           <span
             className="text-gray-500 hover:text-gray-700 cursor-pointer"
             onClick={() => navigate("/admin/dashboard")}
@@ -175,7 +175,7 @@ const DataUpload = () => {
           </span>
           <span className="text-gray-400">&gt;</span>
           <span className="text-gray-700 font-medium">Data Upload</span>
-        </div>
+        </div> */}
       </div>
 
       {/* Upload Data Card */}
@@ -252,23 +252,20 @@ const DataUpload = () => {
                   type="button"
                   onClick={() => handleSheetClick(sheet)}
                   title={`Open Update ${sheet} Data`}
-                  className={`group flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${
-                    isSelected
+                  className={`group flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${isSelected
                       ? "border-2 border-[#2563eb] bg-[#f0f6ff] shadow-sm ring-1 ring-blue-500/20"
                       : "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/30"
-                  }`}
+                    }`}
                 >
                   <FiFileText
-                    className={`text-[20px] shrink-0 transition-colors ${
-                      isSelected
+                    className={`text-[20px] shrink-0 transition-colors ${isSelected
                         ? "text-[#2563eb]"
                         : "text-gray-400 group-hover:text-[#2563eb]"
-                    }`}
+                      }`}
                   />
                   <span
-                    className={`text-sm font-semibold truncate ${
-                      isSelected ? "text-[#1d4ed8]" : "text-gray-800 group-hover:text-[#1d4ed8]"
-                    }`}
+                    className={`text-sm font-semibold truncate ${isSelected ? "text-[#1d4ed8]" : "text-gray-800 group-hover:text-[#1d4ed8]"
+                      }`}
                   >
                     {sheet}
                   </span>
@@ -327,13 +324,12 @@ const DataUpload = () => {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-150 ${
-                isDragging
+              className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-150 ${isDragging
                   ? "border-blue-500 bg-blue-50/60"
                   : selectedFile
-                  ? "border-emerald-400 bg-emerald-50/30"
-                  : "border-gray-300 hover:border-gray-400 bg-gray-50/50"
-              }`}
+                    ? "border-emerald-400 bg-emerald-50/30"
+                    : "border-gray-300 hover:border-gray-400 bg-gray-50/50"
+                }`}
               onClick={() => document.getElementById("modal-file-input")?.click()}
             >
               <input
