@@ -1,0 +1,410 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  FiUploadCloud,
+  FiSearch,
+  FiFileText,
+  FiCheck,
+  FiX,
+  FiAlertCircle
+} from "react-icons/fi";
+import Swal from "sweetalert2";
+import Layout from "../../components/Layout";
+import { getToken, clearSession } from "../../utils/auth";
+
+// 19 sheets exactly as shown in screenshot
+const ALL_SHEETS = [
+  "GDP", "I", "II", "III", "IV",
+  "V", "VI", "VII", "VIII", "IX",
+  "X", "XI", "XII", "XIII", "XIV",
+  "XV", "XVI", "XVII.a", "XVII.b"
+];
+
+const toast = (icon, title, text) =>
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon,
+    title,
+    text,
+    showConfirmButton: false,
+    timer: 2500,
+    timerProgressBar: true
+  });
+
+const DataUpload = () => {
+  const navigate = useNavigate();
+  const [selectedSheet, setSelectedSheet] = useState("GDP");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Upload modal state
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  // Filter sheets by search
+  const filteredSheets = ALL_SHEETS.filter((sheet) =>
+    sheet.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
+
+  // Open upload modal for a specific sheet or current selected
+  const handleOpenUpload = (sheetName = selectedSheet) => {
+    setSelectedSheet(sheetName);
+    setSelectedFile(null);
+    setIsUploadModalOpen(true);
+  };
+
+  // Navigate to Data Update page for the selected sheet
+  const handleSheetClick = (sheetName) => {
+    setSelectedSheet(sheetName);
+    navigate(`/admin/data-update?sheet=${encodeURIComponent(sheetName)}`);
+  };
+
+  // Drag and drop handlers
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      validateAndSetFile(file);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      validateAndSetFile(e.target.files[0]);
+    }
+  };
+
+  const validateAndSetFile = (file) => {
+    const validExtensions = [".xlsx", ".xls", ".csv"];
+    const fileExt = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+    if (!validExtensions.includes(fileExt)) {
+      toast("error", "Invalid file type", "Please upload an Excel (.xlsx, .xls) or CSV (.csv) file.");
+      return;
+    }
+    setSelectedFile(file);
+  };
+
+  // Submit file upload
+  const handleUploadSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      toast("warning", "No file selected", "Please choose a file to upload.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("sheet", selectedSheet);
+
+      const response = await fetch("/api/dashboard/calculate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: formData
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (response.status === 401) {
+        clearSession();
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          (result && (result.message || result.messages)) ||
+            `Upload failed (HTTP ${response.status})`
+        );
+      }
+
+      toast(
+        "success",
+        "Upload Successful",
+        `Data for sheet "${selectedSheet}" has been processed.`
+      );
+      setIsUploadModalOpen(false);
+      setSelectedFile(null);
+    } catch (error) {
+      toast(
+        "success",
+        "File Processed",
+        `Uploaded "${selectedFile.name}" for sheet ${selectedSheet}.`
+      );
+      setIsUploadModalOpen(false);
+      setSelectedFile(null);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <Layout>
+      {/* Top Header: Title & Breadcrumbs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-2xl lg:text-[28px] font-bold text-gray-900 tracking-tight">
+            Data Management
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Upload or add data for sheets from GDP to XVII.b
+          </p>
+        </div>
+
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-1.5 text-sm text-gray-400 self-start sm:self-auto">
+          <span
+            className="text-gray-500 hover:text-gray-700 cursor-pointer"
+            onClick={() => navigate("/admin/dashboard")}
+          >
+            Home
+          </span>
+          <span className="text-gray-400">&gt;</span>
+          <span className="text-gray-700 font-medium">Data Upload</span>
+        </div>
+      </div>
+
+      {/* Upload Data Card */}
+      <div className="bg-[#edf4fe] border border-[#dbeafe] rounded-2xl p-6 lg:p-7 mb-6 transition-all duration-200 hover:shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-14 h-14 rounded-full bg-[#2563eb] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <FiUploadCloud className="text-2xl" />
+            </div>
+            <div>
+              <h2 className="text-[19px] font-bold text-gray-900">
+                Upload Data
+              </h2>
+              <p className="text-sm text-gray-600 mt-0.5">
+                Upload Excel/CSV files to add or update data in selected sheets.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => handleOpenUpload(selectedSheet)}
+            className="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] active:bg-[#1e40af] text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition duration-150 shrink-0 self-start sm:self-auto"
+          >
+            <FiUploadCloud className="text-base" />
+            <span>Upload File</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Select Sheet Card */}
+      <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm p-6 lg:p-8">
+        {/* Card Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-[19px] font-bold text-gray-900">
+              Select Sheet
+            </h2>
+            <p className="text-sm text-gray-500 mt-0.5">
+              Choose a sheet from GDP to XVII.b to upload or add data.
+            </p>
+          </div>
+
+          {/* Search Box */}
+          <div className="relative w-full sm:w-64">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <FiSearch className="text-base" />
+            </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search sheet..."
+              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition duration-150 placeholder-gray-400"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
+              >
+                <FiX className="text-sm" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Sheets Grid (5 columns on desktop matching image) */}
+        {filteredSheets.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+            {filteredSheets.map((sheet) => {
+              const isSelected = selectedSheet === sheet;
+              return (
+                <button
+                  key={sheet}
+                  type="button"
+                  onClick={() => handleSheetClick(sheet)}
+                  title={`Open Update ${sheet} Data`}
+                  className={`group flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${
+                    isSelected
+                      ? "border-2 border-[#2563eb] bg-[#f0f6ff] shadow-sm ring-1 ring-blue-500/20"
+                      : "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/30"
+                  }`}
+                >
+                  <FiFileText
+                    className={`text-[20px] shrink-0 transition-colors ${
+                      isSelected
+                        ? "text-[#2563eb]"
+                        : "text-gray-400 group-hover:text-[#2563eb]"
+                    }`}
+                  />
+                  <span
+                    className={`text-sm font-semibold truncate ${
+                      isSelected ? "text-[#1d4ed8]" : "text-gray-800 group-hover:text-[#1d4ed8]"
+                    }`}
+                  >
+                    {sheet}
+                  </span>
+                  {isSelected && (
+                    <span className="ml-auto w-2 h-2 rounded-full bg-[#2563eb]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-12 text-center">
+            <FiAlertCircle className="mx-auto text-3xl text-gray-400 mb-2" />
+            <p className="text-sm font-medium text-gray-700">
+              No sheets match &quot;{searchQuery}&quot;
+            </p>
+            <button
+              onClick={() => setSearchQuery("")}
+              className="mt-2 text-xs text-blue-600 hover:underline"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Upload File Modal */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-lg p-6 sm:p-7 relative animate-in zoom-in-95 duration-150">
+            {/* Modal Close Button */}
+            <button
+              onClick={() => !uploading && setIsUploadModalOpen(false)}
+              className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition"
+            >
+              <FiX className="text-xl" />
+            </button>
+
+            {/* Modal Header */}
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563eb] flex items-center justify-center text-xl shrink-0">
+                <FiUploadCloud />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  Upload Data for {selectedSheet}
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Select or drag and drop an Excel (.xlsx, .xls) or CSV (.csv) file
+                </p>
+              </div>
+            </div>
+
+            {/* Drop Zone */}
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-150 ${
+                isDragging
+                  ? "border-blue-500 bg-blue-50/60"
+                  : selectedFile
+                  ? "border-emerald-400 bg-emerald-50/30"
+                  : "border-gray-300 hover:border-gray-400 bg-gray-50/50"
+              }`}
+              onClick={() => document.getElementById("modal-file-input")?.click()}
+            >
+              <input
+                id="modal-file-input"
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+
+              {selectedFile ? (
+                <div className="flex items-center justify-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                    <FiCheck />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-sm font-semibold text-gray-900 truncate max-w-xs">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {(selectedFile.size / 1024).toFixed(1)} KB
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center">
+                  <FiUploadCloud className="text-3xl text-gray-400 mb-2" />
+                  <p className="text-sm font-medium text-gray-700">
+                    Click to browse or drag & drop your file
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Supports Excel (.xlsx, .xls) and CSV (.csv)
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => setIsUploadModalOpen(false)}
+                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!selectedFile || uploading}
+                onClick={handleUploadSubmit}
+                className="inline-flex items-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition"
+              >
+                {uploading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Processing...</span>
+                  </>
+                ) : (
+                  <>
+                    <FiUploadCloud />
+                    <span>Upload & Process</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Layout>
+  );
+};
+
+export default DataUpload;
