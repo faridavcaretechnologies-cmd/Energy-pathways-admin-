@@ -31,7 +31,7 @@ const Login = () => {
   } = useForm({
     defaultValues: {
       username: "admin",
-      password: ""
+      password: "tvdEzWiZ_zamYKkfF3EYfVdbod94W1ow"
     }
   });
 
