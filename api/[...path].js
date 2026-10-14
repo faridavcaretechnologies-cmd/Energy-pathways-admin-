@@ -13,13 +13,29 @@ const readBody = (req) =>
 
 function resolvePath(req) {
   let sub = "";
-  const qPath = req.query && (req.query.path || req.query.match);
-  if (qPath) {
-    sub = Array.isArray(qPath) ? qPath.join("/") : String(qPath);
-  } else if (req.url) {
+
+  // 1. Try req.query.path (if non-empty array or string)
+  if (req.query && req.query.path && (!Array.isArray(req.query.path) || req.query.path.length > 0)) {
+    const raw = Array.isArray(req.query.path) ? req.query.path.join("/") : String(req.query.path);
+    if (raw && raw !== "[...path]") {
+      sub = raw;
+    }
+  }
+
+  // 2. Try req.query.match
+  if (!sub && req.query && req.query.match) {
+    const raw = Array.isArray(req.query.match) ? req.query.match.join("/") : String(req.query.match);
+    if (raw) {
+      sub = raw;
+    }
+  }
+
+  // 3. Fallback to req.url
+  if (!sub && req.url) {
     const p = req.url.split("?")[0];
     sub = p.replace(/^\/?(api\/?)?/, "").replace(/^\/+/, "");
   }
+
   sub = sub.replace(/^\[\.\.\.path\]\/?/, "").replace(/^proxy\/?/, "").replace(/^\/+/, "");
 
   let queryString = "";
@@ -31,6 +47,7 @@ function resolvePath(req) {
     const cleaned = params.toString();
     if (cleaned) queryString = `?${cleaned}`;
   }
+
   return `/api/${sub}${queryString}`;
 }
 
