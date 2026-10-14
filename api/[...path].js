@@ -1,4 +1,4 @@
-const BACKEND_URL = process.env.BACKEND_URL || "http://82.112.234.108:3005";
+const BACKEND_URL = (process.env.BACKEND_URL || "http://82.112.234.108:3005").replace(/\/$/, "");
 const FORWARD_REQUEST_HEADERS = ["content-type", "authorization", "accept"];
 const FORWARD_RESPONSE_HEADERS = ["content-type", "content-disposition"];
 const readBody = (req) =>
@@ -15,7 +15,10 @@ module.exports = async (req, res) => {
       if (req.headers[name]) headers[name] = req.headers[name];
     });
     const hasBody = !["GET", "HEAD"].includes(req.method);
-    const response = await fetch(`${BACKEND_URL}${req.url}`, {
+    const targetPath = req.url.startsWith("/api")
+      ? req.url
+      : `/api${req.url.startsWith("/") ? req.url : `/${req.url}`}`;
+    const response = await fetch(`${BACKEND_URL}${targetPath}`, {
       method: req.method,
       headers,
       body: hasBody ? await readBody(req) : undefined
