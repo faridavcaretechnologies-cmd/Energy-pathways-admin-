@@ -9,7 +9,6 @@ import {
   FiChevronUp,
   FiRotateCcw,
   FiSave,
-  FiFileText,
   FiInfo,
   FiArrowLeft
 } from "react-icons/fi";
@@ -93,15 +92,6 @@ const DataUpdate = () => {
     toast("success", "Data Saved", `Projections for sheet "${currentSheet}" saved successfully.`);
   };
 
-  // Save and navigate to next sheet
-  const handleSaveAndAddAnother = () => {
-    toast("success", "Saved", `Data for "${currentSheet}" saved. Moving to next sheet.`);
-    const currentIndex = ALL_SHEETS.indexOf(currentSheet);
-    const nextIndex = (currentIndex + 1) % ALL_SHEETS.length;
-    const nextSheet = ALL_SHEETS[nextIndex];
-    handleSelectSheet(nextSheet);
-  };
-
   return (
     <Layout>
       {/* Top Header: Title, Subtitle & Breadcrumbs */}
@@ -128,7 +118,7 @@ const DataUpdate = () => {
         <div className="flex items-center gap-1.5 text-sm text-gray-400 self-start sm:self-auto">
           <span
             className="text-gray-500 hover:text-gray-700 cursor-pointer"
-            onClick={() => navigate("/admin/dashboard")}
+            onClick={() => navigate("/admin/data-upload")}
           >
             Home
           </span>
@@ -581,14 +571,6 @@ const DataUpdate = () => {
         </button>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <button
-            type="button"
-            onClick={handleSaveAndAddAnother}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#2563eb] hover:bg-blue-50 border border-[#2563eb]/50 rounded-lg transition shadow-sm"
-          >
-            <FiFileText className="text-sm" />
-            <span>Save & Add Another</span>
-          </button>
           <button
             type="button"
             onClick={handleSaveData}

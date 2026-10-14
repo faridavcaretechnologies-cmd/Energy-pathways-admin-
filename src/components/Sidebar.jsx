@@ -1,10 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { FiHome, FiUploadCloud, FiPlus } from "react-icons/fi";
+import { FiUploadCloud, FiPlus } from "react-icons/fi";
 import { useSidebar } from "../context/sidebarContext";
 import Logo from "./Logo";
 
 const navItems = [
-  { name: "Dashboard", path: "/admin/dashboard", icon: FiHome },
   { name: "Data Upload", path: "/admin/data-upload", icon: FiUploadCloud },
   { name: "Data Update", path: "/admin/data-update", icon: FiPlus }
 ];
@@ -24,12 +23,11 @@ const Sidebar = () => {
         <Logo collapsed={collapsed} />
       </div>
 
-      {/* Nav List - only Dashboard, Data Upload, and Data Update */}
+      {/* Nav List - only Data Upload and Data Update */}
       <nav className="p-3.5 space-y-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
-            (item.path === "/admin/dashboard" && location.pathname === "/admin/dashboard") ||
             (item.path === "/admin/data-upload" && location.pathname === "/admin/data-upload") ||
             (item.path === "/admin/data-update" &&
               (location.pathname === "/admin/data-update" ||
