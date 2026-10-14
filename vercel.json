@@ -1,7 +1,7 @@
 {
   "buildCommand": "CI=false react-scripts build",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "http://82.112.234.108:3005/api/:path*" },
+    { "source": "/api/:path*", "destination": "/api/proxy" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
