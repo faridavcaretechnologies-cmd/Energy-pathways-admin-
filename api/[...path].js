@@ -1,6 +1,8 @@
 const BACKEND_URL = (process.env.BACKEND_URL || "http://82.112.234.108:3005").replace(/\/$/, "");
+
 const FORWARD_REQUEST_HEADERS = ["content-type", "authorization", "accept"];
 const FORWARD_RESPONSE_HEADERS = ["content-type", "content-disposition"];
+
 const readBody = (req) =>
   new Promise((resolve, reject) => {
     const chunks = [];
@@ -8,30 +10,69 @@ const readBody = (req) =>
     req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
+
+function resolvePath(req) {
+  let sub = "";
+  const qPath = req.query && (req.query.path || req.query.match);
+  if (qPath) {
+    sub = Array.isArray(qPath) ? qPath.join("/") : String(qPath);
+  } else if (req.url) {
+    const p = req.url.split("?")[0];
+    sub = p.replace(/^\/?(api\/?)?/, "").replace(/^\/+/, "");
+  }
+  sub = sub.replace(/^\[\.\.\.path\]\/?/, "").replace(/^proxy\/?/, "").replace(/^\/+/, "");
+
+  let queryString = "";
+  if (req.url && req.url.includes("?")) {
+    const rawSearch = req.url.slice(req.url.indexOf("?") + 1);
+    const params = new URLSearchParams(rawSearch);
+    params.delete("path");
+    params.delete("match");
+    const cleaned = params.toString();
+    if (cleaned) queryString = `?${cleaned}`;
+  }
+  return `/api/${sub}${queryString}`;
+}
+
 module.exports = async (req, res) => {
+  // CORS Preflight
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept");
+
+  if (req.method === "OPTIONS") {
+    res.statusCode = 200;
+    return res.end();
+  }
+
   try {
+    const targetPath = resolvePath(req);
+    const targetUrl = `${BACKEND_URL}${targetPath}`;
+
     const headers = {};
     FORWARD_REQUEST_HEADERS.forEach((name) => {
       if (req.headers[name]) headers[name] = req.headers[name];
     });
+
     const hasBody = !["GET", "HEAD"].includes(req.method);
-    const targetPath = req.url.startsWith("/api")
-      ? req.url
-      : `/api${req.url.startsWith("/") ? req.url : `/${req.url}`}`;
-    const response = await fetch(`${BACKEND_URL}${targetPath}`, {
+    const body = hasBody ? await readBody(req) : undefined;
+
+    const response = await fetch(targetUrl, {
       method: req.method,
       headers,
-      body: hasBody ? await readBody(req) : undefined
+      body,
     });
+
     res.statusCode = response.status;
     FORWARD_RESPONSE_HEADERS.forEach((name) => {
       const value = response.headers.get(name);
       if (value) res.setHeader(name, value);
     });
+
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     res.statusCode = 502;
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ message: "Could not reach the API server" }));
+    res.end(JSON.stringify({ message: "Could not reach the API server", error: error.message }));
   }
 };

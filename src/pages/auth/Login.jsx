@@ -86,7 +86,7 @@ const Login = () => {
 
         <div className="text-center pb-6 border-b border-gray-100">
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            Welcome Back 1
+            Welcome Back
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Sign in to access your Data Admin management portal

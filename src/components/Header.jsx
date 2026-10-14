@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { FiMenu, FiSearch, FiBell, FiUser, FiChevronDown, FiLogOut, FiSettings, FiCheck } from "react-icons/fi";
+import { FiMenu, FiSearch, FiBell, FiUser, FiChevronDown, FiLogOut, FiSettings } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { useSidebar } from "../context/sidebarContext";
 import { clearSession } from "../utils/auth";
