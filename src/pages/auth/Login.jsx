@@ -119,6 +119,7 @@ const Login = () => {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
+                defaultValue="tvdEzWiZ_zamYKkfF3EYfVdbod94W1ow"
                 className="text-sm text-gray-900 w-full py-2.5 px-3.5 rounded-lg bg-gray-50 border border-gray-200 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition pr-10"
                 placeholder="Enter your password"
                 {...register("password", { required: "Password is required" })}
