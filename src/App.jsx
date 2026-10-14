@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/auth/Login";
+import Dashboard from "./pages/dashboard/Dashboard";
 import DataUpload from "./pages/data/DataUpload";
 import DataUpdate from "./pages/data/DataUpdate";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -27,7 +28,7 @@ const App = () => (
       path="/admin/dashboard"
       element={
         <ProtectedRoute>
-          <DataUpload />
+          <Dashboard />
         </ProtectedRoute>
       }
     />
