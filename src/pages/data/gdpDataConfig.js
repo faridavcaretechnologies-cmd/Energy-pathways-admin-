@@ -59,8 +59,7 @@ export const COOKING_FUELS = [
 export const COOKING_SCENARIOS = [
   { id: "high", label: "High Growth Scenario" },
   { id: "medium", label: "Medium Growth Scenario" },
-  { id: "low", label: "Low Growth Scenario" },
-  { id: "chosen", label: "Chosen Scenario" }
+  { id: "low", label: "Low Growth Scenario" }
 ];
 
 export const COOKING_TRAJECTORIES = [

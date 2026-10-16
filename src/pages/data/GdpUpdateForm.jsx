@@ -48,28 +48,16 @@ const SECTIONS = [
   { id: "sec-5-cooking", label: "5. Cooking", icon: FiSun }
 ];
 
-const INDUSTRY_NOTES_DEFAULT = {
-  l1_fertilizer: "1.25%",
-  l1_textile: "2.20%",
-  l1_others: "7.70%",
-  l2_fertilizer: "1.25%",
-  l2_textile: "2.20%",
-  l2_others: "6.65%",
-  l3_fertilizer: "1.00%",
-  l3_textile: "1.50%",
-  l3_others: "5.70%"
-};
 
 const GdpUpdateForm = () => {
   // Dynamic form state preloaded with Excel defaults
   const [formData, setFormData] = useState(INITIAL_GDP_VALUES);
 
-  // Cooking Scenarios open state (all 4 scenarios open by default)
+  // Cooking Scenarios open state (all 3 scenarios open by default)
   const [cookingScenarioOpen, setCookingScenarioOpen] = useState({
     high: true,
     medium: true,
-    low: true,
-    chosen: true
+    low: true
   });
 
   const toggleCookingScenario = (id) => {
@@ -302,33 +290,6 @@ const GdpUpdateForm = () => {
                     })}
                     <td className="py-2.5 px-3 text-xs text-gray-400">—</td>
                   </tr>
-
-                  {/* Row 19: Chosen (Active Selected Trajectory) */}
-                  <tr className="bg-amber-50/30 border-t-2 border-amber-200">
-                    <td className="py-2.5 px-3 text-center font-bold text-amber-900">
-                      Chosen
-                    </td>
-                    <td className="py-2.5 px-3 font-bold text-amber-900">
-                      Active Selected Trajectory
-                    </td>
-                    {GDP_PERIODS.map((period) => {
-                      const key = `growth_chosen_val_${period}`;
-                      return (
-                        <td key={period} className="py-2 px-1.5">
-                          <input
-                            type="text"
-                            value={getValue(key)}
-                            onChange={(e) => handleInputChange(key, e.target.value)}
-                            placeholder="0.00"
-                            className="w-full text-center text-xs py-1.5 px-2 bg-white border border-amber-300 rounded-md focus:outline-none focus:border-amber-500 font-bold text-amber-950"
-                          />
-                        </td>
-                      );
-                    })}
-                    <td className="py-2.5 px-3 text-xs text-amber-800 font-semibold">
-                      Active Model Output
-                    </td>
-                  </tr>
                 </tbody>
               </table>
             </div>
@@ -389,36 +350,26 @@ const GdpUpdateForm = () => {
               </div>
 
               {[
-                { id: "sc1", title: "Scenario-1", cagrKey: "passenger_sc1_cagr", defaultCagr: "8.3%", isChosen: false },
-                { id: "sc2", title: "Scenario-2", cagrKey: "passenger_sc2_cagr", defaultCagr: "7.7%", isChosen: false },
-                { id: "sc3", title: "Scenario 3", cagrKey: "passenger_sc3_cagr", defaultCagr: "6.1%", isChosen: false },
-                { id: "chosen", title: "Chosen Scenario", cagrKey: "passenger_chosen_cagr", defaultCagr: "8.3%", isChosen: true }
+                { id: "sc1", title: "Scenario-1" },
+                { id: "sc2", title: "Scenario-2" },
+                { id: "sc3", title: "Scenario 3" }
               ].map((sc) => (
                 <div
                   key={sc.id}
-                  className={`p-3.5 rounded-xl border ${
-                    sc.isChosen ? "bg-amber-50/20 border-amber-200" : "bg-gray-50/40 border-gray-200"
-                  }`}
+                  className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                    <span
-                      className={`px-2.5 py-0.5 rounded text-xs font-bold ${
-                        sc.isChosen
-                          ? "bg-amber-100 text-amber-900 border border-amber-300"
-                          : "bg-white text-gray-800 border border-gray-200"
-                      }`}
-                    >
+                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
                       {sc.title}
                     </span>
                     <span className="text-xs text-gray-400 font-medium">Passenger Transport</span>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse min-w-[760px]">
+                    <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                       <thead>
                         <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
                           <th className="py-2 px-3 w-[120px]">Level</th>
-                          <th className="py-2 px-2 text-center w-[110px]">CAGR of GDP</th>
                           <th className="py-2 px-2 text-center w-[80px]">Units</th>
                           {GDP_YEARS.map((yr) => (
                             <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
@@ -432,22 +383,9 @@ const GdpUpdateForm = () => {
                           const levelNum = idx + 1;
                           const key = `passenger_${sc.id}_l${levelNum}`;
                           return (
-                            <tr key={lvl} className={sc.isChosen ? "hover:bg-amber-50/30" : "hover:bg-white"}>
+                            <tr key={lvl} className="hover:bg-white">
                               <td className="py-2 px-3 font-semibold text-gray-700">
                                 {lvl}
-                              </td>
-                              {/* CAGR column for row 1 / Level 1 */}
-                              <td className="py-2 px-2 text-center">
-                                {levelNum === 1 ? (
-                                  <input
-                                    type="text"
-                                    value={getValue(sc.cagrKey) || sc.defaultCagr}
-                                    onChange={(e) => handleInputChange(sc.cagrKey, e.target.value)}
-                                    className="w-18 text-center text-xs py-1 px-1.5 bg-white border border-gray-300 rounded font-bold text-gray-800"
-                                  />
-                                ) : (
-                                  <span className="text-gray-300">—</span>
-                                )}
                               </td>
                               <td className="py-2 px-2 text-center font-bold text-gray-500">
                                 BPKM
@@ -459,11 +397,7 @@ const GdpUpdateForm = () => {
                                     value={getValue(`${key}_${yr}`)}
                                     onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
                                     placeholder="0"
-                                    className={`w-full text-center text-xs py-1.5 px-2 rounded-md border focus:outline-none ${
-                                      sc.isChosen
-                                        ? "bg-white border-amber-300 font-bold text-amber-950 focus:border-amber-500"
-                                        : "bg-white border-gray-200 font-medium text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                    }`}
+                                    className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
                                   />
                                 </td>
                               ))}
@@ -494,36 +428,26 @@ const GdpUpdateForm = () => {
               </div>
 
               {[
-                { id: "sc1", title: "Scenario-1", cagrKey: "freight_sc1_cagr", defaultCagr: "8.3%", isChosen: false },
-                { id: "sc2", title: "Scenario-2", cagrKey: "freight_sc2_cagr", defaultCagr: "7.7%", isChosen: false },
-                { id: "sc3", title: "Scenario 3", cagrKey: "freight_sc3_cagr", defaultCagr: "6.1%", isChosen: false },
-                { id: "chosen", title: "Chosen Scenario", cagrKey: "freight_chosen_cagr", defaultCagr: "8.3%", isChosen: true }
+                { id: "sc1", title: "Scenario-1" },
+                { id: "sc2", title: "Scenario-2" },
+                { id: "sc3", title: "Scenario 3" }
               ].map((sc) => (
                 <div
                   key={sc.id}
-                  className={`p-3.5 rounded-xl border ${
-                    sc.isChosen ? "bg-amber-50/20 border-amber-200" : "bg-gray-50/40 border-gray-200"
-                  }`}
+                  className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                    <span
-                      className={`px-2.5 py-0.5 rounded text-xs font-bold ${
-                        sc.isChosen
-                          ? "bg-amber-100 text-amber-900 border border-amber-300"
-                          : "bg-white text-gray-800 border border-gray-200"
-                      }`}
-                    >
+                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
                       {sc.title}
                     </span>
                     <span className="text-xs text-gray-400 font-medium">Freight Transport</span>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse min-w-[760px]">
+                    <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                       <thead>
                         <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
                           <th className="py-2 px-3 w-[120px]">Level</th>
-                          <th className="py-2 px-2 text-center w-[110px]">CAGR of GDP</th>
                           <th className="py-2 px-2 text-center w-[80px]">Units</th>
                           {GDP_YEARS.map((yr) => (
                             <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
@@ -537,22 +461,9 @@ const GdpUpdateForm = () => {
                           const levelNum = idx + 1;
                           const key = `freight_${sc.id}_l${levelNum}`;
                           return (
-                            <tr key={lvl} className={sc.isChosen ? "hover:bg-amber-50/30" : "hover:bg-white"}>
+                            <tr key={lvl} className="hover:bg-white">
                               <td className="py-2 px-3 font-semibold text-gray-700">
                                 {lvl}
-                              </td>
-                              {/* CAGR column for row 1 / Level 1 */}
-                              <td className="py-2 px-2 text-center">
-                                {levelNum === 1 ? (
-                                  <input
-                                    type="text"
-                                    value={getValue(sc.cagrKey) || sc.defaultCagr}
-                                    onChange={(e) => handleInputChange(sc.cagrKey, e.target.value)}
-                                    className="w-18 text-center text-xs py-1 px-1.5 bg-white border border-gray-300 rounded font-bold text-gray-800"
-                                  />
-                                ) : (
-                                  <span className="text-gray-300">—</span>
-                                )}
                               </td>
                               <td className="py-2 px-2 text-center font-bold text-gray-500">
                                 BTKM
@@ -564,11 +475,7 @@ const GdpUpdateForm = () => {
                                     value={getValue(`${key}_${yr}`)}
                                     onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
                                     placeholder="0"
-                                    className={`w-full text-center text-xs py-1.5 px-2 rounded-md border focus:outline-none ${
-                                      sc.isChosen
-                                        ? "bg-white border-amber-300 font-bold text-amber-950 focus:border-amber-500"
-                                        : "bg-white border-gray-200 font-medium text-gray-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-100"
-                                    }`}
+                                    className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
                                   />
                                 </td>
                               ))}
@@ -675,25 +582,6 @@ const GdpUpdateForm = () => {
                         ))}
                       </tr>
                     ))}
-                    {/* Chosen */}
-                    <tr className="bg-amber-50/30 border-t-2 border-amber-200">
-                      <td className="py-2.5 px-3 text-center font-bold text-amber-900">
-                        Chosen
-                      </td>
-                      <td className="py-2.5 px-3 font-bold text-amber-900">
-                        Active Selected Trajectory
-                      </td>
-                      {GDP_YEARS.map((yr) => (
-                        <td key={yr} className="py-1.5 px-2">
-                          <input
-                            type="text"
-                            value={getValue(`bldg_res_chosen_${yr}`)}
-                            onChange={(e) => handleInputChange(`bldg_res_chosen_${yr}`, e.target.value)}
-                            className="w-full text-center text-xs py-1.5 px-2 bg-white border border-amber-300 rounded-md font-bold text-amber-950 focus:outline-none focus:border-amber-500"
-                          />
-                        </td>
-                      ))}
-                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -753,25 +641,6 @@ const GdpUpdateForm = () => {
                         ))}
                       </tr>
                     ))}
-                    {/* Chosen */}
-                    <tr className="bg-amber-50/30 border-t-2 border-amber-200">
-                      <td className="py-2.5 px-3 text-center font-bold text-amber-900">
-                        Chosen
-                      </td>
-                      <td className="py-2.5 px-3 font-bold text-amber-900">
-                        Active Selected Trajectory
-                      </td>
-                      {GDP_YEARS.map((yr) => (
-                        <td key={yr} className="py-1.5 px-2">
-                          <input
-                            type="text"
-                            value={getValue(`bldg_com_chosen_${yr}`)}
-                            onChange={(e) => handleInputChange(`bldg_com_chosen_${yr}`, e.target.value)}
-                            className="w-full text-center text-xs py-1.5 px-2 bg-white border border-amber-300 rounded-md font-bold text-amber-950 focus:outline-none focus:border-amber-500"
-                          />
-                        </td>
-                      ))}
-                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -808,10 +677,9 @@ const GdpUpdateForm = () => {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {[
-                      { id: "high", num: "1", label: "High Growth Scenario", isChosen: false },
-                      { id: "medium", num: "2", label: "Medium Growth Scenario", isChosen: false },
-                      { id: "low", num: "3", label: "Low Growth Scenario", isChosen: false },
-                      { id: "chosen", num: "Chosen", label: "Active Selected Trajectory", isChosen: true }
+                      { id: "high", num: "1", label: "High Growth Scenario" },
+                      { id: "medium", num: "2", label: "Medium Growth Scenario" },
+                      { id: "low", num: "3", label: "Low Growth Scenario" }
                     ].map((sc) =>
                       APPLIANCE_ITEMS.map((app, appIdx) => {
                         const key = `app_${sc.id}_${app.key}`;
@@ -819,20 +687,12 @@ const GdpUpdateForm = () => {
                         return (
                           <tr
                             key={`${sc.id}_${app.key}`}
-                            className={`${
-                              sc.isChosen
-                                ? "bg-amber-50/25 hover:bg-amber-50/40"
-                                : isFirstInGroup
-                                ? "border-t-2 border-gray-200 hover:bg-white"
-                                : "hover:bg-white"
-                            }`}
+                            className={isFirstInGroup ? "border-t-2 border-gray-200 hover:bg-white" : "hover:bg-white"}
                           >
                             {isFirstInGroup && (
                               <td
                                 rowSpan={APPLIANCE_ITEMS.length}
-                                className={`py-3 px-3 text-center font-bold align-middle border-r border-gray-200 ${
-                                  sc.isChosen ? "text-amber-900 bg-amber-50/40" : "text-gray-800 bg-gray-50/30"
-                                }`}
+                                className="py-3 px-3 text-center font-bold align-middle border-r border-gray-200 text-gray-800 bg-gray-50/30"
                               >
                                 {sc.num}
                               </td>
@@ -840,9 +700,7 @@ const GdpUpdateForm = () => {
                             {isFirstInGroup && (
                               <td
                                 rowSpan={APPLIANCE_ITEMS.length}
-                                className={`py-3 px-3 font-semibold align-middle border-r border-gray-200 ${
-                                  sc.isChosen ? "text-amber-900 bg-amber-50/40" : "text-gray-800 bg-gray-50/30"
-                                }`}
+                                className="py-3 px-3 font-semibold align-middle border-r border-gray-200 text-gray-800 bg-gray-50/30"
                               >
                                 {sc.label}
                               </td>
@@ -857,11 +715,7 @@ const GdpUpdateForm = () => {
                                   value={getValue(`${key}_${yr}`)}
                                   onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
                                   placeholder="0"
-                                  className={`w-full text-center text-xs py-1.5 px-2 rounded-md border focus:outline-none ${
-                                    sc.isChosen
-                                      ? "bg-white border-amber-300 font-bold text-amber-950 focus:border-amber-500"
-                                      : "bg-white border-gray-200 font-medium text-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-100"
-                                  }`}
+                                  className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-100"
                                 />
                               </td>
                             ))}
@@ -914,25 +768,16 @@ const GdpUpdateForm = () => {
         {cardOpen.industry && (
           <div className="mt-4 pt-4 border-t border-gray-100 space-y-6 animate-in fade-in duration-150">
             {[
-              { id: "l1", title: "Level 1", isChosen: false },
-              { id: "l2", title: "Level 2", isChosen: false },
-              { id: "l3", title: "Level 3", isChosen: false },
-              { id: "chosen", title: "Chosen", isChosen: true }
+              { id: "l1", title: "Level 1" },
+              { id: "l2", title: "Level 2" },
+              { id: "l3", title: "Level 3" }
             ].map((lev) => (
               <div
                 key={lev.id}
-                className={`p-3.5 rounded-xl border ${
-                  lev.isChosen ? "bg-amber-50/20 border-amber-200" : "bg-gray-50/40 border-gray-200"
-                }`}
+                className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                  <span
-                    className={`px-2.5 py-0.5 rounded text-xs font-bold ${
-                      lev.isChosen
-                        ? "bg-amber-100 text-amber-900 border border-amber-300"
-                        : "bg-white text-gray-800 border border-gray-200"
-                    }`}
-                  >
+                  <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
                     {lev.title}
                   </span>
                   <span className="text-xs text-gray-400 font-medium">Industry Output Demand</span>
@@ -942,8 +787,7 @@ const GdpUpdateForm = () => {
                   <table className="w-full text-left text-xs border-collapse min-w-[760px]">
                     <thead>
                       <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                        <th className="py-2 px-3 w-[160px]">Industry</th>
-                        <th className="py-2 px-2 text-center w-[90px]">Notes</th>
+                        <th className="py-2 px-3 w-[180px]">Industry</th>
                         <th className="py-2 px-2 text-center w-[90px]">Unit</th>
                         {GDP_YEARS.map((yr) => (
                           <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
@@ -955,20 +799,10 @@ const GdpUpdateForm = () => {
                     <tbody className="divide-y divide-gray-100">
                       {INDUSTRY_SECTORS.map((sec) => {
                         const key = `ind_${lev.id}_${sec.key}`;
-                        const noteVal = getValue(`${key}_note`) || INDUSTRY_NOTES_DEFAULT[`${lev.id}_${sec.key}`];
                         return (
-                          <tr key={sec.key} className={lev.isChosen ? "hover:bg-amber-50/30" : "hover:bg-white"}>
+                          <tr key={sec.key} className="hover:bg-white">
                             <td className="py-2 px-3 text-xs font-semibold text-gray-800">
                               {sec.label}
-                            </td>
-                            <td className="py-2 px-2 text-center text-xs font-medium text-gray-600">
-                              {noteVal ? (
-                                <span className="px-1.5 py-0.5 bg-gray-100 rounded text-gray-700 text-[11px] font-bold">
-                                  {noteVal}
-                                </span>
-                              ) : (
-                                <span className="text-gray-300">—</span>
-                              )}
                             </td>
                             <td className="py-2 px-2 text-center text-xs text-gray-500 font-bold">
                               {sec.unit}
@@ -979,11 +813,7 @@ const GdpUpdateForm = () => {
                                   type="text"
                                   value={getValue(`${key}_${yr}`)}
                                   onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
-                                  className={`w-full text-center text-xs py-1.5 px-2 rounded-md border focus:outline-none ${
-                                    lev.isChosen
-                                      ? "bg-white border-amber-300 font-bold text-amber-950 focus:border-amber-500"
-                                      : "bg-white border-gray-200 font-medium text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                  }`}
+                                  className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
                                 />
                               </td>
                             ))}
@@ -1083,35 +913,6 @@ const GdpUpdateForm = () => {
                     ))}
                   </tr>
                 ))}
-                {/* Chosen */}
-                <tr className="bg-amber-50/30 border-t-2 border-amber-200">
-                  <td className="py-2.5 px-3 text-center font-bold text-amber-900">
-                    Chosen
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-amber-900">
-                    Active Selected Trajectory
-                  </td>
-                  <td className="py-1.5 px-2 text-center">
-                    <input
-                      type="text"
-                      value={getValue(`telecom_chosen_note`)}
-                      onChange={(e) => handleInputChange(`telecom_chosen_note`, e.target.value)}
-                      placeholder="—"
-                      className="w-full text-center text-xs py-1.5 px-2 bg-white border border-amber-300 rounded-md font-medium text-amber-950 focus:outline-none focus:border-amber-500"
-                    />
-                  </td>
-                  {TELECOM_PERIODS.map((period) => (
-                    <td key={period} className="py-2 px-3">
-                      <input
-                        type="text"
-                        value={getValue(`telecom_chosen_${period}`)}
-                        onChange={(e) => handleInputChange(`telecom_chosen_${period}`, e.target.value)}
-                        placeholder="0.0%"
-                        className="w-full text-center text-xs py-1.5 px-2 bg-white border border-amber-300 rounded-md font-bold text-amber-950 focus:outline-none focus:border-amber-500"
-                      />
-                    </td>
-                  ))}
-                </tr>
               </tbody>
             </table>
           </div>
@@ -1156,13 +957,10 @@ const GdpUpdateForm = () => {
           <div className="mt-4 pt-4 border-t border-gray-100 space-y-8 animate-in fade-in duration-150">
             {COOKING_SCENARIOS.map((sc) => {
               const isOpen = cookingScenarioOpen[sc.id];
-              const isChosen = sc.id === "chosen";
               return (
                 <div
                   key={sc.id}
-                  className={`rounded-2xl border ${
-                    isChosen ? "border-amber-300 bg-amber-50/15" : "border-gray-200 bg-white"
-                  } overflow-hidden shadow-xs space-y-4 p-5`}
+                  className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs space-y-4 p-5"
                 >
                   {/* Scenario Banner / Header */}
                   <div
@@ -1170,13 +968,7 @@ const GdpUpdateForm = () => {
                     className="flex items-center justify-between cursor-pointer select-none pb-3 border-b border-gray-200"
                   >
                     <div className="flex items-center gap-3">
-                      <span
-                        className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                          isChosen
-                            ? "bg-amber-100 text-amber-900 border border-amber-300"
-                            : "bg-orange-50 text-orange-700 border border-orange-200"
-                        }`}
-                      >
+                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
                         {sc.label}
                       </span>
                       <h3 className="text-sm font-bold text-gray-800">
@@ -1208,15 +1000,12 @@ const GdpUpdateForm = () => {
                           </div>
 
                           <div className="p-3 overflow-x-auto">
-                            <table className="w-full text-left text-xs border-collapse min-w-[760px]">
+                            <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                               <thead>
                                 <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
                                   <th className="py-2 px-3 w-[80px] text-center">Type</th>
                                   <th className="py-2 px-3 w-[140px]">Description</th>
                                   <th className="py-2 px-2 text-center w-[60px]">Units</th>
-                                  {!isChosen && (
-                                    <th className="py-2 px-2 text-center w-[85px]">CAGR</th>
-                                  )}
                                   {GDP_YEARS.map((yr) => (
                                     <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
                                       {yr}
@@ -1228,7 +1017,6 @@ const GdpUpdateForm = () => {
                                 {/* URBAN BLOCK */}
                                 {COOKING_FUELS.map((fuel, idx) => {
                                   const isFirst = idx === 0;
-                                  const cagrKey = `cook_${sc.id}_t${tr.id}_urban_${fuel}_cagr`;
                                   return (
                                     <tr key={`urban_${fuel}`} className="hover:bg-white">
                                       {isFirst && (
@@ -1248,16 +1036,6 @@ const GdpUpdateForm = () => {
                                           className="py-3 px-2 text-center font-bold align-middle border-r border-gray-200 text-gray-500"
                                         >
                                           %
-                                        </td>
-                                      )}
-                                      {!isChosen && (
-                                        <td className="py-1 px-2 text-center">
-                                          <input
-                                            type="text"
-                                            value={getValue(cagrKey)}
-                                            onChange={(e) => handleInputChange(cagrKey, e.target.value)}
-                                            className="w-full text-center text-xs py-1.5 px-1 bg-white border border-gray-200 rounded font-semibold text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                          />
                                         </td>
                                       )}
                                       {GDP_YEARS.map((yr) => {
@@ -1282,9 +1060,6 @@ const GdpUpdateForm = () => {
                                   <td className="py-2 px-3 font-bold text-gray-900">
                                     Total
                                   </td>
-                                  {!isChosen && (
-                                    <td className="py-2 px-2 text-center text-gray-400 font-bold">—</td>
-                                  )}
                                   {GDP_YEARS.map((yr) => (
                                     <td key={yr} className="py-2 px-2 text-center text-xs text-gray-900 font-extrabold">
                                       {calculateCookingTotal(sc.id, tr.id, "urban", yr)}%
@@ -1295,7 +1070,6 @@ const GdpUpdateForm = () => {
                                 {/* RURAL BLOCK */}
                                 {COOKING_FUELS.map((fuel, idx) => {
                                   const isFirst = idx === 0;
-                                  const cagrKey = `cook_${sc.id}_t${tr.id}_rural_${fuel}_cagr`;
                                   return (
                                     <tr key={`rural_${fuel}`} className={`hover:bg-white ${isFirst ? "border-t-2 border-gray-300" : ""}`}>
                                       {isFirst && (
@@ -1315,16 +1089,6 @@ const GdpUpdateForm = () => {
                                           className="py-3 px-2 text-center font-bold align-middle border-r border-gray-200 text-gray-500"
                                         >
                                           %
-                                        </td>
-                                      )}
-                                      {!isChosen && (
-                                        <td className="py-1 px-2 text-center">
-                                          <input
-                                            type="text"
-                                            value={getValue(cagrKey)}
-                                            onChange={(e) => handleInputChange(cagrKey, e.target.value)}
-                                            className="w-full text-center text-xs py-1.5 px-1 bg-white border border-gray-200 rounded font-semibold text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                          />
                                         </td>
                                       )}
                                       {GDP_YEARS.map((yr) => {
@@ -1349,9 +1113,6 @@ const GdpUpdateForm = () => {
                                   <td className="py-2 px-3 font-bold text-gray-900">
                                     Total
                                   </td>
-                                  {!isChosen && (
-                                    <td className="py-2 px-2 text-center text-gray-400 font-bold">—</td>
-                                  )}
                                   {GDP_YEARS.map((yr) => (
                                     <td key={yr} className="py-2 px-2 text-center text-xs text-gray-900 font-extrabold">
                                       {calculateCookingTotal(sc.id, tr.id, "rural", yr)}%
