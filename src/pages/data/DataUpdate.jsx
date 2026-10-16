@@ -16,6 +16,7 @@ import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
 import GdpUpdateForm from "./GdpUpdateForm";
 import HydrocarbonUpdateForm from "./HydrocarbonUpdateForm";
+import NuclearUpdateForm from "./NuclearUpdateForm";
 
 const YEARS = ["2021", "2025", "2030", "2035", "2040", "2045", "2050"];
 const LEVELS = ["Level 1", "Level 2", "Level 3", "Level 4"];
@@ -164,11 +165,13 @@ const DataUpdate = () => {
         </div>
       </div>
 
-      {/* Sheet Content: If GDP or I, render dedicated comprehensive forms */}
+      {/* Sheet Content: If GDP, I, or II, render dedicated comprehensive forms */}
       {currentSheet === "GDP" ? (
         <GdpUpdateForm />
       ) : currentSheet === "I" ? (
         <HydrocarbonUpdateForm />
+      ) : currentSheet === "II" ? (
+        <NuclearUpdateForm />
       ) : (
         <>
           {/* Blue Info Alert Banner */}
