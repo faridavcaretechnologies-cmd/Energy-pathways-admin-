@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
+import GdpUpdateForm from "./GdpUpdateForm";
 
 const YEARS = ["2021", "2025", "2030", "2035", "2040", "2045", "2050"];
 const LEVELS = ["Level 1", "Level 2", "Level 3", "Level 4"];
@@ -116,13 +117,13 @@ const DataUpdate = () => {
 
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-sm text-gray-400 self-start sm:self-auto">
-          <span
+          {/* <span
             className="text-gray-500 hover:text-gray-700 cursor-pointer"
             onClick={() => navigate("/admin/data-upload")}
           >
             Home
           </span>
-          <span className="text-gray-400">&gt;</span>
+          <span className="text-gray-400">&gt;</span> */}
           <span
             className="text-gray-500 hover:text-gray-700 cursor-pointer"
             onClick={() => navigate("/admin/data-upload")}
@@ -158,11 +159,16 @@ const DataUpdate = () => {
         </div>
       </div>
 
-      {/* Blue Info Alert Banner */}
-      <div className="bg-[#edf5fe] border border-[#bfdbfe] rounded-xl p-3.5 mb-5 flex items-center gap-3 text-sm text-[#1e40af]">
-        <FiInfo className="text-lg shrink-0 text-[#2563eb]" />
-        <span>Update the projection data below and click Save to apply the changes to existing records.</span>
-      </div>
+      {/* Sheet Content: If GDP, render full GDP form with all sheet fields */}
+      {currentSheet === "GDP" ? (
+        <GdpUpdateForm />
+      ) : (
+        <>
+          {/* Blue Info Alert Banner */}
+          <div className="bg-[#edf5fe] border border-[#bfdbfe] rounded-xl p-3.5 mb-5 flex items-center gap-3 text-sm text-[#1e40af]">
+            <FiInfo className="text-lg shrink-0 text-[#2563eb]" />
+            <span>Update projection data for sheet "{currentSheet}" below and click Save.</span>
+          </div>
 
       {/* 1. Growth Rate Projections */}
       <div className="bg-white rounded-xl border border-gray-200/90 shadow-sm p-5 lg:p-6 mb-5 transition-all duration-200">
@@ -411,7 +417,7 @@ const DataUpdate = () => {
 
       {/* 3. Freight Transport Demand Projections */}
       <div className="bg-white rounded-xl border border-gray-200/90 shadow-sm p-5 lg:p-6 mb-6 transition-all duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div
             onClick={() => setFreightCardOpen(!freightCardOpen)}
             className="flex items-center gap-3 cursor-pointer select-none group flex-1"
@@ -581,6 +587,8 @@ const DataUpdate = () => {
           </button>
         </div>
       </div>
+        </>
+      )}
     </Layout>
   );
 };
