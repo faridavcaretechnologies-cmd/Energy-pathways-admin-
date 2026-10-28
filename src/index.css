@@ -11,14 +11,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.data-update-form table input[type="text"] {
-  width: 6rem;
-  max-width: 100%;
-  margin-left: 0;
-  margin-right: 0;
-  text-align: left;
-}
-
 button {
   cursor: pointer;
 }
