@@ -171,31 +171,7 @@ const HydrocarbonUpdateForm = () => {
 
   return (
     <div className="space-y-6">
-      {/* Sticky Jump Bar */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-xl border border-gray-200 shadow-sm p-2.5 sticky top-3 z-20 overflow-x-auto">
-        <div className="flex items-center gap-2 min-w-max">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">
-            <FiArrowDown className="text-sm text-blue-600" />
-            <span>Jump to:</span>
-          </div>
-          {SECTIONS.map((sec) => {
-            const Icon = sec.icon;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => scrollToSection(sec.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-blue-50 hover:text-blue-600 text-gray-700 border border-gray-200 hover:border-blue-200 transition"
-              >
-                <Icon className="text-xs" />
-                <span>{sec.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ============================================================== */}
+      
       {/* 1. I.a GAS POWER STATIONS */}
       {/* ============================================================== */}
       <div

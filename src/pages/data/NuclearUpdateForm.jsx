@@ -62,7 +62,7 @@ const NuclearUpdateForm = () => {
 
   return (
     <div className="space-y-6">
-      {/* ============================================================== */}
+      
       {/* 1. Cumulative Nuclear Capacity */}
       {/* ============================================================== */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 transition-all duration-200">

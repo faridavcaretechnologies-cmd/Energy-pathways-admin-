@@ -74,54 +74,7 @@ const RenewableUpdateForm = () => {
 
   return (
     <div className="space-y-6">
-      {/* Quick Navigation Anchor Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-3.5 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mr-1">
-          Quick Jump:
-        </span>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-iva")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition"
-        >
-          <FiSun className="text-amber-600" />
-          <span>IV.a Solar PV</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-ivc1")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition"
-        >
-          <FiWind className="text-teal-600" />
-          <span>IV.c.1 Onshore Wind</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-ivc2")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200 transition"
-        >
-          <FiWind className="text-sky-600" />
-          <span>IV.c.2 Offshore Wind</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-ivd")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 hover:bg-cyan-100 border border-cyan-200 transition"
-        >
-          <FiDroplet className="text-cyan-600" />
-          <span>IV.d Small Hydro</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-ive")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition"
-        >
-          <FiZap className="text-orange-600" />
-          <span>IV.e Distributed Solar</span>
-        </button>
-      </div>
-
-      {/* ============================================================== */}
+      
       {/* 1. IV.a-VM : Solar PV */}
       {/* ============================================================== */}
       <div id="sec-iva" className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 transition-all">

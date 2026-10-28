@@ -114,46 +114,7 @@ const BioenergyUpdateForm = () => {
 
   return (
     <div className="space-y-6">
-      {/* Quick Navigation Anchor Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-3.5 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mr-1">
-          Quick Jump:
-        </span>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-va")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition"
-        >
-          <FiZap className="text-emerald-600" />
-          <span>V.a Biomass Electricity &amp; Biogas</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-vb")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition"
-        >
-          <FiLayers className="text-amber-600" />
-          <span>V.b 1st &amp; 2nd Gen Bio Fuels</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-vc")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 hover:bg-cyan-100 border border-cyan-200 transition"
-        >
-          <FiGlobe className="text-cyan-600" />
-          <span>V.c Advanced Bio Fuels (Algae)</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToSection("sec-vd")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition"
-        >
-          <FiActivity className="text-indigo-600" />
-          <span>V.d Bio-feedstock Production</span>
-        </button>
-      </div>
-
-      {/* ============================================================== */}
+      
       {/* 1. V.a-KD : Biomass Based Electricity & Biogas */}
       {/* ============================================================== */}
       <div id="sec-va" className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 transition-all">

@@ -14,7 +14,7 @@ export const isLoggedIn = () => {
   const token = getToken();
   if (!token) return false;
   const expiry = Number(localStorage.getItem(EXPIRY_KEY));
-  if (expiry && Date.now() >= expiry) {
+  if (expiry && Date.now()  >= expiry) {
     clearSession();
     return false;
   }
