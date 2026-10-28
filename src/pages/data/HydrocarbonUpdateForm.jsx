@@ -1537,7 +1537,7 @@ const HydrocarbonUpdateForm = () => {
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-md shadow-blue-500/25"
           >
             <FiSave className="text-base" />
-            <span>Save Sheet I Data</span>
+            <span>Save</span>
           </button>
         </div>
       </div>

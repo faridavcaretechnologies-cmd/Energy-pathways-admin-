@@ -252,7 +252,7 @@ const TdLossesUpdateForm = () => {
             className="inline-flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-md shadow-purple-600/20 transition active:scale-95"
           >
             <FiSave className="text-sm" />
-            <span>Save Sheet VII Data</span>
+            <span>Save</span>
           </button>
         </div>
       </div>
