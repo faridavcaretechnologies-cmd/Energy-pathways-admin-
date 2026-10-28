@@ -12,7 +12,8 @@ body {
 }
 
 .data-update-form table input[type="text"] {
-  max-width: 6rem;
+  width: 6rem;
+  max-width: 100%;
   margin-left: 0;
   margin-right: 0;
   text-align: left;
