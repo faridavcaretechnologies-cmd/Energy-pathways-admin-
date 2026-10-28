@@ -134,25 +134,27 @@ const DataUpdate = () => {
       </div>
 
       {/* Sheet Content: Dedicated form for each of the 19 sheets */}
-      {currentSheet === "GDP" && <GdpUpdateForm />}
-      {currentSheet === "I" && <HydrocarbonUpdateForm />}
-      {currentSheet === "II" && <NuclearUpdateForm />}
-      {currentSheet === "III" && <HydroElectricUpdateForm />}
-      {currentSheet === "IV" && <RenewableUpdateForm />}
-      {currentSheet === "V" && <BioenergyUpdateForm />}
-      {currentSheet === "VI" && <WasteUpdateForm />}
-      {currentSheet === "VII" && <GridStorageUpdateForm />}
-      {currentSheet === "VIII" && <HydrogenUpdateForm />}
-      {currentSheet === "IX" && <TemperatureUpdateForm />}
-      {currentSheet === "X" && <BuildingsUpdateForm />}
-      {currentSheet === "XI" && <IndustryUpdateForm />}
-      {currentSheet === "XII" && <TransportUpdateForm />}
-      {currentSheet === "XIII" && <CookingUpdateForm />}
-      {currentSheet === "XIV" && <AgricultureUpdateForm />}
-      {currentSheet === "XV" && <ReservesUpdateForm />}
-      {currentSheet === "XVI" && <TelecomUpdateForm />}
-      {currentSheet === "XVII.a" && <RefineryUpdateForm />}
-      {currentSheet === "XVII.b" && <ImportsUpdateForm />}
+      <div className="data-update-form">
+        {currentSheet === "GDP" && <GdpUpdateForm />}
+        {currentSheet === "I" && <HydrocarbonUpdateForm />}
+        {currentSheet === "II" && <NuclearUpdateForm />}
+        {currentSheet === "III" && <HydroElectricUpdateForm />}
+        {currentSheet === "IV" && <RenewableUpdateForm />}
+        {currentSheet === "V" && <BioenergyUpdateForm />}
+        {currentSheet === "VI" && <WasteUpdateForm />}
+        {currentSheet === "VII" && <GridStorageUpdateForm />}
+        {currentSheet === "VIII" && <HydrogenUpdateForm />}
+        {currentSheet === "IX" && <TemperatureUpdateForm />}
+        {currentSheet === "X" && <BuildingsUpdateForm />}
+        {currentSheet === "XI" && <IndustryUpdateForm />}
+        {currentSheet === "XII" && <TransportUpdateForm />}
+        {currentSheet === "XIII" && <CookingUpdateForm />}
+        {currentSheet === "XIV" && <AgricultureUpdateForm />}
+        {currentSheet === "XV" && <ReservesUpdateForm />}
+        {currentSheet === "XVI" && <TelecomUpdateForm />}
+        {currentSheet === "XVII.a" && <RefineryUpdateForm />}
+        {currentSheet === "XVII.b" && <ImportsUpdateForm />}
+      </div>
     </Layout>
   );
 };

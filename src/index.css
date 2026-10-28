@@ -11,6 +11,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.data-update-form table input[type="text"] {
+  max-width: 6rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.data-update-form table td > div {
+  text-align: left;
+}
+
 button {
   cursor: pointer;
 }
