@@ -1,26 +1,33 @@
-// Baseline data and configuration for Sheet III: Hydro Electric Power Generation
-// Extracted directly from MPSEC_UpdatedVersion-05 May.xlsx sheet "III- ND"
+import workbook from './hydroElectricWorkbookInputs.json';
 
-export const HYDRO_YEARS = [
-  "2021",
-  "2025",
-  "2029",
-  "2035",
-  "2040",
-  "2045",
-  "2050"
+export const HYDRO_FIELDS = [];
+function row(label, refs, unit) {
+  return { label, unit, cells: refs.map((ref) => {
+    if (!Object.prototype.hasOwnProperty.call(workbook.cells, ref)) throw new Error('Missing III- ND input: ' + ref);
+    const raw = Number(workbook.cells[ref]);
+    const definition = { key: 'iii_' + ref, source: 'III- ND!' + ref, label: label + ' · III- ND!' + ref, unit,
+      initialValue: unit === '%' ? String(Number((raw * 100).toPrecision(15))) : String(raw) };
+    HYDRO_FIELDS.push(definition);
+    return definition;
+  }) };
+}
+
+// Direct manual assumptions only. Column P has no heading in the workbook.
+export const HYDRO_SECTIONS = [
+  { id: 'growth', title: 'Trajectory assumptions', tables: [
+    { title: 'Domestic Large Hydroelectric Cumulative Capacity',
+      columns: ['CAGR (2020-47)', 'Excel column P'], firstColumn: 'Trajectory',
+      rows: [16,17,18,19].map((r,i) => row('Trajectory ' + (i+1), ['O'+r,'P'+r], '%')) }
+  ] },
+  { id: 'fixed', title: 'Fixed assumptions', tables: [
+    { title: 'Load factor [1]', columns: ['2021','2025','2050'], firstColumn: 'Plant type',
+      rows: [row('Large Hydro', ['G54','H54','M54'], '%')] }
+  ] },
+  { id: 'cost', title: 'Cost assumptions', tables: [
+    { title: 'Capital cost of a 1 GW plant', columns: ['2050'], firstColumn: 'Estimate',
+      rows: [row('Low estimate', ['M68'], 'INR Billion/plant')] },
+    { title: 'Operating cost of a 1 GW plant', columns: ['Rate'], firstColumn: 'Estimate',
+      rows: [row('High estimate', ['D73'], '%'), row('Low estimate', ['D75'], '%')] }
+  ] }
 ];
-
-export const INITIAL_HYDRO_VALUES = {
-  // Fixed assumptions: Load factor for Large Hydro (Fuel R.06)
-  iii_fixed_load_factor_2021: "0.3308",
-  iii_fixed_load_factor_2025: "0.3885",
-  iii_fixed_load_factor_2029: "0.4019",
-  iii_fixed_load_factor_2035: "0.4228",
-  iii_fixed_load_factor_2040: "0.4411",
-  iii_fixed_load_factor_2045: "0.4601",
-  iii_fixed_load_factor_2050: "0.4800",
-
-  // Large hydro plant size
-  iii_fixed_plant_size: "1"
-};
+export const INITIAL_HYDRO_VALUES = Object.fromEntries(HYDRO_FIELDS.map((field) => [field.key, field.initialValue]));
