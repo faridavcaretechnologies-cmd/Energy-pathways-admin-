@@ -101,7 +101,7 @@ export default function HydrocarbonUpdateForm() {
   };
 
   return <div className="space-y-5 pb-3">
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+    <div hidden className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-gray-900">Section I assumptions &amp; data entry</h2>

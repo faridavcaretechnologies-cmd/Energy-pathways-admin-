@@ -41,7 +41,7 @@ function change(name, value) {
 const accordions = SECTIONS.filter(({ id }) => id !== "growth");
 const inputs = () => [...container.querySelectorAll("input[name]")];
 
-test('default display view hides entry controls and reference sections while retaining API data and the checkbox', async () => {
+test('default display view hides entry controls, reference sections and the top card while retaining their state', async () => {
   act(() => root.unmount());
   root = createRoot(container);
   await act(async () => root.render(<GdpUpdateForm />));
@@ -53,6 +53,8 @@ test('default display view hides entry controls and reference sections while ret
   expect(container.textContent).toContain('Data loaded from API');
   const checkbox = container.querySelector('input[type="checkbox"]');
   expect(checkbox.checked).toBe(true);
+  expect(checkbox.closest('[hidden]')).not.toBeNull();
+  expect(container.querySelector('[role="status"]').closest('[hidden]')).not.toBeNull();
   expect(panel('telecom')).toBeNull();
   expect([...container.querySelectorAll('th')].some((header) => header.textContent.startsWith('Notes'))).toBe(false);
   expect(inputs().length).toBeGreaterThan(0);

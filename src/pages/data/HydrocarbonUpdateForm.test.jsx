@@ -32,6 +32,8 @@ test("five ordered accordions render every visible input once, with one global a
   expect(inputs.map((input) => input.name).sort()).toEqual(visible.map((field) => field.key).sort());
   expect(new Set(inputs.map((input) => input.id)).size).toBe(visible.length);
   expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  const intro = [...container.querySelectorAll('h2')].find((heading) => heading.textContent === 'Section I assumptions & data entry');
+  expect(intro.closest('[hidden]')).not.toBeNull();
   ['Restore defaults','Clear fields','Save Section I draft'].forEach((label) => {
     const buttons = [...container.querySelectorAll('button')].filter((button) => button.textContent === label);
     expect(buttons).toHaveLength(1); expect(buttons[0].closest('[role="region"]')).toBeNull();
