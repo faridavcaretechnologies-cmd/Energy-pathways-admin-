@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useSidebar } from "../context/sidebarContext";
 import { clearSession } from "../utils/auth";
 
+// Retain the optional header controls for later use.
+const SHOW_HEADER_EXTRAS = false;
+
 const Header = () => {
   const navigate = useNavigate();
   const { toggleSidebar } = useSidebar();
@@ -45,7 +48,7 @@ const Header = () => {
         </button>
 
         {/* Global Search Input */}
-        <div className="relative w-full max-w-md hidden sm:block">
+        {SHOW_HEADER_EXTRAS && <div className="relative w-full max-w-md hidden sm:block">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
             <FiSearch className="text-base" />
           </div>
@@ -56,13 +59,13 @@ const Header = () => {
             placeholder="Search sheets, data, or anything..."
             className="w-full pl-10 pr-4 py-2 text-sm bg-[#f1f5f9] text-gray-800 placeholder-gray-400 border border-transparent rounded-lg focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition duration-150"
           />
-        </div>
+        </div>}
       </div>
 
       {/* Right side: Notifications & User Profile */}
       <div className="flex items-center gap-4">
         {/* Notification Bell */}
-        <div className="relative" ref={notifRef}>
+        {SHOW_HEADER_EXTRAS && <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
             aria-label="Notifications"
@@ -94,10 +97,10 @@ const Header = () => {
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
         {/* User Profile Pill */}
-        <div className="relative" ref={dropdownRef}>
+        {SHOW_HEADER_EXTRAS && <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
             className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full hover:bg-gray-50 border border-transparent hover:border-gray-200 transition duration-150"
@@ -136,7 +139,11 @@ const Header = () => {
               </button>
             </div>
           )}
-        </div>
+        </div>}
+        <button type="button" onClick={handleLogout} aria-label="Logout" title="Logout"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <FiLogOut aria-hidden="true" className="text-xl" />
+        </button>
       </div>
     </header>
   );

@@ -293,12 +293,12 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                           id: `${area.area}-${row.label}`, label: index === 0 ? titleCase(area.area) : "", fuel: row.label,
                           cells: [row.cells[0], ...row.intermediate, row.cells[1]]
                         })))} />
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      {!displayOnly && <div className="grid gap-4 sm:grid-cols-2">
                         {table.areas.map((area) => <div key={area.area}>
                           <p className="text-xs font-semibold text-gray-700">{titleCase(area.area)}</p>
                           <ShareStatus area={area} values={values} isEditable={isEditable} />
                         </div>)}
-                      </div>
+                      </div>}
                     </section>)}
                   </ScenarioGroup>)}
                   {!displayOnly && <details open className="rounded-xl border border-gray-200 p-4">
