@@ -1,0 +1,36 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Simulate } from 'react-dom/test-utils';
+import BioenergyUpdateForm from './BioenergyUpdateForm';
+import { BIOENERGY_FIELDS, BIOENERGY_SECTIONS } from './bioenergyDataConfig';
+
+test('V.a–V.e tabs show all manual fields read-only and explain the calculations-only sheet', () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div'); document.body.appendChild(container);
+  const root = createRoot(container);
+  try {
+    act(() => root.render(<BioenergyUpdateForm />));
+    expect([...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['V.a','V.b','V.c','V.d','V.e']);
+    expect(container.querySelector('[aria-selected="true"]').textContent).toBe('V.a');
+    const seen = [];
+    for (const section of BIOENERGY_SECTIONS) {
+      act(() => container.querySelector('#bioenergy-tab-' + section.id).click());
+      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(section.tables.map((table) => table.title));
+      const inputs = [...container.querySelectorAll('input')];
+      seen.push(...inputs.map((input) => input.name));
+      expect(inputs.every((input) => input.readOnly)).toBe(true);
+      if (inputs.length) {
+        const value = inputs[0].value;
+        act(() => Simulate.change(inputs[0], { target: { value: '999' } }));
+        expect(inputs[0].value).toBe(value);
+      }
+      expect(container.textContent).not.toMatch(/Save|Restore defaults|Clear fields|Data loaded from API/);
+    }
+    expect(seen.sort()).toEqual(BIOENERGY_FIELDS.map((field) => field.key).sort());
+    expect(container.textContent).toContain('There are no manual input fields to display.');
+    expect(container.querySelectorAll('input')).toHaveLength(0);
+    act(() => Simulate.keyDown(container.querySelector('#bioenergy-tab-ve'), { key: 'ArrowRight' }));
+    expect(container.querySelector('[aria-selected="true"]').textContent).toBe('V.a');
+    expect(document.activeElement.id).toBe('bioenergy-tab-va');
+  } finally { act(() => root.unmount()); container.remove(); }
+});
