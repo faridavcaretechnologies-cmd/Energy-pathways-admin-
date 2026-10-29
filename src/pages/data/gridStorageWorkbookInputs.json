@@ -1,0 +1,607 @@
+{
+  "workbook": "MPSEC_UpdatedVersion 22nd Oct (1).xlsx",
+  "sections": [
+    {
+      "id": "viia",
+      "tab": "VII.a",
+      "sheet": "VII.a-KS",
+      "title": "Electricity imports",
+      "tables": []
+    },
+    {
+      "id": "viib",
+      "tab": "VII.b",
+      "sheet": "VII.b-KS",
+      "title": "T&D Losses",
+      "tables": [
+        {
+          "title": "T&D ? Technical Losses",
+          "columns": [
+            "2020",
+            "2021",
+            "2025",
+            "2050"
+          ],
+          "firstColumn": "Trajectory",
+          "rows": [
+            {
+              "label": "Trajectory 1",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F28",
+                  "value": "0.27300000000000002"
+                },
+                {
+                  "ref": "G28",
+                  "value": "0.27589999999999998"
+                },
+                {
+                  "ref": "H28",
+                  "value": "0.25879999999999997"
+                },
+                {
+                  "ref": "M28",
+                  "value": "0.2"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 2",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F29",
+                  "value": "0.27300000000000002"
+                },
+                {
+                  "ref": "G29",
+                  "value": "0.27589999999999998"
+                },
+                {
+                  "ref": "H29",
+                  "value": "0.25879999999999997"
+                },
+                {
+                  "ref": "M29",
+                  "value": "0.15"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 3",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F30",
+                  "value": "0.27300000000000002"
+                },
+                {
+                  "ref": "G30",
+                  "value": "0.27589999999999998"
+                },
+                {
+                  "ref": "H30",
+                  "value": "0.25879999999999997"
+                },
+                {
+                  "ref": "M30",
+                  "value": "0.1"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 4",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F31",
+                  "value": "0.27300000000000002"
+                },
+                {
+                  "ref": "G31",
+                  "value": "0.27589999999999998"
+                },
+                {
+                  "ref": "H31",
+                  "value": "0.25879999999999997"
+                },
+                {
+                  "ref": "M31",
+                  "value": "0.05"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "T&D Technical and Commercial Losses",
+          "columns": [
+            "2020",
+            "2021",
+            "2025",
+            "2050"
+          ],
+          "firstColumn": "Trajectory",
+          "rows": [
+            {
+              "label": "Trajectory 1",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F37",
+                  "value": "0.30380000000000001"
+                },
+                {
+                  "ref": "G37",
+                  "value": "0.21360000000000001"
+                },
+                {
+                  "ref": "H37",
+                  "value": "0.2276"
+                },
+                {
+                  "ref": "M37",
+                  "value": "0.2"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 2",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F38",
+                  "value": "0.30380000000000001"
+                },
+                {
+                  "ref": "G38",
+                  "value": "0.21360000000000001"
+                },
+                {
+                  "ref": "H38",
+                  "value": "0.2276"
+                },
+                {
+                  "ref": "M38",
+                  "value": "0.15"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 3",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F39",
+                  "value": "0.30380000000000001"
+                },
+                {
+                  "ref": "G39",
+                  "value": "0.21360000000000001"
+                },
+                {
+                  "ref": "H39",
+                  "value": "0.2276"
+                },
+                {
+                  "ref": "M39",
+                  "value": "0.1"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 4",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "F40",
+                  "value": "0.30380000000000001"
+                },
+                {
+                  "ref": "G40",
+                  "value": "0.21360000000000001"
+                },
+                {
+                  "ref": "H40",
+                  "value": "0.2276"
+                },
+                {
+                  "ref": "M40",
+                  "value": "0.05"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Asset Life of T&D system",
+          "columns": [
+            "Lifespan"
+          ],
+          "firstColumn": "System",
+          "rows": [
+            {
+              "label": "Transmission",
+              "unit": "years",
+              "cells": [
+                {
+                  "ref": "D47",
+                  "value": "25"
+                }
+              ]
+            },
+            {
+              "label": "Distribution",
+              "unit": "years",
+              "cells": [
+                {
+                  "ref": "D48",
+                  "value": "25"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Duration of implementation of Smart Grid Mission",
+          "columns": [
+            "Start year",
+            "End year"
+          ],
+          "firstColumn": "Assumption",
+          "rows": [
+            {
+              "label": "Implementation period",
+              "unit": "Year",
+              "cells": [
+                {
+                  "ref": "E81",
+                  "value": "2015"
+                },
+                {
+                  "ref": "G81",
+                  "value": "2050"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "viic",
+      "tab": "VII.c",
+      "sheet": "VII.C-KS",
+      "title": "Storage, demand shifting",
+      "tables": [
+        {
+          "title": "Cumulative Storage ? Energy Applications",
+          "columns": [
+            "2021",
+            "2025",
+            "2029",
+            "2035",
+            "2040",
+            "2045",
+            "2050"
+          ],
+          "firstColumn": "Trajectory",
+          "rows": [
+            {
+              "label": "Trajectory 1",
+              "unit": "GW",
+              "cells": [
+                {
+                  "ref": "G27",
+                  "value": "0"
+                },
+                {
+                  "ref": "H27",
+                  "value": "0"
+                },
+                {
+                  "ref": "I27",
+                  "value": "0.41875862068965525"
+                },
+                {
+                  "ref": "J27",
+                  "value": "0.57806896551724152"
+                },
+                {
+                  "ref": "K27",
+                  "value": "0.73737931034482773"
+                },
+                {
+                  "ref": "L27",
+                  "value": "0.89668965517241384"
+                },
+                {
+                  "ref": "M27",
+                  "value": "1.056"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 2",
+              "unit": "GW",
+              "cells": [
+                {
+                  "ref": "G28",
+                  "value": "0"
+                },
+                {
+                  "ref": "H28",
+                  "value": "0"
+                },
+                {
+                  "ref": "I28",
+                  "value": "0.85913793103448277"
+                },
+                {
+                  "ref": "J28",
+                  "value": "1.2631034482758621"
+                },
+                {
+                  "ref": "K28",
+                  "value": "1.6670689655172415"
+                },
+                {
+                  "ref": "L28",
+                  "value": "2.0710344827586211"
+                },
+                {
+                  "ref": "M28",
+                  "value": "2.4750000000000001"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 3",
+              "unit": "GW",
+              "cells": [
+                {
+                  "ref": "G29",
+                  "value": "0"
+                },
+                {
+                  "ref": "H29",
+                  "value": "0"
+                },
+                {
+                  "ref": "I29",
+                  "value": "1.5248275862068965"
+                },
+                {
+                  "ref": "J29",
+                  "value": "2.2986206896551726"
+                },
+                {
+                  "ref": "K29",
+                  "value": "3.0724137931034483"
+                },
+                {
+                  "ref": "L29",
+                  "value": "3.8462068965517244"
+                },
+                {
+                  "ref": "M29",
+                  "value": "4.62"
+                }
+              ]
+            },
+            {
+              "label": "Trajectory 4",
+              "unit": "GW",
+              "cells": [
+                {
+                  "ref": "G30",
+                  "value": "0"
+                },
+                {
+                  "ref": "H30",
+                  "value": "0"
+                },
+                {
+                  "ref": "I30",
+                  "value": "1.9344827586206903"
+                },
+                {
+                  "ref": "J30",
+                  "value": "2.9358620689655179"
+                },
+                {
+                  "ref": "K30",
+                  "value": "3.9372413793103456"
+                },
+                {
+                  "ref": "L30",
+                  "value": "4.9386206896551732"
+                },
+                {
+                  "ref": "M30",
+                  "value": "5.94"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Share of pumped hydro storage, battery storage and other types of storage",
+          "columns": [
+            "2021",
+            "2025",
+            "2029",
+            "2035",
+            "2040",
+            "2045",
+            "2050"
+          ],
+          "firstColumn": "Storage type",
+          "rows": [
+            {
+              "label": "Pumped Hydro",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "G52",
+                  "value": "0"
+                },
+                {
+                  "ref": "H52",
+                  "value": "0"
+                },
+                {
+                  "ref": "I52",
+                  "value": "0.34"
+                },
+                {
+                  "ref": "J52",
+                  "value": "0.28000000000000003"
+                },
+                {
+                  "ref": "K52",
+                  "value": "0.25"
+                },
+                {
+                  "ref": "L52",
+                  "value": "0.25"
+                },
+                {
+                  "ref": "M52",
+                  "value": "0.25"
+                }
+              ]
+            },
+            {
+              "label": "Battery Storage",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "G53",
+                  "value": "0"
+                },
+                {
+                  "ref": "H53",
+                  "value": "0"
+                },
+                {
+                  "ref": "I53",
+                  "value": "0.41"
+                },
+                {
+                  "ref": "J53",
+                  "value": "0.47"
+                },
+                {
+                  "ref": "K53",
+                  "value": "0.5"
+                },
+                {
+                  "ref": "L53",
+                  "value": "0.5"
+                },
+                {
+                  "ref": "M53",
+                  "value": "0.5"
+                }
+              ]
+            },
+            {
+              "label": "Others",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "G54",
+                  "value": "0"
+                },
+                {
+                  "ref": "H54",
+                  "value": "0"
+                },
+                {
+                  "ref": "I54",
+                  "value": "0.21"
+                },
+                {
+                  "ref": "J54",
+                  "value": "0.25"
+                },
+                {
+                  "ref": "K54",
+                  "value": "0.25"
+                },
+                {
+                  "ref": "L54",
+                  "value": "0.25"
+                },
+                {
+                  "ref": "M54",
+                  "value": "0.25"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Efficiency",
+          "columns": [
+            "Value"
+          ],
+          "firstColumn": "Storage type",
+          "rows": [
+            {
+              "label": "Pumped Hydro",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "E57",
+                  "value": "0.35"
+                }
+              ]
+            },
+            {
+              "label": "Battery Storage",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "E58",
+                  "value": "0.8"
+                }
+              ]
+            },
+            {
+              "label": "Others",
+              "unit": "%",
+              "cells": [
+                {
+                  "ref": "E59",
+                  "value": "0.8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Numbers of hours battery stores energy in a day (hours)",
+          "columns": [
+            "Value"
+          ],
+          "firstColumn": "Assumption",
+          "rows": [
+            {
+              "label": "Daily storage duration",
+              "unit": "hours",
+              "cells": [
+                {
+                  "ref": "E61",
+                  "value": "6"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
