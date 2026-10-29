@@ -1,7 +1,7 @@
 import { formulaOnlyTables } from './formulaTables';
 import SheetLoadingCard from './SheetLoadingCard';
 import { useEffect, useMemo, useState } from "react";
-import { FiZap, FiLayers, FiShield, FiActivity, FiCpu, FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
+import { FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
 import Swal from "sweetalert2";
 import WorkbookInputTable from "./WorkbookInputTable";
 import { fetchHydrocarbonInputs } from './hydrocarbonApi';
@@ -11,7 +11,6 @@ import {
   validateHydrocarbon, pickHydrocarbonInputs, readHydrocarbonDraft
 } from "./hydrocarbonDataConfig";
 
-const ICONS = { ia: FiZap, ib: FiLayers, ic: FiShield, id: FiActivity, ie: FiCpu };
 const allSections = (value) => Object.fromEntries(HYDROCARBON_SECTIONS.map(({ id }) => [id, value]));
 function loadDraft() {
   try { return readHydrocarbonDraft(window.sessionStorage); } catch { return null; }
@@ -54,7 +53,6 @@ function HydrocarbonDisplayTabs() {
   return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     <div role="tablist" aria-label="Section I sheets" className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50 px-4 py-2.5">
       {HYDROCARBON_SECTIONS.map((item, index) => {
-        const Icon = ICONS[item.id];
         const selected = activeTab === item.id;
         return <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab" title={item.title}
         aria-selected={activeTab === item.id} aria-controls={`hydrocarbon-tabpanel-${item.id}`} tabIndex={activeTab === item.id ? 0 : -1}
@@ -62,7 +60,7 @@ function HydrocarbonDisplayTabs() {
           const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
           if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
         }} className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}`}>
-        <Icon aria-hidden="true" className="text-sm" />
+
         <span>{`I.${item.id.slice(1)}`}</span>
       </button>; })}
     </div>
@@ -168,7 +166,6 @@ export default function HydrocarbonUpdateForm({ displayOnly = true }) {
     </div>
 
     {HYDROCARBON_SECTIONS.map((section) => {
-      const Icon = ICONS[section.id];
       const open = openSections[section.id];
       const sectionErrors = Object.keys(errors).filter((key) => HYDROCARBON_FIELD_MAP[key].section === section.id);
       const changes = changedFields.filter((field) => field.section === section.id).length;
@@ -178,7 +175,7 @@ export default function HydrocarbonUpdateForm({ displayOnly = true }) {
             onClick={() => setOpenSections((previous) => ({ ...previous, [section.id]: !previous[section.id] }))}
             className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:p-5">
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Icon className="text-xl" /></span>
+
               <span><span className="block text-base font-bold text-gray-900">{section.title}</span>
                 <span className="mt-1 block text-xs font-normal text-gray-500">{section.sheet}</span></span>
             </span>

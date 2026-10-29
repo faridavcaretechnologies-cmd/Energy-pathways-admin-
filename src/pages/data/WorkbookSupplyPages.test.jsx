@@ -1,3 +1,6 @@
+import { fetchSheetInputs } from './sheetInputsApi';
+jest.mock('./sheetInputsApi', () => ({ fetchSheetInputs: jest.fn() }));
+beforeEach(() => fetchSheetInputs.mockImplementation(async (sheet, fields) => Object.fromEntries(fields.map(f => [f.key, f.initialValue]))));
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Simulate } from 'react-dom/test-utils';
@@ -29,22 +32,22 @@ test.each(cases)('%s reconciles manual cells with formulas and numeric exclusion
   });
 });
 
-test.each(cases)('%s displays its manual fields read-only with working navigation', (name, Form, config, audit, count, prefix) => {
+test.each(cases)('%s displays its manual fields read-only with working navigation', async (name, Form, config, audit, count, prefix) => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement('div'); document.body.appendChild(container);
   const root = createRoot(container);
   try {
-    act(() => root.render(<Form />));
+    await act(async () => root.render(<Form />));
     const seen = [];
     if (name === 'VII') {
       expect([...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['VII.a','VII.b','VII.c']);
       expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
       expect(container.querySelectorAll('input')).toHaveLength(0);
-      config.sections.forEach((section) => {
-        act(() => container.querySelector(`#${prefix}-tab-${section.id}`).click());
+      for (const section of config.sections) {
+        await act(async () => container.querySelector(`#${prefix}-tab-${section.id}`).click());
         seen.push(...[...container.querySelectorAll('input')].map((input) => input.name));
-      });
-      act(() => Simulate.keyDown(container.querySelector('#gridStorage-tab-viic'), { key: 'Home' }));
+      }
+      await act(async () => Simulate.keyDown(container.querySelector('#gridStorage-tab-viic'), { key: 'Home' }));
       expect(container.querySelector('[aria-selected="true"]').textContent).toBe('VII.a');
     } else {
       seen.push(...[...container.querySelectorAll('input')].map((input) => input.name));

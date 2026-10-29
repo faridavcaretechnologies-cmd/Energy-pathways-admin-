@@ -1,7 +1,7 @@
 import { getToken } from '../../utils/auth';
 
 export function parseSheetInputs(payload, sheet, fields) {
-  if (typeof payload?.sheet !== 'string' || payload.sheet.replace(/\s/g, '') !== sheet
+  if (typeof payload?.sheet !== 'string' || payload.sheet.replace(/\s/g, '').toLowerCase() !== sheet.replace(/\s/g, '').toLowerCase()
     || !payload.values || typeof payload.values !== 'object' || Array.isArray(payload.values)) {
     throw new Error(`Invalid ${sheet} response.`);
   }

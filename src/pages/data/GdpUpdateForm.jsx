@@ -3,7 +3,7 @@ import SheetLoadingCard from './SheetLoadingCard';
 import InputTable from "./WorkbookInputTable";
 import { fetchGdpInputs } from "./gdpApi";
 import { useEffect, useMemo, useState } from "react";
-import { FiBarChart2, FiTruck, FiHome, FiLayers, FiRadio, FiSun, FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Swal from "sweetalert2";
 import {
   GDP_PERIODS, GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
@@ -13,7 +13,6 @@ import {
   validateGdp, cookingShareCheck, pickGdpInputs, readGdpDraft
 } from "./gdpDataConfig";
 
-const ICONS = { growth: FiBarChart2, transport: FiTruck, buildings: FiHome, industry: FiLayers, telecom: FiRadio, cooking: FiSun };
 const titleCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const inputId = (key) => `gdp-${key}`;
 const ENABLE_HIDDEN_WORKBOOK_ROWS = true;
@@ -199,9 +198,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
       <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
       {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
         const section = info.id;
-        if (displayOnly && section === "telecom") return null;
-        const Icon = ICONS[section];
-        const open = openSections[section];
+        if (displayOnly && section === "telecom") return null;        const open = openSections[section];
         const sectionErrors = Object.keys(errors).filter((key) => GDP_FIELD_MAP[key].section === section);
         const sectionChanges = changedFields.filter((item) => item.section === section).length;
         return (
@@ -211,7 +208,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                 onClick={() => setOpenSections((previous) => ({ ...previous, [section]: !previous[section] }))}
                 className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:p-5">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Icon className="text-xl" /></span>
+
                   <span>
                     <span className="block text-base font-bold text-gray-900">{sectionIndex + 1 + ". " + info.label}</span>
                     <span className="mt-1 block text-xs font-normal text-gray-500">{info.description}</span>

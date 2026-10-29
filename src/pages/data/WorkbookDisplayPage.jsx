@@ -1,12 +1,18 @@
+import useSheetInputs from './useSheetInputs';
+import SheetApiStatus from './SheetApiStatus';
 import withFormulaTables from './formulaTables';
-import { useState } from 'react';
-import { FiLayers, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { useMemo, useState } from 'react';
+import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
 
 export default function WorkbookDisplayPage({ config, prefix, label, tabs = false }) {
   const [active, setActive] = useState(config.sections[0].id);
   const [open, setOpen] = useState(() => Object.fromEntries(config.sections.map((section) => [section.id, true])));
-  const form = { values: config.values, errors: {}, readOnly: true, inputPrefix: prefix,
+  const selectedSheet = config.sections.find(section => section.id === active).sheet;
+  const apiSheet = selectedSheet === 'VII.a-KS' ? null : selectedSheet === 'VII.C-KS' ? 'VII.c-KS' : selectedSheet;
+  const fields = useMemo(() => config.fields.filter(f => f.sheet === selectedSheet), [config.fields, selectedSheet]);
+  const api = useSheetInputs(apiSheet, fields);
+  const form = { values: api.values || {}, errors: {}, readOnly: true, inputPrefix: prefix,
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const content = (section) => <div className="space-y-6 p-4 sm:p-6">
     {tabs && <h2 className="text-base font-bold text-gray-900">{section.tab} {section.title}</h2>}
@@ -21,19 +27,19 @@ export default function WorkbookDisplayPage({ config, prefix, label, tabs = fals
           const next = event.key === 'ArrowRight' ? (index + 1) % count : event.key === 'ArrowLeft' ? (index + count - 1) % count : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
           if (next !== null) { event.preventDefault(); setActive(config.sections[next].id); document.getElementById(`${prefix}-tab-${config.sections[next].id}`)?.focus(); }
         }} className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${active === section.id ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}`}>
-        <FiLayers aria-hidden="true" />{section.tab}
+        {section.tab}
       </button>)}
     </div>
     <section role="tabpanel" id={`${prefix}-panel-${active}`} aria-labelledby={`${prefix}-tab-${active}`}>
-      {content(config.sections.find((section) => section.id === active))}
+      <SheetApiStatus sheet={apiSheet} {...api}>{content(config.sections.find((section) => section.id === active))}</SheetApiStatus>
     </section>
   </div>;
-  return <div className="space-y-5 pb-3">{config.sections.map((section) => <section key={section.id} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+  return <SheetApiStatus sheet={apiSheet} {...api}><div className="space-y-5 pb-3">{config.sections.map((section) => <section key={section.id} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     <h2><button type="button" id={`${prefix}-heading-${section.id}`} aria-expanded={open[section.id]} aria-controls={`${prefix}-panel-${section.id}`}
       onClick={() => setOpen((previous) => ({ ...previous, [section.id]: !previous[section.id] }))}
       className="flex w-full items-center justify-between gap-3 p-5 text-left font-bold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
-      <span className="flex items-center gap-3"><FiLayers className="text-blue-600" />{section.title}</span>{open[section.id] ? <FiChevronUp /> : <FiChevronDown />}
+      <span className="flex items-center gap-3">{section.title}</span>{open[section.id] ? <FiChevronUp /> : <FiChevronDown />}
     </button></h2>
     <div role="region" hidden={!open[section.id]} id={`${prefix}-panel-${section.id}`} aria-labelledby={`${prefix}-heading-${section.id}`} className="border-t border-gray-100">{open[section.id] && content(section)}</div>
-  </section>)}</div>;
+  </section>)}</div></SheetApiStatus>;
 }
