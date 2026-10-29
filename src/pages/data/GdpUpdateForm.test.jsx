@@ -41,21 +41,6 @@ function change(name, value) {
 const accordions = SECTIONS.filter(({ id }) => id !== "growth");
 const inputs = () => [...container.querySelectorAll("input[name]")];
 
-test('Industry displays API projections for all three levels as text, including zero and missing values', async () => {
-  act(() => root.unmount());
-  fetchGdpInputs.mockResolvedValue({ values: { ...INITIAL_GDP_VALUES,
-    ind_l1_cement_2025: '42.1431629215348', ind_l2_cement_2025: '0', ind_l3_cement_2025: '38.25'
-  }, metadata: {} });
-  root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
-  const tables = [...panel('industry').querySelectorAll('table')];
-  expect(tables.map((table) => table.querySelector('caption').textContent)).toEqual(['Level 1', 'Level 2', 'Level 3']);
-  expect(panel('industry').querySelector('input')).toBeNull();
-  tables.forEach((table) => expect(table.querySelectorAll('tbody td')).toHaveLength(64));
-  expect(tables.map((table) => table.querySelector('tbody tr').querySelectorAll('td')[2].textContent)).toEqual(['42.1431629215348', '0', '38.25']);
-  expect(tables[0].querySelector('tbody tr').querySelectorAll('td')[3].textContent).toBe('-');
-});
-
 test('default display view hides entry controls, reference sections and the top card while retaining their state', async () => {
   act(() => root.unmount());
   root = createRoot(container);

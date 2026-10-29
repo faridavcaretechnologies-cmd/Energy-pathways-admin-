@@ -3,16 +3,6 @@ import { getToken } from '../../utils/auth';
 jest.mock('../../utils/auth', () => ({ getToken: jest.fn() }));
 afterEach(() => { jest.restoreAllMocks(); });
 
-test('includes Industry calculated projections without inventing missing values', () => {
-  const { values } = parseGdpResponse({ sheet: 'GDP', values: {
-    ind_l1_cement_2025: '42.1431629215348', ind_l2_steel_2050: 0, ind_l3_others_2050: '123.45'
-  } });
-  expect(values.ind_l1_cement_2025).toBe('42.1431629215348');
-  expect(values.ind_l2_steel_2050).toBe('0');
-  expect(values.ind_l3_others_2050).toBe('123.45');
-  expect(values.ind_l3_cement_2025).toBe('');
-});
-
 test('uses displayed API values directly, retaining blanks and excluding unknown fields', () => {
   const data = parseGdpResponse({ sheet: 'GDP', readOnly: true,
     values: { 'growth_high_val_2021-25': '7.123456789', passenger_sc1_l1_2021: 0, telecom_high_note: '', ind_l1_textile_2021: null, unknown: 42 },

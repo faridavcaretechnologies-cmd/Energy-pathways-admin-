@@ -1,4 +1,4 @@
-import { GDP_FIELDS, INDUSTRY_DISPLAY_ROWS } from './gdpDataConfig';
+import { GDP_FIELDS } from './gdpDataConfig';
 import { getToken } from '../../utils/auth';
 
 export function parseGdpResponse(payload) {
@@ -7,8 +7,7 @@ export function parseGdpResponse(payload) {
   }
   const metadata = Object.fromEntries((payload.sections || []).flatMap((section) => section.fields || []).map((field) => [field.key, field]));
   const values = {};
-  const keys = new Set([...GDP_FIELDS, ...Object.values(INDUSTRY_DISPLAY_ROWS).flatMap((rows) => rows.flatMap((row) => row.cells))].map((field) => field.key));
-  keys.forEach((key) => {
+  GDP_FIELDS.forEach(({ key }) => {
     const value = payload.values[key];
     if (value !== null && value !== undefined && typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) {
       throw new Error('The server returned an invalid GDP field value.');
