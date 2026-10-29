@@ -12,6 +12,8 @@ import {
 const ICONS = { growth: FiBarChart2, transport: FiTruck, buildings: FiHome, industry: FiLayers, telecom: FiRadio, cooking: FiSun };
 const titleCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const inputId = (key) => `gdp-${key}`;
+// Enable later when hidden workbook rows are ready for admin entry.
+const ENABLE_HIDDEN_WORKBOOK_ROWS = false;
 
 function NumericInput({ definition, value, error, onChange, onBlur }) {
   const [focused, setFocused] = useState(false);
@@ -121,7 +123,8 @@ export default function GdpUpdateForm() {
   const [pendingFocus, setPendingFocus] = useState(null);
   const [showHiddenRows, setShowHiddenRows] = useState(false);
   const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
-  const errors = useMemo(() => validateGdp(values), [values]);
+  const errors = useMemo(() => Object.fromEntries(Object.entries(validateGdp(values))
+    .filter(([key]) => ENABLE_HIDDEN_WORKBOOK_ROWS || !GDP_FIELD_MAP[key].hiddenInWorkbook)), [values]);
   const changedFields = GDP_FIELDS.filter((item) => values[item.key] !== savedValues[item.key]);
 
   useEffect(() => {
@@ -155,7 +158,7 @@ export default function GdpUpdateForm() {
   };
 
   const revealError = (key) => {
-    if (GDP_FIELD_MAP[key].hiddenInWorkbook) setShowHiddenRows(true);
+    if (ENABLE_HIDDEN_WORKBOOK_ROWS && GDP_FIELD_MAP[key].hiddenInWorkbook) setShowHiddenRows(true);
     setOpenSections((previous) => ({ ...previous, [GDP_FIELD_MAP[key].section]: true }));
     setPendingFocus(key);
   };
@@ -181,8 +184,8 @@ export default function GdpUpdateForm() {
   const replaceAllInputs = async (clear) => {
     const result = await Swal.fire({
       title: clear ? "Clear all GDP inputs?" : "Restore all GDP defaults?",
-      text: clear ? "This clears GDP inputs, including collapsed sections. Rows hidden in Excel are included only when Show rows hidden in Excel is enabled."
-        : "This restores workbook defaults, including collapsed sections. Rows hidden in Excel are included only when Show rows hidden in Excel is enabled.",
+      text: clear ? "This clears the available GDP inputs, including collapsed sections."
+        : "This restores workbook defaults for the available GDP inputs, including collapsed sections.",
       icon: "warning", showCancelButton: true, confirmButtonText: clear ? "Clear all GDP inputs" : "Restore defaults",
       confirmButtonColor: clear ? "#dc2626" : "#2563eb"
     });
@@ -210,10 +213,10 @@ export default function GdpUpdateForm() {
             <button type="button" onClick={() => setAllSections(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
           </div>
         </div>
-        <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
+        {ENABLE_HIDDEN_WORKBOOK_ROWS && <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
           <input type="checkbox" checked={showHiddenRows} onChange={(event) => setShowHiddenRows(event.target.checked)} />
           Show rows hidden in Excel
-        </label>
+        </label>}
       </div>
 
       <div id="gdp-panel-growth">

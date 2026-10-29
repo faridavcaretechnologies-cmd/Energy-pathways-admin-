@@ -36,9 +36,6 @@ function change(name, value) {
 
 const accordions = SECTIONS.filter(({ id }) => id !== "growth");
 const inputs = () => [...container.querySelectorAll("input[name]")];
-function showHiddenRows() {
-  act(() => container.querySelector('input[type="checkbox"]').click());
-}
 
 test("matches Excel's visible scenarios, subsection order and single Telecom table", () => {
   expect(container.textContent).toContain("GDP Growth Rate at Factor cost at real price");
@@ -74,15 +71,14 @@ test("matches Excel's visible scenarios, subsection order and single Telecom tab
   expect(field("reference_V206").value).toBe("82.8");
   expect(field("cook_high_t3_rural_Coal_2045").value).toBe("1.2");
   expect(field("ind_l2_reference_aluminium")).not.toBeNull();
-  showHiddenRows();
-  expect(inputs()).toHaveLength(GDP_FIELDS.length);
-  expect(new Set(inputs().map((input) => input.id)).size).toBe(GDP_FIELDS.length);
-  expect(field("growth_low_val_2045-50")).not.toBeNull();
+  expect(container.textContent).not.toContain("Show rows hidden in Excel");
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(new Set(inputs().map((input) => input.id)).size).toBe(inputs().length);
   click("Collapse all");
-  expect(inputs()).toHaveLength(18);
+  expect(inputs()).toHaveLength(12);
   accordions.forEach(({ id }) => expect(panel(id).hidden).toBe(true));
   click("Expand all");
-  expect(inputs()).toHaveLength(GDP_FIELDS.length);
+  expect(inputs()).toHaveLength(GDP_FIELDS.filter((item) => !item.hiddenInWorkbook).length);
 });
 
 test("invalid numeric text stays visible and cannot be saved", () => {
@@ -164,18 +160,22 @@ test("global clear and restore apply to all sections, including collapsed sectio
   GDP_FIELDS.filter((item) => item.hiddenInWorkbook).forEach((item) => expect(saved.values[item.key]).toBe(INITIAL_GDP_VALUES[item.key]));
 });
 
-test("hidden-row edits survive hiding and saving, and invalid hidden inputs can be reached", () => {
-  showHiddenRows();
-  change("passenger_sc3_l1_2021", "460");
-  showHiddenRows();
+test("previous hidden-row draft values are preserved without exposing fields or blocking saving", () => {
+  act(() => root.unmount());
+  sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, values: {
+    ...INITIAL_GDP_VALUES, passenger_sc3_l1_2021: "460", 'growth_low_val_2021-25': ""
+  } }));
+  root = createRoot(container);
+  act(() => root.render(<GdpUpdateForm />));
+  change("growth_high_val_2021-25", "8");
   click("Save GDP draft");
-  expect(JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values.passenger_sc3_l1_2021).toBe("460");
-  showHiddenRows();
-  change("growth_low_val_2021-25", "invalid");
-  showHiddenRows();
-  click("Save GDP draft");
-  expect(field("growth_low_val_2021-25").getAttribute("aria-invalid")).toBe("true");
-  expect(document.activeElement).toBe(field("growth_low_val_2021-25"));
+  const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values;
+  expect(saved.passenger_sc3_l1_2021).toBe("460");
+  expect(saved['growth_low_val_2021-25']).toBe("");
+  expect(saved['growth_high_val_2021-25']).toBe("8");
+  expect(field("growth_low_val_2021-25")).toBeNull();
+  expect(field("passenger_sc3_l1_2021")).toBeNull();
+  expect(container.querySelector('[role="alert"]')).toBeNull();
 });
 
 test("cancelling a global clear preserves every input", async () => {
