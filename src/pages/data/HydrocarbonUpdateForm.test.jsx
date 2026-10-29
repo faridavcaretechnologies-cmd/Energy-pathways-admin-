@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Simulate } from "react-dom/test-utils";
 import Swal from "sweetalert2";
 import HydrocarbonUpdateForm from "./HydrocarbonUpdateForm";
+import { fetchGasInputs } from './hydrocarbonApi';
+jest.mock('./hydrocarbonApi', () => ({ fetchGasInputs: jest.fn() }));
 import { HYDROCARBON_FIELDS, HYDROCARBON_DRAFT_KEY, INITIAL_HYDROCARBON_VALUES } from "./hydrocarbonDataConfig";
 import { DRAFT_STORAGE_KEY as GDP_DRAFT_KEY } from "./gdpDataConfig";
 
@@ -11,6 +13,8 @@ let container, root;
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   sessionStorage.clear();
+  fetchGasInputs.mockReset();
+  fetchGasInputs.mockResolvedValue({ ia_H69: '58.326', ia_H70: '59.426', ia_H71: '', ia_H72: '0' });
   Swal.fire.mockResolvedValue({ isConfirmed: true });
   container = document.createElement("div"); document.body.appendChild(container);
   root = createRoot(container);
@@ -19,19 +23,42 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (key) => container.querySelector(`input[name="${key}"]`);
 
-test('default display view hides draft actions and prevents editing', () => {
+test('default I.a tab loads API values, hides actions and prevents editing', async () => {
   act(() => root.unmount());
   root = createRoot(container);
-  act(() => root.render(<HydrocarbonUpdateForm />));
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
   ['Restore defaults', 'Clear fields', 'Save Section I draft'].forEach((label) => {
     const button = [...container.querySelectorAll('button')].find((item) => item.textContent === label);
-    expect(button.closest('[hidden]')).not.toBeNull();
+    expect(button).toBeUndefined();
   });
   expect([...container.querySelectorAll('input')].every((input) => input.readOnly)).toBe(true);
   const original = field('ia_H70').value;
   change('ia_H70', '999');
   expect(field('ia_H70').value).toBe(original);
   expect(sessionStorage.getItem(HYDROCARBON_DRAFT_KEY)).toBeNull();
+  expect(fetchGasInputs).toHaveBeenCalledTimes(1);
+  expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('I.a');
+  expect(field('ia_H69').value).toBe('58.326');
+  expect(field('ia_H71').placeholder).toBe('-');
+  expect(field('ia_H71').value).toBe('');
+  expect(field('ia_H72').value).toBe('0');
+  expect(field('ib_G19')).toBeNull();
+  act(() => container.querySelector('#hydrocarbon-tab-ib').click());
+  expect(field('ia_H69')).toBeNull();
+  expect(fetchGasInputs).toHaveBeenCalledTimes(1);
+  await act(async () => container.querySelector('#hydrocarbon-tab-ia').click());
+  expect(fetchGasInputs).toHaveBeenCalledTimes(2);
+  expect(field('ia_H69').value).toBe('58.326');
+});
+
+test('I.a API failure offers retry without showing workbook fallback', async () => {
+  act(() => root.unmount()); root = createRoot(container);
+  fetchGasInputs.mockRejectedValueOnce(new Error('offline'));
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  expect(container.querySelector('[role="alert"]').textContent).toContain('Could not load I.a');
+  expect(field('ia_H69')).toBeNull();
+  await act(async () => [...container.querySelectorAll('button')].find((button) => button.textContent === 'Retry').click());
+  expect(field('ia_H69').value).toBe('58.326');
 });
 function click(text) {
   const button = [...container.querySelectorAll("button")].find((button) => button.textContent === text);

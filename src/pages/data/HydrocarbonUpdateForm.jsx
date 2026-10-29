@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FiZap, FiLayers, FiShield, FiActivity, FiCpu, FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
 import Swal from "sweetalert2";
 import WorkbookInputTable from "./WorkbookInputTable";
+import { fetchGasInputs } from './hydrocarbonApi';
 import {
   HYDROCARBON_SECTIONS, HYDROCARBON_FIELDS, HYDROCARBON_FIELD_MAP,
   INITIAL_HYDROCARBON_VALUES, HYDROCARBON_DRAFT_KEY,
@@ -24,6 +25,51 @@ function WorkbookTable({ table, form }) {
     columns={table.columns} rows={rows} form={form} metadataColumns={metadataColumns}
     firstColumn={table.trajectory || rows[0]?.label.startsWith("Trajectory") ? "Trajectory" : "Input"}
     showUnit={table.showUnit !== false} emptyLabel="—" />;
+}
+
+function HydrocarbonDisplayTabs() {
+  const [activeTab, setActiveTab] = useState('ia');
+  const [gasValues, setGasValues] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (activeTab !== 'ia') return undefined;
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    setGasValues(null); setError('');
+    fetchGasInputs(controller.signal).then((data) => {
+      if (active) setGasValues(data);
+    }).catch(() => {
+      if (active) setError('Could not load I.a data. Please try again.');
+    }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [activeTab, attempt]);
+  const section = HYDROCARBON_SECTIONS.find(({ id }) => id === activeTab);
+  const form = { values: activeTab === 'ia' ? gasValues || {} : INITIAL_HYDROCARBON_VALUES,
+    errors: {}, readOnly: true, inputPrefix: 'hydrocarbon', inputPlaceholder: '-', emptyLabel: '-',
+    isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
+  const selectTab = (id) => { if (id === 'ia' && activeTab !== 'ia') { setGasValues(null); setError(''); } setActiveTab(id); };
+  return <div className="space-y-5 pb-3">
+    <div role="tablist" aria-label="Section I sheets" className="flex gap-2 overflow-x-auto rounded-xl border border-gray-200 bg-white p-3">
+      {HYDROCARBON_SECTIONS.map((item, index) => <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab"
+        aria-selected={activeTab === item.id} aria-controls={`hydrocarbon-tabpanel-${item.id}`} tabIndex={activeTab === item.id ? 0 : -1}
+        onClick={() => selectTab(item.id)} onKeyDown={(event) => {
+          const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
+          if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
+        }} className={`rounded-lg px-5 py-2 text-sm font-semibold ${activeTab === item.id ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+        {`I.${item.id.slice(1)}`}
+      </button>)}
+    </div>
+    <section role="tabpanel" id={`hydrocarbon-tabpanel-${activeTab}`} aria-labelledby={`hydrocarbon-tab-${activeTab}`}
+      className="space-y-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+      <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
+      {activeTab === 'ia' && error ? <div role="alert" className="text-sm text-red-700">{error}
+        <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-3 underline">Retry</button>
+      </div> : activeTab === 'ia' && gasValues === null ? <p role="status" className="text-sm text-gray-500">Loading I.a data…</p>
+        : section.tables.filter((table) => !table.hidden).map((table) => <WorkbookTable key={table.id} table={table} form={form} />)}
+    </section>
+  </div>;
 }
 
 export default function HydrocarbonUpdateForm({ displayOnly = true }) {
@@ -100,6 +146,7 @@ export default function HydrocarbonUpdateForm({ displayOnly = true }) {
       : "Workbook defaults restored for Section I. Save the draft to keep them.");
   };
 
+  if (displayOnly) return <HydrocarbonDisplayTabs />;
   return <div className="space-y-5 pb-3">
     <div hidden className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
