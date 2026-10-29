@@ -19,7 +19,7 @@ function register(source, section, table, row, column) {
 
 // Preserve the audited source separately; admin shows direct manual inputs only.
 // I.a is restricted to manual fixed assumptions at the client's request (no PLF).
-const excludedTables = new Set(['ia-1', 'ia-2', 'ia-3', 'ia-5', 'ia-6', 'ia-7', 'ic-2', 'id-5', 'id-6']);
+const excludedTables = new Set(['ia-1', 'ia-2', 'ia-3', 'ia-5', 'ia-6', 'ia-7', 'ib-7', 'ib-18', 'ic-2', 'id-5', 'id-6']);
 const auditedSections = workbook.sections.map((section) => ({
   ...section,
   tables: section.tables.map((table) => ({
