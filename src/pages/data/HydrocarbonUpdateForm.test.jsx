@@ -37,7 +37,7 @@ test('default I.a tab loads API values, hides actions and prevents editing', asy
   expect(field('ia_H70').value).toBe(original);
   expect(sessionStorage.getItem(HYDROCARBON_DRAFT_KEY)).toBeNull();
   expect(fetchGasInputs).toHaveBeenCalledTimes(1);
-  expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('I.a');
+  expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('I.aGas Power Stations');
   expect(field('ia_H69').value).toBe('58.326');
   expect(field('ia_H71').placeholder).toBe('-');
   expect(field('ia_H71').value).toBe('');

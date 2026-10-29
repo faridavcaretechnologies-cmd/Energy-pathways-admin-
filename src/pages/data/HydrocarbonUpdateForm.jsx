@@ -51,15 +51,22 @@ function HydrocarbonDisplayTabs() {
     isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const selectTab = (id) => { if (id === 'ia' && activeTab !== 'ia') { setGasValues(null); setError(''); } setActiveTab(id); };
   return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-    <div role="tablist" aria-label="Section I sheets" className="flex gap-1 overflow-x-auto border-b border-gray-200 px-4 sm:gap-6 sm:px-6">
-      {HYDROCARBON_SECTIONS.map((item, index) => <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab"
+    <div role="tablist" aria-label="Section I sheets" className="flex gap-3 overflow-x-auto border-b border-slate-200 bg-slate-50 p-4 sm:p-5">
+      {HYDROCARBON_SECTIONS.map((item, index) => {
+        const Icon = ICONS[item.id];
+        const selected = activeTab === item.id;
+        return <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab"
         aria-selected={activeTab === item.id} aria-controls={`hydrocarbon-tabpanel-${item.id}`} tabIndex={activeTab === item.id ? 0 : -1}
         onClick={() => selectTab(item.id)} onKeyDown={(event) => {
           const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
           if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
-        }} className={`shrink-0 border-b-2 px-5 py-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${activeTab === item.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-900'}`}>
-        {`I.${item.id.slice(1)}`}
-      </button>)}
+        }} className={`relative flex min-w-[170px] flex-1 items-start gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white shadow-md' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50'}`}>
+        <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'}`}><Icon className="text-lg" /></span>
+        <span className="min-w-0">
+          <span className="block text-base font-bold">{`I.${item.id.slice(1)}`}</span>
+          <span className={`mt-1 block text-xs leading-5 ${selected ? 'text-emerald-50' : 'text-slate-500'}`}>{item.title.replace(/^I\.[a-e]\s*/, '')}</span>
+        </span>
+      </button>; })}
     </div>
     <section role="tabpanel" id={`hydrocarbon-tabpanel-${activeTab}`} aria-labelledby={`hydrocarbon-tab-${activeTab}`}
       className="space-y-6 p-4 sm:p-6">
