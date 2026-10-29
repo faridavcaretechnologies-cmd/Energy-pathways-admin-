@@ -1,4 +1,3 @@
-import { formulaOnlyTables } from './formulaTables';
 import SheetLoadingCard from './SheetLoadingCard';
 import InputTable from "./WorkbookInputTable";
 import { fetchGdpInputs } from "./gdpApi";
@@ -194,11 +193,12 @@ export default function GdpUpdateForm({ displayOnly = true }) {
           }))} form={form} />
       </div>
 
-      {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, [0, 23]).map((table, index) => <InputTable key={'growth-formula-' + index} {...table} form={form} />)}
+      {/* {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, [0, 23]).map((table, index) => <InputTable key={'growth-formula-' + index} {...table} form={form} />)} */}
       <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
       {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
         const section = info.id;
-        if (displayOnly && section === "telecom") return null;        const open = openSections[section];
+        if (displayOnly && section === "telecom") return null;
+        const open = openSections[section];
         const sectionErrors = Object.keys(errors).filter((key) => GDP_FIELD_MAP[key].section === section);
         const sectionChanges = changedFields.filter((item) => item.section === section).length;
         return (
@@ -310,7 +310,6 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                   </details>}
                 </>}
 
-                {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, {transport: [23, 92], buildings: [92, 134], industry: [134, 174], cooking: [184, 548]}[section]).map((table, index) => <InputTable key={'formula-' + index} {...table} form={form} />)}
                 {section === "cooking" && !displayOnly && <InputTable
                   title="Additional reference data"
                   description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."
