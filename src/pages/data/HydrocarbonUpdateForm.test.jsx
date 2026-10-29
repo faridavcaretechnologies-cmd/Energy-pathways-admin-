@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Simulate } from "react-dom/test-utils";
 import Swal from "sweetalert2";
 import HydrocarbonUpdateForm from "./HydrocarbonUpdateForm";
-import { fetchGasInputs } from './hydrocarbonApi';
-jest.mock('./hydrocarbonApi', () => ({ fetchGasInputs: jest.fn() }));
+import { fetchHydrocarbonInputs } from './hydrocarbonApi';
+jest.mock('./hydrocarbonApi', () => ({ fetchHydrocarbonInputs: jest.fn() }));
 import { HYDROCARBON_FIELDS, HYDROCARBON_DRAFT_KEY, INITIAL_HYDROCARBON_VALUES } from "./hydrocarbonDataConfig";
 import { DRAFT_STORAGE_KEY as GDP_DRAFT_KEY } from "./gdpDataConfig";
 
@@ -13,8 +13,8 @@ let container, root;
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   sessionStorage.clear();
-  fetchGasInputs.mockReset();
-  fetchGasInputs.mockResolvedValue({ ia_H69: '58.326', ia_H70: '59.426', ia_H71: '', ia_H72: '0' });
+  fetchHydrocarbonInputs.mockReset();
+  fetchHydrocarbonInputs.mockResolvedValue({ ia_H69: '58.326', ia_H70: '59.426', ia_H71: '', ia_H72: '0' });
   Swal.fire.mockResolvedValue({ isConfirmed: true });
   container = document.createElement("div"); document.body.appendChild(container);
   root = createRoot(container);
@@ -36,24 +36,24 @@ test('default I.a tab loads API values, hides actions and prevents editing', asy
   change('ia_H70', '999');
   expect(field('ia_H70').value).toBe(original);
   expect(sessionStorage.getItem(HYDROCARBON_DRAFT_KEY)).toBeNull();
-  expect(fetchGasInputs).toHaveBeenCalledTimes(1);
+  expect(fetchHydrocarbonInputs).toHaveBeenCalledTimes(1);
   expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('I.a');
   expect(field('ia_H69').value).toBe('58.326');
   expect(field('ia_H71').placeholder).toBe('-');
   expect(field('ia_H71').value).toBe('');
   expect(field('ia_H72').value).toBe('0');
   expect(field('ib_G19')).toBeNull();
-  act(() => container.querySelector('#hydrocarbon-tab-ib').click());
+  await act(async () => container.querySelector('#hydrocarbon-tab-ib').click());
   expect(field('ia_H69')).toBeNull();
-  expect(fetchGasInputs).toHaveBeenCalledTimes(1);
+  expect(fetchHydrocarbonInputs).toHaveBeenCalledTimes(2);
   await act(async () => container.querySelector('#hydrocarbon-tab-ia').click());
-  expect(fetchGasInputs).toHaveBeenCalledTimes(2);
+  expect(fetchHydrocarbonInputs).toHaveBeenCalledTimes(3);
   expect(field('ia_H69').value).toBe('58.326');
 });
 
 test('I.a API failure offers retry without showing workbook fallback', async () => {
   act(() => root.unmount()); root = createRoot(container);
-  fetchGasInputs.mockRejectedValueOnce(new Error('offline'));
+  fetchHydrocarbonInputs.mockRejectedValueOnce(new Error('offline'));
   await act(async () => root.render(<HydrocarbonUpdateForm />));
   expect(container.querySelector('[role="alert"]').textContent).toContain('Could not load I.a');
   expect(field('ia_H69')).toBeNull();
@@ -64,6 +64,27 @@ function click(text) {
   const button = [...container.querySelectorAll("button")].find((button) => button.textContent === text);
   expect(button).toBeDefined(); act(() => button.click());
 }
+
+test('every tab fetches its own data and late responses cannot replace the selected tab', async () => {
+  act(() => root.unmount()); root = createRoot(container);
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  let resolveOld;
+  fetchHydrocarbonInputs.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }));
+  act(() => container.querySelector('#hydrocarbon-tab-ib').click());
+  const oldSignal = fetchHydrocarbonInputs.mock.calls[1][1];
+  expect(container.querySelector('[role="status"]').textContent).toContain('I.b');
+  for (const section of ['ic', 'id', 'ie']) {
+    const visible = HYDROCARBON_FIELDS.filter((item) => item.section === section && !item.hidden);
+    fetchHydrocarbonInputs.mockResolvedValueOnce(Object.fromEntries(visible.map((item) => [item.key, '12.5'])));
+    await act(async () => container.querySelector(`#hydrocarbon-tab-${section}`).click());
+    expect(fetchHydrocarbonInputs.mock.calls.at(-1)[0]).toBe(section);
+    expect(field(visible[0].key).value).toBe('12.5');
+  }
+  expect(oldSignal.aborted).toBe(true);
+  await act(async () => resolveOld({ ib_F61: '999' }));
+  expect(field('ie_G19').value).toBe('12.5');
+  expect(field('ib_F61')).toBeNull();
+});
 function change(key, value) { act(() => Simulate.change(field(key), { target: { value } })); }
 function toggle(section) { act(() => container.querySelector(`#hydrocarbon-heading-${section}`).click()); }
 
