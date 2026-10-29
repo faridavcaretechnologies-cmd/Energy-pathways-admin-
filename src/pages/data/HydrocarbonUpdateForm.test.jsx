@@ -14,10 +14,25 @@ beforeEach(() => {
   Swal.fire.mockResolvedValue({ isConfirmed: true });
   container = document.createElement("div"); document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root.render(<HydrocarbonUpdateForm />));
+  act(() => root.render(<HydrocarbonUpdateForm displayOnly={false} />));
 });
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (key) => container.querySelector(`input[name="${key}"]`);
+
+test('default display view hides draft actions and prevents editing', () => {
+  act(() => root.unmount());
+  root = createRoot(container);
+  act(() => root.render(<HydrocarbonUpdateForm />));
+  ['Restore defaults', 'Clear fields', 'Save Section I draft'].forEach((label) => {
+    const button = [...container.querySelectorAll('button')].find((item) => item.textContent === label);
+    expect(button.closest('[hidden]')).not.toBeNull();
+  });
+  expect([...container.querySelectorAll('input')].every((input) => input.readOnly)).toBe(true);
+  const original = field('ia_H70').value;
+  change('ia_H70', '999');
+  expect(field('ia_H70').value).toBe(original);
+  expect(sessionStorage.getItem(HYDROCARBON_DRAFT_KEY)).toBeNull();
+});
 function click(text) {
   const button = [...container.querySelectorAll("button")].find((button) => button.textContent === text);
   expect(button).toBeDefined(); act(() => button.click());
@@ -62,7 +77,7 @@ test("edits persist across accordions and remounts, with a draft separate from G
   expect(saved.ia_H70).toBe('20'); expect(saved.ie_G19).toBe('3');
   expect(Object.keys(saved)).toHaveLength(HYDROCARBON_FIELDS.length);
   act(() => root.unmount()); root = createRoot(container);
-  act(() => root.render(<HydrocarbonUpdateForm />));
+  act(() => root.render(<HydrocarbonUpdateForm displayOnly={false} />));
   expect(field('ia_H70').value).toBe('20');
 });
 

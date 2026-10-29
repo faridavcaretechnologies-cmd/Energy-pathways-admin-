@@ -26,8 +26,8 @@ function WorkbookTable({ table, form }) {
     showUnit={table.showUnit !== false} emptyLabel="—" />;
 }
 
-export default function HydrocarbonUpdateForm() {
-  const [initialDraft] = useState(loadDraft);
+export default function HydrocarbonUpdateForm({ displayOnly = true }) {
+  const [initialDraft] = useState(() => displayOnly ? null : loadDraft());
   const [values, setValues] = useState(() => initialDraft || { ...INITIAL_HYDROCARBON_VALUES });
   const [savedValues, setSavedValues] = useState(() => initialDraft || { ...INITIAL_HYDROCARBON_VALUES });
   const [openSections, setOpenSections] = useState(() => allSections(true));
@@ -57,7 +57,7 @@ export default function HydrocarbonUpdateForm() {
   }, [pendingFocus, openSections]);
 
   const form = {
-    values, errors, inputPrefix: "hydrocarbon",
+    values, errors, inputPrefix: "hydrocarbon", readOnly: displayOnly,
     onChange: (key, value) => { setValues((previous) => ({ ...previous, [key]: value })); setNotice(""); },
     onBlur: (key) => setTouched((previous) => ({ ...previous, [key]: true })),
     isErrorVisible: (field) => touched[field.key] || reviewed
@@ -156,7 +156,7 @@ export default function HydrocarbonUpdateForm() {
       </section>;
     })}
 
-    <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
+    <div hidden={displayOnly} className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-gray-800">{changedFields.length ? `${changedFields.length} unsaved changes in Section I` : "Section I inputs"}</p>
