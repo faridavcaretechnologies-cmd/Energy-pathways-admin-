@@ -5,7 +5,7 @@ import { FiBarChart2, FiTruck, FiHome, FiLayers, FiRadio, FiSun, FiSave, FiRotat
 import Swal from "sweetalert2";
 import {
   GDP_PERIODS, GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
-  GROWTH_ROWS, TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES,
+  GROWTH_ROWS, TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES, INDUSTRY_DISPLAY_ROWS,
   INDUSTRY_REFERENCE_ROWS, TELECOM_ROWS, TELECOM_NOTE_ROWS, COOKING_TABLES, COOKING_HISTORY, UNLABELLED_REFERENCE_ROWS,
   GDP_FIELDS, GDP_FIELD_MAP, DRAFT_STORAGE_KEY,
   validateGdp, cookingShareCheck, pickGdpInputs, readGdpDraft
@@ -259,9 +259,10 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                   {SCENARIOS.map((scenario) => {
                     const industry = INDUSTRY_TABLES[scenario.id];
                     const notes = [...industry.rates, ...industry.referenceRates].flatMap((row) => row.cells).filter((item) => item.source.startsWith("GDP!E"));
-                    return <InputTable key={scenario.id} title={`Level ${scenario.number}`} columns={GDP_YEARS} form={form} firstColumn="Industry"
+                    return <InputTable key={scenario.id} title={`Level ${scenario.number}`} columns={GDP_YEARS}
+                      form={displayOnly ? { ...form, isEditable: () => false } : form} firstColumn="Industry"
                       metadataColumns={[{ key: "notes", label: "Notes (%)" }]}
-                      rows={industry.baselines.map((row, index) => ({ ...row,
+                      rows={displayOnly ? INDUSTRY_DISPLAY_ROWS[scenario.id] : industry.baselines.map((row, index) => ({ ...row,
                         notes: notes.find((item) => item.source === `GDP!E${137 + (scenario.number - 1) * 9 + index}`),
                         cells: [...row.cells, ...(index === 4 ? industry.paper[0].cells : Array(6).fill(null))]
                       }))} />;

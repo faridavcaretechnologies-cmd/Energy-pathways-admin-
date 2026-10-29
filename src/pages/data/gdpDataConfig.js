@@ -120,6 +120,14 @@ export const INDUSTRY_TABLES = Object.fromEntries(SCENARIOS.map((scenario, index
   }];
 }));
 
+// Display projections separately from the workbook's editable input registry.
+export const INDUSTRY_DISPLAY_ROWS = Object.fromEntries(SCENARIOS.map((scenario) => [scenario.id,
+  industries.map(([id, label]) => ({
+    label, unit: id === "others" ? "INR billion" : "MT",
+    cells: GDP_YEARS.map((year) => ({ key: `ind_l${scenario.number}_${id}_${year}` }))
+  }))
+]));
+
 export const INDUSTRY_REFERENCE_ROWS = [
   ["cement", "Cement · 2020–2030", "R164"], ["steel_early", "Iron and steel · 2020–2031", "R168"],
   ["steel_middle", "Iron and steel · 2031–2040", "S168"], ["steel_late", "Iron and steel · 2040–2047", "T168"]
