@@ -5,14 +5,14 @@ import { useMemo, useState } from 'react';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
 
-export default function WorkbookDisplayPage({ config, prefix, label, tabs = false }) {
+export default function WorkbookDisplayPage({ config, prefix, label, tabs = false, dynamic = true }) {
   const [active, setActive] = useState(config.sections[0].id);
   const [open, setOpen] = useState(() => Object.fromEntries(config.sections.map((section) => [section.id, true])));
   const selectedSheet = config.sections.find(section => section.id === active).sheet;
-  const apiSheet = selectedSheet === 'VII.a-KS' ? null : selectedSheet === 'VII.C-KS' ? 'VII.c-KS' : selectedSheet;
+  const apiSheet = !dynamic || selectedSheet === 'VII.a-KS' ? null : selectedSheet === 'VII.C-KS' ? 'VII.c-KS' : selectedSheet;
   const fields = useMemo(() => config.fields.filter(f => f.sheet === selectedSheet), [config.fields, selectedSheet]);
   const api = useSheetInputs(apiSheet, fields);
-  const form = { values: api.values || {}, errors: {}, readOnly: true, inputPrefix: prefix,
+  const form = { values: dynamic ? api.values || {} : config.values, errors: {}, readOnly: true, inputPrefix: prefix,
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const content = (section) => <div className="space-y-6 p-4 sm:p-6">
     {tabs && <h2 className="text-base font-bold text-gray-900">{section.tab} {section.title}</h2>}

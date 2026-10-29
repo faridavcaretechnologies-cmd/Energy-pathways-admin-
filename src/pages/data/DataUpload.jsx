@@ -12,12 +12,12 @@ import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
 import { getToken, clearSession } from "../../utils/auth";
 
-// 19 sheets exactly as shown in screenshot
+// Main workbook sections
 const ALL_SHEETS = [
   "GDP", "I", "II", "III", "IV",
   "V", "VI", "VII", "VIII", "IX",
   "X", "XI", "XII", "XIII", "XIV",
-  "XV", "XVI", "XVII.a", "XVII.b"
+  "XV", "XVI", "XVII"
 ];
 
 const toast = (icon, title, text) =>
@@ -161,7 +161,7 @@ const DataUpload = () => {
             Data Management
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Upload or add data for sheets from GDP to XVII.b
+            Upload or add data for sheets from GDP to XVII
           </p>
         </div>
 
@@ -214,7 +214,7 @@ const DataUpload = () => {
               Select Sheet
             </h2>
             <p className="text-sm text-gray-500 mt-0.5">
-              Choose a sheet from GDP to XVII.b to upload or add data.
+              Choose a sheet from GDP to XVII to upload or add data.
             </p>
           </div>
 

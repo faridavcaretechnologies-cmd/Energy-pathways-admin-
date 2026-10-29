@@ -7,10 +7,11 @@ export default function workbookDisplayConfig(workbook) {
         cells: row.cells.map((cell, index) => {
           if (!cell) return null;
           const raw = Number(cell.value);
+          const unit = cell.unit ?? row.unit;
           const field = { key: section.id + '_' + cell.ref, sheet: section.sheet, ref: cell.ref,
-            source: section.sheet + '!' + cell.ref, unit: row.unit,
+            source: section.sheet + '!' + cell.ref, unit,
             label: table.title + ' · ' + row.label + ' · ' + table.columns[index],
-            initialValue: row.unit === '%' ? String(Number((raw * 100).toPrecision(15))) : String(raw) };
+            initialValue: unit === '%' ? String(Number((raw * 100).toPrecision(15))) : String(raw) };
           fields.push(field);
           return field;
         })
