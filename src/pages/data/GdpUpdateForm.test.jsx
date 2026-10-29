@@ -19,7 +19,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm displayOnly={false} />));
 });
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (name) => container.querySelector(`input[name="${name}"]`);
@@ -40,6 +40,32 @@ function change(name, value) {
 
 const accordions = SECTIONS.filter(({ id }) => id !== "growth");
 const inputs = () => [...container.querySelectorAll("input[name]")];
+
+test('default display view hides entry controls and reference sections while retaining API data and the checkbox', async () => {
+  act(() => root.unmount());
+  root = createRoot(container);
+  await act(async () => root.render(<GdpUpdateForm />));
+  for (const text of ['GDP assumptions & data entry', 'Enter data section by section', 'Expand all', 'Collapse all',
+    'GDP inputs', 'Drafts stay in this browser tab', 'Restore defaults', 'Clear fields', 'Save GDP draft',
+    'Additional reference data', 'Historical reference shares', '4. Telecom']) {
+    expect(container.textContent).not.toContain(text);
+  }
+  expect(container.textContent).toContain('Data loaded from API');
+  const checkbox = container.querySelector('input[type="checkbox"]');
+  expect(checkbox.checked).toBe(true);
+  expect(panel('telecom')).toBeNull();
+  expect([...container.querySelectorAll('th')].some((header) => header.textContent.startsWith('Notes'))).toBe(false);
+  expect(inputs().length).toBeGreaterThan(0);
+  expect(inputs().every((input) => input.readOnly)).toBe(true);
+  expect(field('growth_low_val_2021-25')).not.toBeNull();
+  const original = field('growth_high_val_2021-25').value;
+  change('growth_high_val_2021-25', '999');
+  expect(field('growth_high_val_2021-25').value).toBe(original);
+  act(() => checkbox.click());
+  expect(field('growth_low_val_2021-25')).toBeNull();
+  expect(field('growth_high_val_2021-25').value).toBe(original);
+  expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+});
 
 test("matches Excel's visible scenarios, subsection order and single Telecom table", () => {
   expect(container.textContent).toContain("GDP Growth Rate at Factor cost at real price");
@@ -114,7 +140,7 @@ test("independent accordions preserve edits and the whole-page draft saves all f
   expect(container.textContent).toContain("has not been published");
   act(() => root.unmount());
   root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm displayOnly={false} />));
   click("Restore saved draft");
   expect(field("growth_high_val_2021-25").value).toBe("7.5");
   expect(field("passenger_sc1_l1_2021").value).toBe("450");
@@ -171,7 +197,7 @@ test("API values take priority over old browser drafts, including hidden fields"
     ...INITIAL_GDP_VALUES, passenger_sc3_l1_2021: "460", 'growth_low_val_2021-25': ""
   } }));
   root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm displayOnly={false} />));
   change("growth_high_val_2021-25", "8");
   click("Save GDP draft");
   const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values;
@@ -201,7 +227,7 @@ test("API data drives displayed values and reset, while formula and unavailable 
     telecom_high_note: { sourceKind: 'missing', readOnly: true, available: false }
   } });
   root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm displayOnly={false} />));
   expect(field('growth_high_val_2021-25').value).toBe('9.5');
   expect(field('passenger_sc1_l1_2021').value).toBe('');
   expect(field('passenger_sc1_l1_2021').placeholder).toBe('-');
@@ -244,7 +270,7 @@ test("loading errors do not display stale workbook defaults and can be retried",
   let rejectRequest;
   fetchGdpInputs.mockImplementationOnce(() => new Promise((resolve, reject) => { rejectRequest = reject; }));
   root = createRoot(container);
-  await act(async () => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm displayOnly={false} />));
   expect(container.textContent).toContain('Loading GDP data from API');
   expect(container.querySelectorAll('input')).toHaveLength(0);
   await act(async () => rejectRequest(new Error('Network unavailable')));

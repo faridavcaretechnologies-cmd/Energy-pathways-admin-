@@ -46,7 +46,8 @@ function ScenarioGroup({ scenario, children }) {
   );
 }
 
-export default function GdpUpdateForm() {
+// Keep the full entry workflow available for later; the page currently displays data only.
+export default function GdpUpdateForm({ displayOnly = true }) {
   const [localDraft, setLocalDraft] = useState(loadDraft);
   const [values, setValues] = useState({});
   const [savedValues, setSavedValues] = useState({});
@@ -102,7 +103,8 @@ export default function GdpUpdateForm() {
   }, [pendingFocus, openSections]);
 
   const form = {
-    values, errors, isEditable, inputPlaceholder: '-', emptyLabel: '-',
+    values, errors, isEditable, inputPlaceholder: '-', emptyLabel: '-', readOnly: displayOnly,
+    hiddenMetadataColumns: displayOnly ? ['notes'] : [],
     readOnlyLabel: (field) => String(values[field.key] ?? '').trim() || '-',
     onChange: (key, value) => {
       setValues((previous) => ({ ...previous, [key]: value }));
@@ -164,7 +166,7 @@ export default function GdpUpdateForm() {
   return (
     <div className="space-y-5 pb-3">
       <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {!displayOnly && <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-gray-900">GDP assumptions &amp; data entry</h2>
             <p className="mt-1 text-xs text-gray-500">Enter data section by section. Open multiple sections together or collapse the ones you are not using.</p>
@@ -174,7 +176,8 @@ export default function GdpUpdateForm() {
             <button type="button" onClick={() => setAllSections(true)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Expand all</button>
             <button type="button" onClick={() => setAllSections(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
           </div>
-        </div>
+        </div>}
+        {displayOnly && <span role="status" className="inline-block rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">Data loaded from API</span>}
         {ENABLE_HIDDEN_WORKBOOK_ROWS && <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
           <input type="checkbox" checked={showHiddenRows} onChange={(event) => setShowHiddenRows(event.target.checked)} />
           Show rows hidden in Excel
@@ -183,7 +186,7 @@ export default function GdpUpdateForm() {
 
       <div id="gdp-panel-growth">
         <InputTable title="GDP Growth Rate at Factor cost at real price" firstColumn="Trajectory"
-          description="Enter growth rates in percent. For example, enter 6.97 for 6.97%."
+          description={displayOnly ? undefined : "Enter growth rates in percent. For example, enter 6.97 for 6.97%."}
           metadataColumns={[{ key: "description", label: "Description" }]}
           columns={GDP_PERIODS} rows={visibleScenarios.map((scenario, index) => ({ ...GROWTH_ROWS[index],
             label: String(scenario.number), description: `${titleCase(scenario.id)} Growth Scenario`
@@ -193,6 +196,7 @@ export default function GdpUpdateForm() {
       <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
       {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
         const section = info.id;
+        if (displayOnly && section === "telecom") return null;
         const Icon = ICONS[section];
         const open = openSections[section];
         const sectionErrors = Object.keys(errors).filter((key) => GDP_FIELD_MAP[key].section === section);
@@ -262,13 +266,13 @@ export default function GdpUpdateForm() {
                         cells: [...row.cells, ...(index === 4 ? industry.paper[0].cells : Array(6).fill(null))]
                       }))} />;
                   })}
-                  <details className="space-y-4 rounded-xl border border-gray-200 p-4">
+                  {!displayOnly && <details className="space-y-4 rounded-xl border border-gray-200 p-4">
                     <summary className="cursor-pointer text-sm font-semibold text-gray-700">Additional reference data and growth assumptions</summary>
                     {SCENARIOS.map((scenario) => <InputTable key={scenario.id} title={`Level ${scenario.number} — additional growth assumptions`}
                       columns={["Growth rate (%)"]} rows={INDUSTRY_TABLES[scenario.id].rates.filter((row) => !row.cells[0].source.startsWith("GDP!E"))} form={form} />)}
                     <InputTable title="Additional period reference rates" columns={["Growth rate (%)"]} rows={INDUSTRY_REFERENCE_ROWS} form={form} />
                     <InputTable title="Additional reference data" columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS.industry} form={form} firstColumn="Excel cell" />
-                  </details>
+                  </details>}
                 </>}
 
                 {section === "telecom" && <InputTable title="Growth rate of Base Transceiver Stations" columns={TELECOM_PERIODS} form={form} firstColumn="Level" showUnit={false}
@@ -279,7 +283,7 @@ export default function GdpUpdateForm() {
                   }))} />}
 
                 {section === "cooking" && <>
-                  <p className="text-xs leading-relaxed text-gray-500">Enter fuel shares from 0–100%. Where PNG balances the baseline, enter the other fuels only. Targets must total 100%.</p>
+                  {!displayOnly && <p className="text-xs leading-relaxed text-gray-500">Enter fuel shares from 0–100%. Where PNG balances the baseline, enter the other fuels only. Targets must total 100%.</p>}
                   {SCENARIOS.map((scenario) => <ScenarioGroup key={scenario.id} scenario={scenario}>
                     {COOKING_TABLES[scenario.id].map((table) => <section key={table.trajectory} className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/40 p-4">
                       <h4 className="text-sm font-semibold text-gray-800">{"Trajectory " + table.trajectory}</h4>
@@ -297,16 +301,16 @@ export default function GdpUpdateForm() {
                       </div>
                     </section>)}
                   </ScenarioGroup>)}
-                  <details open className="rounded-xl border border-gray-200 p-4">
+                  {!displayOnly && <details open className="rounded-xl border border-gray-200 p-4">
                     <summary className="cursor-pointer text-sm font-semibold text-gray-700">Historical reference shares · 2016 and 2021</summary>
                     <p className="mb-4 mt-2 text-xs text-gray-500">Maintain the historical reference data separately from trajectory baselines. PNG is the remaining share.</p>
                     <div className="grid min-w-0 gap-5 xl:grid-cols-2">
                       {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={area.rows} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} isEditable={isEditable} columns={["2016", "2021"]} /></div>)}
                     </div>
-                  </details>
+                  </details>}
                 </>}
 
-                {section === "cooking" && <InputTable
+                {section === "cooking" && !displayOnly && <InputTable
                   title="Additional reference data"
                   description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."
                   columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS[section]} form={form} firstColumn="Excel cell"
@@ -317,7 +321,7 @@ export default function GdpUpdateForm() {
         );
       })}
 
-      <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
+      {!displayOnly && <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-800">{changedFields.length ? changedFields.length + " unsaved changes in GDP" : "GDP inputs"}</p>
@@ -335,7 +339,7 @@ export default function GdpUpdateForm() {
           </div>
         </div>
         {notice && <p role="status" className="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-700">{notice}</p>}
-      </div>
+      </div>}
     </div>
   );
 }
