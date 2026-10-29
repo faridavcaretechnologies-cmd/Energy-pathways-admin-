@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Swal from "sweetalert2";
 import {
-  GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
-  TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES,
+  GDP_PERIODS, GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
+  GROWTH_ROWS, TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES,
   INDUSTRY_REFERENCE_ROWS, TELECOM_ROWS, TELECOM_NOTE_ROWS, COOKING_TABLES, COOKING_HISTORY, UNLABELLED_REFERENCE_ROWS,
   GDP_FIELDS, GDP_FIELD_MAP, DRAFT_STORAGE_KEY,
   validateGdp, cookingShareCheck, pickGdpInputs, readGdpDraft
@@ -185,6 +185,16 @@ export default function GdpUpdateForm({ displayOnly = true }) {
         </label>}
       </div>
 
+      <div id="gdp-panel-growth">
+        <InputTable title="GDP Growth Rate at Factor cost at real price" firstColumn="Trajectory"
+          description={displayOnly ? undefined : "Enter growth rates in percent. For example, enter 6.97 for 6.97%."}
+          metadataColumns={[{ key: "description", label: "Description" }]}
+          columns={GDP_PERIODS} rows={visibleScenarios.map((scenario, index) => ({ ...GROWTH_ROWS[index],
+            label: String(scenario.number), description: `${titleCase(scenario.id)} Growth Scenario`
+          }))} form={form} />
+      </div>
+
+      {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, [0, 23]).map((table, index) => <InputTable key={'growth-formula-' + index} {...table} form={form} />)}
       <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
       {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
         const section = info.id;
@@ -230,7 +240,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                 </section>)}
 
                 {section === "buildings" && <>
-                  {["2.1 Residential Floor space per capita", "2.2 Commercial floor space Demand/Capita"].map((title, index) => <InputTable key={title}
+                  {["2.1 Residential Floor space per capita", "2.1 Commercial floor space Demand/Capita"].map((title, index) => <InputTable key={title}
                     title={title} firstColumn="Trajectory" columns={GDP_YEARS} form={form}
                     metadataColumns={[{ key: "description", label: "Description" }]}
                     rows={visibleScenarios.map((scenario) => ({ ...BUILDING_TABLES[scenario.id][0].rows[index],
@@ -300,7 +310,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                   </details>}
                 </>}
 
-                {displayOnly && {buildings: [92, 134], industry: [134, 174], cooking: [184, 548]}[section] && formulaOnlyTables('GDP', GDP_FIELDS, {buildings: [92, 134], industry: [134, 174], cooking: [184, 548]}[section]).map((table, index) => <InputTable key={'formula-' + index} {...table} form={form} />)}
+                {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, {transport: [23, 92], buildings: [92, 134], industry: [134, 174], cooking: [184, 548]}[section]).map((table, index) => <InputTable key={'formula-' + index} {...table} form={form} />)}
                 {section === "cooking" && !displayOnly && <InputTable
                   title="Additional reference data"
                   description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."
