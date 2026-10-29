@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { FiZap, FiSliders, FiDollarSign, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
-import { INITIAL_NUCLEAR_VALUES, NUCLEAR_SECTIONS } from './nuclearDataConfig';
+import { NUCLEAR_FIELDS, NUCLEAR_SECTIONS } from './nuclearDataConfig';
+
+import useSheetInputs from './useSheetInputs';
 
 const ICONS = { capacity: FiZap, fixed: FiSliders, cost: FiDollarSign };
 
 export default function NuclearUpdateForm() {
   const [openSections, setOpenSections] = useState(() => Object.fromEntries(NUCLEAR_SECTIONS.map(({ id }) => [id, true])));
+  const { values, error, retry } = useSheetInputs('II-ND', NUCLEAR_FIELDS);
   const form = {
-    values: INITIAL_NUCLEAR_VALUES, errors: {}, readOnly: true, inputPrefix: 'nuclear',
+    values: values || {}, errors: {}, readOnly: true, inputPrefix: 'nuclear',
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false,
     onChange: () => {}, onBlur: () => {}
   };
+  if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700">{error}<button type="button" onClick={retry} className="ml-3 underline">Retry</button></div>;
+  if (values === null) return <p role="status" className="p-5 text-sm text-gray-500">Loading II-ND data…</p>;
   return <div className="space-y-5 pb-3">
     {NUCLEAR_SECTIONS.map((section) => {
       const open = openSections[section.id];

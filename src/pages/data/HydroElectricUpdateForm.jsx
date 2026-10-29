@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { FiZap, FiSliders, FiDollarSign, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
-import { INITIAL_HYDRO_VALUES, HYDRO_SECTIONS } from './hydroElectricDataConfig';
+import { HYDRO_FIELDS, HYDRO_SECTIONS } from './hydroElectricDataConfig';
+
+import useSheetInputs from './useSheetInputs';
 
 const ICONS = { growth: FiZap, fixed: FiSliders, cost: FiDollarSign };
 
 export default function HydroElectricUpdateForm() {
   const [openSections, setOpenSections] = useState(() => Object.fromEntries(HYDRO_SECTIONS.map(({ id }) => [id, true])));
+  const { values, error, retry } = useSheetInputs('III-ND', HYDRO_FIELDS);
   const form = {
-    values: INITIAL_HYDRO_VALUES, errors: {}, readOnly: true, inputPrefix: 'hydroElectric',
+    values: values || {}, errors: {}, readOnly: true, inputPrefix: 'hydroElectric',
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false,
     onChange: () => {}, onBlur: () => {}
   };
+  if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700">{error}<button type="button" onClick={retry} className="ml-3 underline">Retry</button></div>;
+  if (values === null) return <p role="status" className="p-5 text-sm text-gray-500">Loading III-ND data…</p>;
   return <div className="space-y-5 pb-3">
     {HYDRO_SECTIONS.map((section) => {
       const open = openSections[section.id];
