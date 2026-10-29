@@ -51,7 +51,7 @@ function HydrocarbonDisplayTabs() {
     isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const selectTab = (id) => { if (id === 'ia' && activeTab !== 'ia') { setGasValues(null); setError(''); } setActiveTab(id); };
   return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-    <div role="tablist" aria-label="Section I sheets" className="flex gap-3 overflow-x-auto border-b border-slate-200 bg-slate-50 p-4 sm:p-5">
+    <div role="tablist" aria-label="Section I sheets" className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50 px-4 py-2.5">
       {HYDROCARBON_SECTIONS.map((item, index) => {
         const Icon = ICONS[item.id];
         const selected = activeTab === item.id;
@@ -60,8 +60,8 @@ function HydrocarbonDisplayTabs() {
         onClick={() => selectTab(item.id)} onKeyDown={(event) => {
           const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
           if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
-        }} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}`}>
-        <Icon aria-hidden="true" className="text-lg" />
+        }} className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}`}>
+        <Icon aria-hidden="true" className="text-sm" />
         <span>{`I.${item.id.slice(1)}`}</span>
       </button>; })}
     </div>
