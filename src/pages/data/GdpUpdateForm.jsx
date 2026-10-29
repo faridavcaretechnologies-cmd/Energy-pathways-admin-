@@ -14,8 +14,7 @@ import {
 const ICONS = { growth: FiBarChart2, transport: FiTruck, buildings: FiHome, industry: FiLayers, telecom: FiRadio, cooking: FiSun };
 const titleCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const inputId = (key) => `gdp-${key}`;
-// Enable later when hidden workbook rows are ready for admin entry.
-const ENABLE_HIDDEN_WORKBOOK_ROWS = false;
+const ENABLE_HIDDEN_WORKBOOK_ROWS = true;
 
 function ShareStatus({ area, values, isEditable = () => true, columns = ["2021 baseline", "2050 target"] }) {
   return <div className="mt-3 space-y-1.5" aria-live="polite">
@@ -60,7 +59,7 @@ export default function GdpUpdateForm() {
   const [reviewed, setReviewed] = useState({});
   const [notice, setNotice] = useState("");
   const [pendingFocus, setPendingFocus] = useState(null);
-  const [showHiddenRows, setShowHiddenRows] = useState(false);
+  const [showHiddenRows, setShowHiddenRows] = useState(true);
   const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
   const isEditable = useMemo(() => (field) => metadata[field.key]?.readOnly !== true
     && metadata[field.key]?.available !== false && metadata[field.key]?.sourceKind !== 'formula', [metadata]);
@@ -103,8 +102,8 @@ export default function GdpUpdateForm() {
   }, [pendingFocus, openSections]);
 
   const form = {
-    values, errors, isEditable,
-    readOnlyLabel: (field) => metadata[field.key]?.sourceKind === 'formula' ? 'Calculated' : 'Unavailable',
+    values, errors, isEditable, inputPlaceholder: '-', emptyLabel: '-',
+    readOnlyLabel: (field) => String(values[field.key] ?? '').trim() || '-',
     onChange: (key, value) => {
       setValues((previous) => ({ ...previous, [key]: value }));
       setNotice("");
@@ -327,7 +326,7 @@ export default function GdpUpdateForm() {
           <div className="flex flex-wrap items-center gap-2">
             {localDraft && <button type="button" onClick={() => {
               setValues((previous) => Object.fromEntries(GDP_FIELDS.map((field) => [field.key,
-                isEditable(field) && !field.hiddenInWorkbook ? localDraft.values[field.key] : previous[field.key]])));
+                isEditable(field) && (showHiddenRows || !field.hiddenInWorkbook) ? localDraft.values[field.key] : previous[field.key]])));
               setNotice('Saved browser draft restored. API values remain available through Restore defaults.');
             }} className="rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600">Restore saved draft</button>}
             <button type="button" onClick={() => replaceAllInputs(false)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"><FiRotateCcw aria-hidden="true" />Restore defaults</button>

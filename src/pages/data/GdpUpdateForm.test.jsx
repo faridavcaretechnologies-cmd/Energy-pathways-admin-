@@ -43,14 +43,14 @@ const inputs = () => [...container.querySelectorAll("input[name]")];
 
 test("matches Excel's visible scenarios, subsection order and single Telecom table", () => {
   expect(container.textContent).toContain("GDP Growth Rate at Factor cost at real price");
-  expect(panel("growth").querySelectorAll("input")).toHaveLength(12);
-  expect(inputs()).toHaveLength(GDP_FIELDS.filter((item) => !item.hiddenInWorkbook).length);
+  expect(panel("growth").querySelectorAll("input")).toHaveLength(18);
+  expect(inputs()).toHaveLength(GDP_FIELDS.length);
   expect([...container.querySelectorAll('button[aria-expanded]')].map((button) => button.id)).toEqual([
     "gdp-heading-transport", "gdp-heading-buildings", "gdp-heading-industry", "gdp-heading-telecom", "gdp-heading-cooking"
   ]);
   expect([...panel("transport").querySelectorAll("caption")].map((caption) => caption.textContent)).toEqual([
-    "Passenger Transport Demand — Scenario-1", "Passenger Transport Demand — Scenario-2",
-    "Freight Transport Demand — Scenario-1", "Freight Transport Demand — Scenario-2"
+    "Passenger Transport Demand — Scenario-1", "Passenger Transport Demand — Scenario-2", "Passenger Transport Demand — Scenario-3",
+    "Freight Transport Demand — Scenario-1", "Freight Transport Demand — Scenario-2", "Freight Transport Demand — Scenario-3"
   ]);
   expect([...panel("transport").querySelectorAll("section[aria-label]")].map((section) => section.getAttribute("aria-label"))).toEqual(["1.1 Passenger Transport", "1.2 Freight Transport"]);
   expect(panel("buildings").querySelectorAll("table")).toHaveLength(3);
@@ -64,7 +64,7 @@ test("matches Excel's visible scenarios, subsection order and single Telecom tab
   expect(field("cook_high_t1_rural_Kerosene_2025").closest("tr")).toBe(field("cook_high_t1_rural_Kerosene_2050").closest("tr"));
   expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(0);
   accordions.forEach(({ id }) => expect(container.querySelector(`#gdp-heading-${id}`).getAttribute("aria-expanded")).toBe("true"));
-  expect(field("growth_low_val_2045-50")).toBeNull();
+  expect(field("growth_low_val_2045-50")).not.toBeNull();
   expect(container.textContent).toContain("Drafts stay in this browser tab");
   ["Restore defaults", "Clear fields", "Save GDP draft"].forEach((label) => {
     expect([...container.querySelectorAll("button")].filter((button) => button.textContent === label)).toHaveLength(1);
@@ -75,14 +75,14 @@ test("matches Excel's visible scenarios, subsection order and single Telecom tab
   expect(field("reference_V206").value).toBe("82.8");
   expect(field("cook_high_t3_rural_Coal_2045").value).toBe("1.2");
   expect(field("ind_l2_reference_aluminium")).not.toBeNull();
-  expect(container.textContent).not.toContain("Show rows hidden in Excel");
-  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(container.textContent).toContain("Show rows hidden in Excel");
+  expect(container.querySelector('input[type="checkbox"]').checked).toBe(true);
   expect(new Set(inputs().map((input) => input.id)).size).toBe(inputs().length);
   click("Collapse all");
-  expect(inputs()).toHaveLength(12);
+  expect(inputs()).toHaveLength(18);
   accordions.forEach(({ id }) => expect(panel(id).hidden).toBe(true));
   click("Expand all");
-  expect(inputs()).toHaveLength(GDP_FIELDS.filter((item) => !item.hiddenInWorkbook).length);
+  expect(inputs()).toHaveLength(GDP_FIELDS.length);
 });
 
 test("invalid numeric text stays visible and cannot be saved", () => {
@@ -178,8 +178,8 @@ test("API values take priority over old browser drafts, including hidden fields"
   expect(saved.passenger_sc3_l1_2021).toBe(INITIAL_GDP_VALUES.passenger_sc3_l1_2021);
   expect(saved['growth_low_val_2021-25']).toBe(INITIAL_GDP_VALUES['growth_low_val_2021-25']);
   expect(saved['growth_high_val_2021-25']).toBe("8");
-  expect(field("growth_low_val_2021-25")).toBeNull();
-  expect(field("passenger_sc3_l1_2021")).toBeNull();
+  expect(field("growth_low_val_2021-25")).not.toBeNull();
+  expect(field("passenger_sc3_l1_2021")).not.toBeNull();
   expect(container.querySelector('[role="alert"]')).toBeNull();
 });
 
@@ -204,8 +204,12 @@ test("API data drives displayed values and reset, while formula and unavailable 
   await act(async () => root.render(<GdpUpdateForm />));
   expect(field('growth_high_val_2021-25').value).toBe('9.5');
   expect(field('passenger_sc1_l1_2021').value).toBe('');
+  expect(field('passenger_sc1_l1_2021').placeholder).toBe('-');
   expect(field('ind_l1_textile_2021')).toBeNull();
   expect(field('telecom_high_note')).toBeNull();
+  expect(container.textContent).not.toContain('Unavailable');
+  const textileRow = [...panel('industry').querySelectorAll('tbody tr')].find((row) => row.querySelector('th')?.textContent === 'Textile');
+  expect(textileRow.querySelectorAll('td')[2].textContent).toBe('-');
   change('growth_high_val_2021-25', '8');
   await act(async () => { click('Restore defaults'); });
   expect(field('growth_high_val_2021-25').value).toBe('9.5');
@@ -213,6 +217,26 @@ test("API data drives displayed values and reset, while formula and unavailable 
   click('Save GDP draft');
   expect(JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values.ind_l1_textile_2021).toBe('');
   expect(container.querySelector('[role="alert"]')).toBeNull();
+});
+
+test('hidden rows start visible, toggle without losing edits, and reopen on validation errors', () => {
+  const checkbox = container.querySelector('input[type="checkbox"]');
+  expect(checkbox.checked).toBe(true);
+  expect(field('bldg_res_low_2021')).not.toBeNull();
+  expect(field('app_low_lighting_2021')).not.toBeNull();
+  change('passenger_sc3_l1_2021', '460');
+  act(() => checkbox.click());
+  expect(field('passenger_sc3_l1_2021')).toBeNull();
+  expect(field('growth_low_val_2021-25')).toBeNull();
+  act(() => checkbox.click());
+  expect(field('passenger_sc3_l1_2021').value).toBe('460');
+  click('Save GDP draft');
+  expect(JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values.passenger_sc3_l1_2021).toBe('460');
+  change('growth_low_val_2021-25', 'invalid');
+  act(() => checkbox.click());
+  click('Save GDP draft');
+  expect(checkbox.checked).toBe(true);
+  expect(document.activeElement).toBe(field('growth_low_val_2021-25'));
 });
 
 test("loading errors do not display stale workbook defaults and can be retried", async () => {

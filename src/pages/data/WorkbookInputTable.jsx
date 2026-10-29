@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix }) {
+function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix, placeholder }) {
   const [focused, setFocused] = useState(false);
   const isText = definition.inputType === "text";
   const displayValue = !isText && !focused && !error && value.trim() !== "" && Number.isFinite(Number(value))
@@ -12,7 +12,7 @@ function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix 
         id={id} name={definition.key} type="text" inputMode={isText ? "text" : "decimal"} autoComplete="off"
         aria-label={`${definition.label} (${definition.unit})`} aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        value={displayValue} placeholder={definition.optional ? "Optional" : "Enter value"}
+        value={displayValue} placeholder={placeholder ?? (definition.optional ? "Optional" : "Enter value")}
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); onBlur(definition.key); }}
         onChange={(event) => onChange(definition.key, event.target.value)}
@@ -31,7 +31,7 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
     : <NumericInput
     definition={definition} value={form.values[definition.key] ?? ""}
     error={form.isErrorVisible(definition) ? form.errors[definition.key] : ""}
-    onChange={form.onChange} onBlur={form.onBlur} inputPrefix={form.inputPrefix || "gdp"}
+    onChange={form.onChange} onBlur={form.onBlur} inputPrefix={form.inputPrefix || "gdp"} placeholder={form.inputPlaceholder}
   />;
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -60,7 +60,7 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
                 {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
                 {row.cells.map((definition, index) => (
                   <td key={columns[index]} className="px-3 py-2.5 align-top">
-                    {definition ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{emptyLabel}</span>}
+                    {definition ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{form.emptyLabel ?? emptyLabel}</span>}
                   </td>
                 ))}
               </tr>
