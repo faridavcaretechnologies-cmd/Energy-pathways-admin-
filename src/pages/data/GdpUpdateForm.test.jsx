@@ -3,19 +3,23 @@ import { createRoot } from "react-dom/client";
 import { Simulate } from "react-dom/test-utils";
 import Swal from "sweetalert2";
 import GdpUpdateForm from "./GdpUpdateForm";
+import { fetchGdpInputs } from "./gdpApi";
+jest.mock("./gdpApi", () => ({ fetchGdpInputs: jest.fn() }));
 import { DRAFT_STORAGE_KEY, GDP_FIELDS, INITIAL_GDP_VALUES, SECTIONS } from "./gdpDataConfig";
 
 jest.mock("sweetalert2", () => ({ fire: jest.fn() }));
 let container;
 let root;
-beforeEach(() => {
+beforeEach(async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   sessionStorage.clear();
+  fetchGdpInputs.mockReset();
+  fetchGdpInputs.mockResolvedValue({ values: { ...INITIAL_GDP_VALUES }, metadata: {} });
   Swal.fire.mockResolvedValue({ isConfirmed: true });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm />));
 });
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (name) => container.querySelector(`input[name="${name}"]`);
@@ -90,7 +94,7 @@ test("invalid numeric text stays visible and cannot be saved", () => {
   expect(field("growth_high_val_2021-25").getAttribute("aria-invalid")).toBe("true");
 });
 
-test("independent accordions preserve edits and the whole-page draft saves all fields", () => {
+test("independent accordions preserve edits and the whole-page draft saves all fields", async () => {
   change("growth_high_val_2021-25", "7.5");
   change("passenger_sc1_l1_2021", "450");
   expect(field("passenger_sc2_l1_2021")).not.toBeNull();
@@ -110,7 +114,8 @@ test("independent accordions preserve edits and the whole-page draft saves all f
   expect(container.textContent).toContain("has not been published");
   act(() => root.unmount());
   root = createRoot(container);
-  act(() => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm />));
+  click("Restore saved draft");
   expect(field("growth_high_val_2021-25").value).toBe("7.5");
   expect(field("passenger_sc1_l1_2021").value).toBe("450");
   expect(field("telecom_high_note").value).toBe("Keep 001 as the client reference");
@@ -160,18 +165,18 @@ test("global clear and restore apply to all sections, including collapsed sectio
   GDP_FIELDS.filter((item) => item.hiddenInWorkbook).forEach((item) => expect(saved.values[item.key]).toBe(INITIAL_GDP_VALUES[item.key]));
 });
 
-test("previous hidden-row draft values are preserved without exposing fields or blocking saving", () => {
+test("API values take priority over old browser drafts, including hidden fields", async () => {
   act(() => root.unmount());
   sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, values: {
     ...INITIAL_GDP_VALUES, passenger_sc3_l1_2021: "460", 'growth_low_val_2021-25': ""
   } }));
   root = createRoot(container);
-  act(() => root.render(<GdpUpdateForm />));
+  await act(async () => root.render(<GdpUpdateForm />));
   change("growth_high_val_2021-25", "8");
   click("Save GDP draft");
   const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values;
-  expect(saved.passenger_sc3_l1_2021).toBe("460");
-  expect(saved['growth_low_val_2021-25']).toBe("");
+  expect(saved.passenger_sc3_l1_2021).toBe(INITIAL_GDP_VALUES.passenger_sc3_l1_2021);
+  expect(saved['growth_low_val_2021-25']).toBe(INITIAL_GDP_VALUES['growth_low_val_2021-25']);
   expect(saved['growth_high_val_2021-25']).toBe("8");
   expect(field("growth_low_val_2021-25")).toBeNull();
   expect(field("passenger_sc3_l1_2021")).toBeNull();
@@ -184,4 +189,44 @@ test("cancelling a global clear preserves every input", async () => {
   await act(async () => { click("Clear fields"); });
   expect(field("growth_high_val_2021-25").value).toBe("8");
   expect(field("reference_A144").value).toBe("1000");
+});
+
+test("API data drives displayed values and reset, while formula and unavailable cells stay non-editable", async () => {
+  act(() => root.unmount());
+  const apiValues = { ...INITIAL_GDP_VALUES, 'growth_high_val_2021-25': '9.5', passenger_sc1_l1_2021: '',
+    ind_l1_textile_2021: '', cook_high_t1_rural_Biomass_2021: '', telecom_high_note: '' };
+  fetchGdpInputs.mockResolvedValueOnce({ values: apiValues, metadata: {
+    ind_l1_textile_2021: { sourceKind: 'formula', readOnly: true, available: false },
+    cook_high_t1_rural_Biomass_2021: { sourceKind: 'formula', readOnly: true, available: false },
+    telecom_high_note: { sourceKind: 'missing', readOnly: true, available: false }
+  } });
+  root = createRoot(container);
+  await act(async () => root.render(<GdpUpdateForm />));
+  expect(field('growth_high_val_2021-25').value).toBe('9.5');
+  expect(field('passenger_sc1_l1_2021').value).toBe('');
+  expect(field('ind_l1_textile_2021')).toBeNull();
+  expect(field('telecom_high_note')).toBeNull();
+  change('growth_high_val_2021-25', '8');
+  await act(async () => { click('Restore defaults'); });
+  expect(field('growth_high_val_2021-25').value).toBe('9.5');
+  change('passenger_sc1_l1_2021', '450');
+  click('Save GDP draft');
+  expect(JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)).values.ind_l1_textile_2021).toBe('');
+  expect(container.querySelector('[role="alert"]')).toBeNull();
+});
+
+test("loading errors do not display stale workbook defaults and can be retried", async () => {
+  act(() => root.unmount());
+  let rejectRequest;
+  fetchGdpInputs.mockImplementationOnce(() => new Promise((resolve, reject) => { rejectRequest = reject; }));
+  root = createRoot(container);
+  await act(async () => root.render(<GdpUpdateForm />));
+  expect(container.textContent).toContain('Loading GDP data from API');
+  expect(container.querySelectorAll('input')).toHaveLength(0);
+  await act(async () => rejectRequest(new Error('Network unavailable')));
+  expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  expect(container.querySelectorAll('input')).toHaveLength(0);
+  await act(async () => { click('Retry loading GDP'); });
+  expect(field('growth_high_val_2021-25')).not.toBeNull();
+  expect(container.textContent).toContain('Data loaded from API');
 });

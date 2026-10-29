@@ -1,3 +1,5 @@
+import InputTable from "./WorkbookInputTable";
+import { fetchGdpInputs } from "./gdpApi";
 import { useEffect, useMemo, useState } from "react";
 import { FiBarChart2, FiTruck, FiHome, FiLayers, FiRadio, FiSun, FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Swal from "sweetalert2";
@@ -5,7 +7,7 @@ import {
   GDP_PERIODS, GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
   GROWTH_ROWS, TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES,
   INDUSTRY_REFERENCE_ROWS, TELECOM_ROWS, TELECOM_NOTE_ROWS, COOKING_TABLES, COOKING_HISTORY, UNLABELLED_REFERENCE_ROWS,
-  GDP_FIELDS, GDP_FIELD_MAP, INITIAL_GDP_VALUES, DRAFT_STORAGE_KEY,
+  GDP_FIELDS, GDP_FIELD_MAP, DRAFT_STORAGE_KEY,
   validateGdp, cookingShareCheck, pickGdpInputs, readGdpDraft
 } from "./gdpDataConfig";
 
@@ -15,79 +17,12 @@ const inputId = (key) => `gdp-${key}`;
 // Enable later when hidden workbook rows are ready for admin entry.
 const ENABLE_HIDDEN_WORKBOOK_ROWS = false;
 
-function NumericInput({ definition, value, error, onChange, onBlur }) {
-  const [focused, setFocused] = useState(false);
-  const isText = definition.inputType === "text";
-  const displayValue = !isText && !focused && !error && value.trim() !== "" && Number.isFinite(Number(value))
-    ? String(Number(Number(value).toFixed(6))) : value;
-  const id = inputId(definition.key);
-  return (
-    <div className="min-w-[112px]">
-      <input
-        id={id} name={definition.key} type="text" inputMode={isText ? "text" : "decimal"} autoComplete="off"
-        aria-label={`${definition.label} (${definition.unit})`} aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        value={displayValue} placeholder={definition.optional ? "Optional" : "Enter value"}
-        onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); onBlur(definition.key); }}
-        onChange={(event) => onChange(definition.key, event.target.value)}
-        className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:ring-2 ${isText ? "min-w-[240px] text-left" : "text-right tabular-nums"} ${error
-          ? "border-red-300 bg-red-50 text-red-800 focus:border-red-400 focus:ring-red-100"
-          : "border-gray-200 bg-white text-gray-900 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-100"}`}
-      />
-      {error && <p id={`${id}-error`} className="mt-1 max-w-[220px] text-xs text-red-600">{error}</p>}
-    </div>
-  );
-}
-
-function InputTable({ title, description, columns, rows, form, firstColumn = "Input", emptyLabel = "Calculated", metadataColumns = [], showUnit = true }) {
-  const renderInput = (definition) => <NumericInput
-    definition={definition} value={form.values[definition.key] ?? ""}
-    error={form.isErrorVisible(definition) ? form.errors[definition.key] : ""}
-    onChange={form.onChange} onBlur={form.onBlur}
-  />;
-  return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
-        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-        {description && <p className="mt-1 text-xs leading-relaxed text-gray-500">{description}</p>}
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <caption className="sr-only">{title}</caption>
-          <thead>
-            <tr className="bg-gray-50 text-xs text-gray-500">
-              <th scope="col" className="min-w-[155px] px-4 py-3 font-medium">{firstColumn}</th>
-              {metadataColumns.map((column) => <th scope="col" key={column.key} className="px-3 py-3 font-medium">{column.label}</th>)}
-              {showUnit && <th scope="col" className="px-3 py-3 font-medium">Units</th>}
-              {columns.map((column) => <th scope="col" key={column} className="min-w-[136px] px-3 py-3 text-right font-medium">{column}</th>)}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {rows.map((row) => (
-              <tr key={row.id || row.label} className="hover:bg-slate-50/50">
-                <th scope="row" className="px-4 py-3 text-sm font-medium text-gray-700">{row.label}</th>
-                {metadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-top">
-                  {row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
-                </td>)}
-                {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
-                {row.cells.map((definition, index) => (
-                  <td key={columns[index]} className="px-3 py-2.5 align-top">
-                    {definition ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{emptyLabel}</span>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function ShareStatus({ area, values, columns = ["2021 baseline", "2050 target"] }) {
+function ShareStatus({ area, values, isEditable = () => true, columns = ["2021 baseline", "2050 target"] }) {
   return <div className="mt-3 space-y-1.5" aria-live="polite">
     {columns.map((label, column) => {
+      if (area.rows.some((row) => row.cells[column] && !isEditable(row.cells[column]))) {
+        return <p key={label} className="text-xs text-gray-500">{label}: Total includes calculated values not supplied by the API.</p>;
+      }
       const check = cookingShareCheck(area, values, column);
       const Icon = check.valid ? FiCheckCircle : FiAlertCircle;
       return <p key={label} className={`flex items-start gap-2 text-xs ${check.valid ? "text-emerald-700" : "text-amber-700"}`}>
@@ -113,19 +48,39 @@ function ScenarioGroup({ scenario, children }) {
 }
 
 export default function GdpUpdateForm() {
-  const [initialDraft] = useState(loadDraft);
-  const [values, setValues] = useState(() => initialDraft?.values || { ...INITIAL_GDP_VALUES });
-  const [savedValues, setSavedValues] = useState(() => initialDraft?.values || { ...INITIAL_GDP_VALUES });
+  const [localDraft, setLocalDraft] = useState(loadDraft);
+  const [values, setValues] = useState({});
+  const [savedValues, setSavedValues] = useState({});
+  const [serverValues, setServerValues] = useState(null);
+  const [metadata, setMetadata] = useState({});
+  const [loadError, setLoadError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [openSections, setOpenSections] = useState(() => Object.fromEntries(SECTIONS.map((item) => [item.id, true])));
   const [touched, setTouched] = useState({});
   const [reviewed, setReviewed] = useState({});
-  const [notice, setNotice] = useState(initialDraft ? "Draft restored from this browser tab." : "");
+  const [notice, setNotice] = useState("");
   const [pendingFocus, setPendingFocus] = useState(null);
   const [showHiddenRows, setShowHiddenRows] = useState(false);
   const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
-  const errors = useMemo(() => Object.fromEntries(Object.entries(validateGdp(values))
-    .filter(([key]) => ENABLE_HIDDEN_WORKBOOK_ROWS || !GDP_FIELD_MAP[key].hiddenInWorkbook)), [values]);
+  const isEditable = useMemo(() => (field) => metadata[field.key]?.readOnly !== true
+    && metadata[field.key]?.available !== false && metadata[field.key]?.sourceKind !== 'formula', [metadata]);
+  const errors = useMemo(() => Object.fromEntries(Object.entries(validateGdp(values, undefined, isEditable))
+    .filter(([key]) => ENABLE_HIDDEN_WORKBOOK_ROWS || !GDP_FIELD_MAP[key].hiddenInWorkbook)), [values, isEditable]);
   const changedFields = GDP_FIELDS.filter((item) => values[item.key] !== savedValues[item.key]);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    setLoadError('');
+    fetchGdpInputs(controller.signal).then((data) => {
+      if (!active) return;
+      setValues(data.values); setSavedValues(data.values); setServerValues(data.values); setMetadata(data.metadata);
+    }).catch((error) => {
+      if (active) setLoadError(error.name === 'AbortError' ? 'The GDP request timed out. Please try again.' : 'Could not load GDP data. Please try again.');
+    }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [loadAttempt]);
 
   useEffect(() => {
     if (!changedFields.length) return undefined;
@@ -148,7 +103,8 @@ export default function GdpUpdateForm() {
   }, [pendingFocus, openSections]);
 
   const form = {
-    values, errors,
+    values, errors, isEditable,
+    readOnlyLabel: (field) => metadata[field.key]?.sourceKind === 'formula' ? 'Calculated' : 'Unavailable',
     onChange: (key, value) => {
       setValues((previous) => ({ ...previous, [key]: value }));
       setNotice("");
@@ -175,6 +131,7 @@ export default function GdpUpdateForm() {
     try {
       window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), values: pickGdpInputs(nextSaved) }));
       setSavedValues(nextSaved);
+      setLocalDraft({ values: nextSaved });
       setNotice("GDP draft saved in this browser tab. It has not been published to the website.");
     } catch {
       setNotice("Draft could not be saved in this browser. Keep this tab open to retain your changes.");
@@ -185,19 +142,25 @@ export default function GdpUpdateForm() {
     const result = await Swal.fire({
       title: clear ? "Clear all GDP inputs?" : "Restore all GDP defaults?",
       text: clear ? "This clears the available GDP inputs, including collapsed sections."
-        : "This restores workbook defaults for the available GDP inputs, including collapsed sections.",
+        : "This restores the values last loaded from the GDP API, including collapsed sections.",
       icon: "warning", showCancelButton: true, confirmButtonText: clear ? "Clear all GDP inputs" : "Restore defaults",
       confirmButtonColor: clear ? "#dc2626" : "#2563eb"
     });
     if (!result.isConfirmed) return;
     setValues((previous) => Object.fromEntries(GDP_FIELDS.map((item) => [item.key,
-      item.hiddenInWorkbook && !showHiddenRows ? previous[item.key] : clear ? "" : item.initialValue])));
+      !isEditable(item) || (item.hiddenInWorkbook && !showHiddenRows) ? previous[item.key] : clear ? "" : serverValues[item.key]])));
     setTouched({});
     setReviewed({});
-    setNotice(clear ? "All GDP inputs cleared. Enter the replacement values before saving." : "Workbook defaults restored for all GDP inputs. Save the draft to keep them.");
+    setNotice(clear ? "GDP inputs cleared. Enter the replacement values before saving." : "Values from the GDP API restored. Save the draft to keep them.");
   };
 
   const setAllSections = (open) => setOpenSections(Object.fromEntries(SECTIONS.map((item) => [item.id, open])));
+
+  if (loadError) return <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5">
+    <p className="text-sm text-red-800">{loadError}</p>
+    <button type="button" onClick={() => setLoadAttempt((value) => value + 1)} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Retry loading GDP</button>
+  </div>;
+  if (!serverValues) return <div role="status" className="rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-600">Loading GDP data from API…</div>;
 
   return (
     <div className="space-y-5 pb-3">
@@ -208,7 +171,7 @@ export default function GdpUpdateForm() {
             <p className="mt-1 text-xs text-gray-500">Enter data section by section. Open multiple sections together or collapse the ones you are not using.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">22 October workbook</span>
+            <span className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">Data loaded from API</span>
             <button type="button" onClick={() => setAllSections(true)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Expand all</button>
             <button type="button" onClick={() => setAllSections(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
           </div>
@@ -330,7 +293,7 @@ export default function GdpUpdateForm() {
                       <div className="grid gap-4 sm:grid-cols-2">
                         {table.areas.map((area) => <div key={area.area}>
                           <p className="text-xs font-semibold text-gray-700">{titleCase(area.area)}</p>
-                          <ShareStatus area={area} values={values} />
+                          <ShareStatus area={area} values={values} isEditable={isEditable} />
                         </div>)}
                       </div>
                     </section>)}
@@ -339,7 +302,7 @@ export default function GdpUpdateForm() {
                     <summary className="cursor-pointer text-sm font-semibold text-gray-700">Historical reference shares · 2016 and 2021</summary>
                     <p className="mb-4 mt-2 text-xs text-gray-500">Maintain the historical reference data separately from trajectory baselines. PNG is the remaining share.</p>
                     <div className="grid min-w-0 gap-5 xl:grid-cols-2">
-                      {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={area.rows} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} columns={["2016", "2021"]} /></div>)}
+                      {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={area.rows} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} isEditable={isEditable} columns={["2016", "2021"]} /></div>)}
                     </div>
                   </details>
                 </>}
@@ -362,6 +325,11 @@ export default function GdpUpdateForm() {
             <p className="mt-1 text-xs text-gray-500">Drafts stay in this browser tab. They do not update the live website.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {localDraft && <button type="button" onClick={() => {
+              setValues((previous) => Object.fromEntries(GDP_FIELDS.map((field) => [field.key,
+                isEditable(field) && !field.hiddenInWorkbook ? localDraft.values[field.key] : previous[field.key]])));
+              setNotice('Saved browser draft restored. API values remain available through Restore defaults.');
+            }} className="rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600">Restore saved draft</button>}
             <button type="button" onClick={() => replaceAllInputs(false)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
             <button type="button" onClick={() => replaceAllInputs(true)} className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50">Clear fields</button>
             <button type="button" onClick={saveDraft} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"><FiSave aria-hidden="true" />Save GDP draft</button>

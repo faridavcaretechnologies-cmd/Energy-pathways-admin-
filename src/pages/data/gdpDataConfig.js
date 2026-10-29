@@ -204,15 +204,16 @@ export function cookingShareCheck(area, values, column) {
     : balanced ? "Entered shares exceed 100%. Reduce a fuel share." : `Shares total ${Number(sum.toFixed(6))}%. Adjust them to 100%.` };
 }
 
-export function validateGdp(values, section) {
+export function validateGdp(values, section, isEditable = () => true) {
   const errors = {};
-  fields.filter((item) => !section || item.section === section).forEach((item) => {
+  fields.filter((item) => (!section || item.section === section) && isEditable(item)).forEach((item) => {
     const error = validateField(item, values[item.key]);
     if (error) errors[item.key] = error;
   });
   if (!section || section === "cooking") {
     const areas = [...Object.values(COOKING_TABLES).flat().flatMap((table) => table.areas), ...COOKING_HISTORY];
     areas.forEach((area) => [0, 1].forEach((column) => {
+      if (area.rows.some((row) => row.cells[column] && !isEditable(row.cells[column]))) return;
       const check = cookingShareCheck(area, values, column);
       if (!check.valid) area.rows.forEach((row) => {
         const item = row.cells[column];
