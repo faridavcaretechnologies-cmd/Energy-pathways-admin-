@@ -1,992 +1,371 @@
-import { useState } from "react";
-import {
-  FiBarChart2,
-  FiTruck,
-  FiHome,
-  FiLayers,
-  FiRotateCcw,
-  FiSave,
-  FiArrowDown,
-  FiChevronDown,
-  FiChevronUp,
-  FiSun,
-  FiRadio
-} from "react-icons/fi";
+import { useEffect, useMemo, useState } from "react";
+import { FiBarChart2, FiTruck, FiHome, FiLayers, FiRadio, FiSun, FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Swal from "sweetalert2";
 import {
-  GDP_PERIODS,
-  GDP_YEARS,
-  TELECOM_PERIODS,
-  LEVELS,
-  INITIAL_GDP_VALUES,
-  APPLIANCE_ITEMS,
-  INDUSTRY_SECTORS,
-  COOKING_FUELS,
-  COOKING_TRAJECTORIES,
-  COOKING_SCENARIOS
+  GDP_PERIODS, GDP_YEARS, TELECOM_PERIODS, SCENARIOS, SECTIONS,
+  GROWTH_ROWS, TRANSPORT_TABLES, BUILDING_TABLES, INDUSTRY_TABLES,
+  INDUSTRY_REFERENCE_ROWS, TELECOM_ROWS, TELECOM_NOTE_ROWS, COOKING_TABLES, COOKING_HISTORY, UNLABELLED_REFERENCE_ROWS,
+  GDP_FIELDS, GDP_FIELD_MAP, INITIAL_GDP_VALUES, DRAFT_STORAGE_KEY,
+  validateGdp, cookingShareCheck, pickGdpInputs, readGdpDraft
 } from "./gdpDataConfig";
 
-const toast = (icon, title, text) =>
-  Swal.fire({
-    toast: true,
-    position: "top-end",
-    icon,
-    title,
-    text,
-    showConfirmButton: false,
-    timer: 2400,
-    timerProgressBar: true
-  });
+const ICONS = { growth: FiBarChart2, transport: FiTruck, buildings: FiHome, industry: FiLayers, telecom: FiRadio, cooking: FiSun };
+const titleCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const inputId = (key) => `gdp-${key}`;
 
-// 5 Main sections matching Excel Column B
-const SECTIONS = [
-  { id: "sec-gdp-macro", label: "GDP Growth Rate", icon: FiBarChart2 },
-  { id: "sec-1-transport", label: "1. Transport Demand", icon: FiTruck },
-  { id: "sec-2-buildings", label: "2. Buildings", icon: FiHome },
-  { id: "sec-3-industry", label: "3. Industry Demand", icon: FiLayers },
-  { id: "sec-4-telecom", label: "4. Telecom", icon: FiRadio },
-  { id: "sec-5-cooking", label: "5. Cooking", icon: FiSun }
-];
+function NumericInput({ definition, value, error, onChange, onBlur }) {
+  const [focused, setFocused] = useState(false);
+  const isText = definition.inputType === "text";
+  const displayValue = !isText && !focused && !error && value.trim() !== "" && Number.isFinite(Number(value))
+    ? String(Number(Number(value).toFixed(6))) : value;
+  const id = inputId(definition.key);
+  return (
+    <div className="min-w-[112px]">
+      <input
+        id={id} name={definition.key} type="text" inputMode={isText ? "text" : "decimal"} autoComplete="off"
+        aria-label={`${definition.label} (${definition.unit})`} aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        value={displayValue} placeholder={definition.optional ? "Optional" : "Enter value"}
+        onFocus={() => setFocused(true)}
+        onBlur={() => { setFocused(false); onBlur(definition.key); }}
+        onChange={(event) => onChange(definition.key, event.target.value)}
+        className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:ring-2 ${isText ? "min-w-[240px] text-left" : "text-right tabular-nums"} ${error
+          ? "border-red-300 bg-red-50 text-red-800 focus:border-red-400 focus:ring-red-100"
+          : "border-gray-200 bg-white text-gray-900 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-100"}`}
+      />
+      {error && <p id={`${id}-error`} className="mt-1 max-w-[220px] text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
 
+function InputTable({ title, description, columns, rows, form, firstColumn = "Input", emptyLabel = "Calculated", metadataColumns = [], showUnit = true }) {
+  const renderInput = (definition) => <NumericInput
+    definition={definition} value={form.values[definition.key] ?? ""}
+    error={form.isErrorVisible(definition) ? form.errors[definition.key] : ""}
+    onChange={form.onChange} onBlur={form.onBlur}
+  />;
+  return (
+    <section className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
+        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+        {description && <p className="mt-1 text-xs leading-relaxed text-gray-500">{description}</p>}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-sm">
+          <caption className="sr-only">{title}</caption>
+          <thead>
+            <tr className="bg-gray-50 text-xs text-gray-500">
+              <th scope="col" className="min-w-[155px] px-4 py-3 font-medium">{firstColumn}</th>
+              {metadataColumns.map((column) => <th scope="col" key={column.key} className="px-3 py-3 font-medium">{column.label}</th>)}
+              {showUnit && <th scope="col" className="px-3 py-3 font-medium">Units</th>}
+              {columns.map((column) => <th scope="col" key={column} className="min-w-[136px] px-3 py-3 text-right font-medium">{column}</th>)}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {rows.map((row) => (
+              <tr key={row.id || row.label} className="hover:bg-slate-50/50">
+                <th scope="row" className="px-4 py-3 text-sm font-medium text-gray-700">{row.label}</th>
+                {metadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-top">
+                  {row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
+                </td>)}
+                {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
+                {row.cells.map((definition, index) => (
+                  <td key={columns[index]} className="px-3 py-2.5 align-top">
+                    {definition ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{emptyLabel}</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
-const GdpUpdateForm = () => {
-  // Dynamic form state preloaded with Excel defaults
-  const [formData, setFormData] = useState(INITIAL_GDP_VALUES);
+function ShareStatus({ area, values, columns = ["2021 baseline", "2050 target"] }) {
+  return <div className="mt-3 space-y-1.5" aria-live="polite">
+    {columns.map((label, column) => {
+      const check = cookingShareCheck(area, values, column);
+      const Icon = check.valid ? FiCheckCircle : FiAlertCircle;
+      return <p key={label} className={`flex items-start gap-2 text-xs ${check.valid ? "text-emerald-700" : "text-amber-700"}`}>
+        <Icon className="mt-0.5 shrink-0" /><span>{label}: {check.message}</span>
+      </p>;
+    })}
+  </div>;
+}
 
-  // Cooking Scenarios open state (all 3 scenarios open by default)
-  const [cookingScenarioOpen, setCookingScenarioOpen] = useState({
-    high: true,
-    medium: true,
-    low: true
-  });
+function loadDraft() {
+  try { return readGdpDraft(window.sessionStorage); } catch { return null; }
+}
 
-  const toggleCookingScenario = (id) => {
-    setCookingScenarioOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+function ScenarioGroup({ scenario, children }) {
+  return (
+    <section className="space-y-4">
+      <h3 className="border-b border-gray-200 pb-3 text-sm font-bold text-gray-800">
+        {`Penetration of Cooking Technologies (${titleCase(scenario.id)} Growth Scenario)`}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+export default function GdpUpdateForm() {
+  const [initialDraft] = useState(loadDraft);
+  const [values, setValues] = useState(() => initialDraft?.values || { ...INITIAL_GDP_VALUES });
+  const [savedValues, setSavedValues] = useState(() => initialDraft?.values || { ...INITIAL_GDP_VALUES });
+  const [openSections, setOpenSections] = useState(() => Object.fromEntries(SECTIONS.map((item) => [item.id, true])));
+  const [touched, setTouched] = useState({});
+  const [reviewed, setReviewed] = useState({});
+  const [notice, setNotice] = useState(initialDraft ? "Draft restored from this browser tab." : "");
+  const [pendingFocus, setPendingFocus] = useState(null);
+  const [showHiddenRows, setShowHiddenRows] = useState(false);
+  const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
+  const errors = useMemo(() => validateGdp(values), [values]);
+  const changedFields = GDP_FIELDS.filter((item) => values[item.key] !== savedValues[item.key]);
+
+  useEffect(() => {
+    if (!changedFields.length) return undefined;
+    const warnBeforeLeaving = (event) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [changedFields.length]);
+
+  useEffect(() => {
+    if (!pendingFocus) return;
+    const input = document.getElementById(inputId(pendingFocus));
+    // Reference inputs may be inside a native disclosure. Open their ancestors
+    // before moving focus so validation always takes the user to a visible field.
+    for (let parent = input?.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === "DETAILS") parent.open = true;
+    }
+    input?.focus();
+    input?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    setPendingFocus(null);
+  }, [pendingFocus, openSections]);
+
+  const form = {
+    values, errors,
+    onChange: (key, value) => {
+      setValues((previous) => ({ ...previous, [key]: value }));
+      setNotice("");
+    },
+    onBlur: (key) => setTouched((previous) => ({ ...previous, [key]: true })),
+    isErrorVisible: (definition) => touched[definition.key] || reviewed[definition.section]
   };
 
-  // Collapsible cards state
-  const [cardOpen, setCardOpen] = useState({
-    growth: true,
-    transport: true,
-    buildings: true,
-    industry: true,
-    telecom: true,
-    cooking: true
-  });
-
-  const toggleCard = (key) => {
-    setCardOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+  const revealError = (key) => {
+    if (GDP_FIELD_MAP[key].hiddenInWorkbook) setShowHiddenRows(true);
+    setOpenSections((previous) => ({ ...previous, [GDP_FIELD_MAP[key].section]: true }));
+    setPendingFocus(key);
   };
 
-  const handleInputChange = (key, value) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const getValue = (key) => formData[key] ?? "";
-
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const saveDraft = () => {
+    setReviewed(Object.fromEntries(SECTIONS.map((item) => [item.id, true])));
+    const errorKeys = Object.keys(errors);
+    if (errorKeys.length) {
+      setNotice("Review the highlighted inputs before saving the draft.");
+      revealError(errorKeys[0]);
+      return;
+    }
+    const nextSaved = pickGdpInputs(values);
+    try {
+      window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), values: pickGdpInputs(nextSaved) }));
+      setSavedValues(nextSaved);
+      setNotice("GDP draft saved in this browser tab. It has not been published to the website.");
+    } catch {
+      setNotice("Draft could not be saved in this browser. Keep this tab open to retain your changes.");
     }
   };
 
-  const handleResetToExcel = () => {
-    setFormData(INITIAL_GDP_VALUES);
-    toast("info", "Reset Complete", "All values restored to Excel sheet defaults.");
-  };
-
-  const handleClearAll = () => {
-    setFormData({});
-    toast("warning", "Inputs Cleared", "All projection input fields have been cleared.");
-  };
-
-  const handleSave = () => {
-    console.log("Saving full GDP data:", formData);
-    toast("success", "GDP Data Saved", "All GDP sheet projection values have been saved.");
-  };
-
-  // Helper for computing cooking total on the fly
-  const calculateCookingTotal = (scKey, trajectory, area, year) => {
-    let sum = 0;
-    COOKING_FUELS.forEach((fuel) => {
-      const val = parseFloat(formData[`cook_${scKey}_t${trajectory}_${area}_${fuel}_${year}`]);
-      if (!isNaN(val)) sum += val;
+  const replaceAllInputs = async (clear) => {
+    const result = await Swal.fire({
+      title: clear ? "Clear all GDP inputs?" : "Restore all GDP defaults?",
+      text: clear ? "This clears GDP inputs, including collapsed sections. Rows hidden in Excel are included only when Show rows hidden in Excel is enabled."
+        : "This restores workbook defaults, including collapsed sections. Rows hidden in Excel are included only when Show rows hidden in Excel is enabled.",
+      icon: "warning", showCancelButton: true, confirmButtonText: clear ? "Clear all GDP inputs" : "Restore defaults",
+      confirmButtonColor: clear ? "#dc2626" : "#2563eb"
     });
-    return Math.abs(sum - 100) < 0.1 ? "100.0" : sum.toFixed(1);
+    if (!result.isConfirmed) return;
+    setValues((previous) => Object.fromEntries(GDP_FIELDS.map((item) => [item.key,
+      item.hiddenInWorkbook && !showHiddenRows ? previous[item.key] : clear ? "" : item.initialValue])));
+    setTouched({});
+    setReviewed({});
+    setNotice(clear ? "All GDP inputs cleared. Enter the replacement values before saving." : "Workbook defaults restored for all GDP inputs. Save the draft to keep them.");
   };
+
+  const setAllSections = (open) => setOpenSections(Object.fromEntries(SECTIONS.map((item) => [item.id, open])));
 
   return (
-    <div className="space-y-6">
-      
-      {/* 1. TRANSPORT DEMAND (1.1 Passenger & 1.2 Freight) */}
-      {/* ============================================================== */}
-      <div
-        id="sec-1-transport"
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 scroll-mt-20 transition-all duration-200"
-      >
-        <div
-          onClick={() => toggleCard("transport")}
-          className="flex items-center justify-between cursor-pointer select-none group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 shadow-sm">
-              <FiTruck className="text-xl" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-purple-600 transition">
-                  1. Transport Demand (1.1 Passenger & 1.2 Freight)
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-50 text-purple-600 border border-purple-100">
-                  Excel Main Section 1
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Excel Rows 23-88: 1.1 Passenger Transport Demand (BPKM) & 1.2 Freight Transport Demand (BTKM)
-              </p>
-            </div>
+    <div className="space-y-5 pb-3">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-gray-900">GDP assumptions &amp; data entry</h2>
+            <p className="mt-1 text-xs text-gray-500">Enter data section by section. Open multiple sections together or collapse the ones you are not using.</p>
           </div>
-          <button type="button" className="text-gray-400 group-hover:text-gray-700 p-1">
-            {cardOpen.transport ? <FiChevronUp className="text-xl" /> : <FiChevronDown className="text-xl" />}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">22 October workbook</span>
+            <button type="button" onClick={() => setAllSections(true)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Expand all</button>
+            <button type="button" onClick={() => setAllSections(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
+          </div>
         </div>
-
-        {cardOpen.transport && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-8 animate-in fade-in duration-150">
-            {/* 1.1 Passenger Transport Demand */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-200">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-purple-600 text-white font-bold text-xs">
-                    1.1
-                  </span>
-                  <h3 className="text-sm font-bold text-gray-900">
-                    Passenger Transport Demand
-                  </h3>
-                </div>
-                <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  Units: BPKM
-                </span>
-              </div>
-
-              {[
-                { id: "sc1", title: "Scenario-1" },
-                { id: "sc2", title: "Scenario-2" },
-                { id: "sc3", title: "Scenario 3" }
-              ].map((sc) => (
-                <div
-                  key={sc.id}
-                  className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
-                >
-                  <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
-                      {sc.title}
-                    </span>
-                    <span className="text-xs text-gray-400 font-medium">Passenger Transport</span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse min-w-[700px]">
-                      <thead>
-                        <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                          <th className="py-2 px-3 w-[120px]">Level</th>
-                          <th className="py-2 px-2 text-center w-[80px]">Units</th>
-                          {GDP_YEARS.map((yr) => (
-                            <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                              {yr}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {LEVELS.map((lvl, idx) => {
-                          const levelNum = idx + 1;
-                          const key = `passenger_${sc.id}_l${levelNum}`;
-                          return (
-                            <tr key={lvl} className="hover:bg-white">
-                              <td className="py-2 px-3 font-semibold text-gray-700">
-                                {lvl}
-                              </td>
-                              <td className="py-2 px-2 text-center font-bold text-gray-500">
-                                BPKM
-                              </td>
-                              {GDP_YEARS.map((yr) => (
-                                <td key={yr} className="py-1.5 px-2">
-                                  <input
-                                    type="text"
-                                    value={getValue(`${key}_${yr}`)}
-                                    onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
-                                    placeholder="0"
-                                    className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                  />
-                                </td>
-                              ))}
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* 1.2 Freight Transport Demand */}
-            <div className="space-y-4 pt-4 border-t border-gray-200">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-200">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-xs">
-                    1.2
-                  </span>
-                  <h3 className="text-sm font-bold text-gray-900">
-                    Freight Transport Demand
-                  </h3>
-                </div>
-                <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  Units: BTKM
-                </span>
-              </div>
-
-              {[
-                { id: "sc1", title: "Scenario-1" },
-                { id: "sc2", title: "Scenario-2" },
-                { id: "sc3", title: "Scenario 3" }
-              ].map((sc) => (
-                <div
-                  key={sc.id}
-                  className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
-                >
-                  <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
-                      {sc.title}
-                    </span>
-                    <span className="text-xs text-gray-400 font-medium">Freight Transport</span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse min-w-[700px]">
-                      <thead>
-                        <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                          <th className="py-2 px-3 w-[120px]">Level</th>
-                          <th className="py-2 px-2 text-center w-[80px]">Units</th>
-                          {GDP_YEARS.map((yr) => (
-                            <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                              {yr}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {LEVELS.map((lvl, idx) => {
-                          const levelNum = idx + 1;
-                          const key = `freight_${sc.id}_l${levelNum}`;
-                          return (
-                            <tr key={lvl} className="hover:bg-white">
-                              <td className="py-2 px-3 font-semibold text-gray-700">
-                                {lvl}
-                              </td>
-                              <td className="py-2 px-2 text-center font-bold text-gray-500">
-                                BTKM
-                              </td>
-                              {GDP_YEARS.map((yr) => (
-                                <td key={yr} className="py-1.5 px-2">
-                                  <input
-                                    type="text"
-                                    value={getValue(`${key}_${yr}`)}
-                                    onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
-                                    placeholder="0"
-                                    className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                  />
-                                </td>
-                              ))}
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
+          <input type="checkbox" checked={showHiddenRows} onChange={(event) => setShowHiddenRows(event.target.checked)} />
+          Show rows hidden in Excel
+        </label>
       </div>
 
-      {/* ============================================================== */}
-      {/* 2. BUILDINGS (2.1 Residential & 2.2 Commercial) */}
-      {/* ============================================================== */}
-      <div
-        id="sec-2-buildings"
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 scroll-mt-20 transition-all duration-200"
-      >
-        <div
-          onClick={() => toggleCard("buildings")}
-          className="flex items-center justify-between cursor-pointer select-none group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 shadow-sm">
-              <FiHome className="text-xl" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-teal-600 transition">
-                  2. Buildings
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-600 border border-teal-100">
-                  Unit: sq.m / capita
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Excel Rows 92-106: 2.1 Residential Floor space per capita & 2.2 Commercial floor space Demand/Capita
-              </p>
-            </div>
-          </div>
-          <button type="button" className="text-gray-400 group-hover:text-gray-700 p-1">
-            {cardOpen.buildings ? <FiChevronUp className="text-xl" /> : <FiChevronDown className="text-xl" />}
-          </button>
-        </div>
-
-        {cardOpen.buildings && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-6 animate-in fade-in duration-150">
-            {/* 2.1 Residential Floor space per capita */}
-            <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/40">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-teal-600 text-white font-bold text-xs">
-                    2.1
-                  </span>
-                  <h3 className="text-sm font-bold text-gray-900">
-                    Residential Floor space per capita
-                  </h3>
-                </div>
-                <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                  sq.m / capita
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse min-w-[720px]">
-                  <thead>
-                    <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                      <th className="py-2 px-3 w-[80px] text-center">Trajectory</th>
-                      <th className="py-2 px-3 w-[220px]">Description</th>
-                      {GDP_YEARS.map((yr) => (
-                        <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                          {yr}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {[
-                      { num: "1", key: "high", label: "High Growth Scenario" },
-                      { num: "2", key: "medium", label: "Medium Growth Scenario" },
-                      { num: "3", key: "low", label: "Low Growth Scenario" }
-                    ].map((row) => (
-                      <tr key={row.key} className="hover:bg-white">
-                        <td className="py-2 px-3 text-center font-bold text-gray-700">
-                          {row.num}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-gray-800">
-                          {row.label}
-                        </td>
-                        {GDP_YEARS.map((yr) => (
-                          <td key={yr} className="py-1.5 px-2">
-                            <input
-                              type="text"
-                              value={getValue(`bldg_res_${row.key}_${yr}`)}
-                              onChange={(e) => handleInputChange(`bldg_res_${row.key}_${yr}`, e.target.value)}
-                              className="w-full text-center text-xs py-1.5 px-2 bg-white border border-gray-200 rounded-md focus:outline-none focus:border-teal-500 font-medium text-gray-800"
-                            />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* 2.2 Commercial floor space Demand/Capita */}
-            <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/40">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-xs">
-                    2.2
-                  </span>
-                  <h3 className="text-sm font-bold text-gray-900">
-                    Commercial floor space Demand/Capita
-                  </h3>
-                </div>
-                <span className="text-xs font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                  sq.m / capita
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse min-w-[720px]">
-                  <thead>
-                    <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                      <th className="py-2 px-3 w-[80px] text-center">Trajectory</th>
-                      <th className="py-2 px-3 w-[220px]">Description</th>
-                      {GDP_YEARS.map((yr) => (
-                        <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                          {yr}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {[
-                      { num: "1", key: "high", label: "High Growth Scenario" },
-                      { num: "2", key: "medium", label: "Medium Growth Scenario" },
-                      { num: "3", key: "low", label: "Low Growth Scenario" }
-                    ].map((row) => (
-                      <tr key={row.key} className="hover:bg-white">
-                        <td className="py-2 px-3 text-center font-bold text-gray-700">
-                          {row.num}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-gray-800">
-                          {row.label}
-                        </td>
-                        {GDP_YEARS.map((yr) => (
-                          <td key={yr} className="py-1.5 px-2">
-                            <input
-                              type="text"
-                              value={getValue(`bldg_com_${row.key}_${yr}`)}
-                              onChange={(e) => handleInputChange(`bldg_com_${row.key}_${yr}`, e.target.value)}
-                              className="w-full text-center text-xs py-1.5 px-2 bg-white border border-gray-200 rounded-md focus:outline-none focus:border-blue-500 font-medium text-gray-800"
-                            />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            {/* 2.3 Ownership of Residential Lighting and Appliances */}
-            <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/40">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-purple-600 text-white font-bold text-xs">
-                    2.3
-                  </span>
-                  <h3 className="text-sm font-bold text-gray-900">
-                    Ownership of Residential Lighting and Appliances
-                  </h3>
-                </div>
-                <span className="text-xs font-bold text-purple-800 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  Urban / Rural - Millions
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse min-w-[780px]">
-                  <thead>
-                    <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                      <th className="py-2.5 px-3 w-[80px] text-center">Trajectory</th>
-                      <th className="py-2.5 px-3 w-[200px]">Description</th>
-                      <th className="py-2.5 px-3 w-[180px]">Appliance</th>
-                      {GDP_YEARS.map((yr) => (
-                        <th key={yr} className="py-2.5 px-2 text-center font-bold text-gray-700">
-                          {yr}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {[
-                      { id: "high", num: "1", label: "High Growth Scenario" },
-                      { id: "medium", num: "2", label: "Medium Growth Scenario" },
-                      { id: "low", num: "3", label: "Low Growth Scenario" }
-                    ].map((sc) =>
-                      APPLIANCE_ITEMS.map((app, appIdx) => {
-                        const key = `app_${sc.id}_${app.key}`;
-                        const isFirstInGroup = appIdx === 0;
-                        return (
-                          <tr
-                            key={`${sc.id}_${app.key}`}
-                            className={isFirstInGroup ? "border-t-2 border-gray-200 hover:bg-white" : "hover:bg-white"}
-                          >
-                            {isFirstInGroup && (
-                              <td
-                                rowSpan={APPLIANCE_ITEMS.length}
-                                className="py-3 px-3 text-center font-bold align-middle border-r border-gray-200 text-gray-800 bg-gray-50/30"
-                              >
-                                {sc.num}
-                              </td>
-                            )}
-                            {isFirstInGroup && (
-                              <td
-                                rowSpan={APPLIANCE_ITEMS.length}
-                                className="py-3 px-3 font-semibold align-middle border-r border-gray-200 text-gray-800 bg-gray-50/30"
-                              >
-                                {sc.label}
-                              </td>
-                            )}
-                            <td className="py-2 px-3 font-medium text-gray-700">
-                              {app.label}
-                            </td>
-                            {GDP_YEARS.map((yr) => (
-                              <td key={yr} className="py-1.5 px-2">
-                                <input
-                                  type="text"
-                                  value={getValue(`${key}_${yr}`)}
-                                  onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
-                                  placeholder="0"
-                                  className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-100"
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
+      <div id="gdp-panel-growth">
+        <InputTable title="GDP Growth Rate at Factor cost at real price" firstColumn="Trajectory"
+          description="Enter growth rates in percent. For example, enter 6.97 for 6.97%."
+          metadataColumns={[{ key: "description", label: "Description" }]}
+          columns={GDP_PERIODS} rows={visibleScenarios.map((scenario, index) => ({ ...GROWTH_ROWS[index],
+            label: String(scenario.number), description: `${titleCase(scenario.id)} Growth Scenario`
+          }))} form={form} />
       </div>
 
-      {/* ============================================================== */}
-      {/* 3. INDUSTRY OUTPUT DEMAND */}
-      {/* ============================================================== */}
-      <div
-        id="sec-3-industry"
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 scroll-mt-20 transition-all duration-200"
-      >
-        <div
-          onClick={() => toggleCard("industry")}
-          className="flex items-center justify-between cursor-pointer select-none group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0 shadow-sm">
-              <FiLayers className="text-xl" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-cyan-600 transition">
-                  3. Industry Demand
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-50 text-cyan-600 border border-cyan-100">
-                  Units: MT / INR Billion
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Excel Rows 134-171: Production and output demand projections across 8 industrial sectors (Levels 1, 2, 3 & Chosen)
-              </p>
-            </div>
-          </div>
-          <button type="button" className="text-gray-400 group-hover:text-gray-700 p-1">
-            {cardOpen.industry ? <FiChevronUp className="text-xl" /> : <FiChevronDown className="text-xl" />}
-          </button>
-        </div>
-
-        {cardOpen.industry && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-6 animate-in fade-in duration-150">
-            {[
-              { id: "l1", title: "Level 1" },
-              { id: "l2", title: "Level 2" },
-              { id: "l3", title: "Level 3" }
-            ].map((lev) => (
-              <div
-                key={lev.id}
-                className="p-3.5 rounded-xl border bg-gray-50/40 border-gray-200"
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-gray-200 mb-2">
-                  <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-white text-gray-800 border border-gray-200">
-                    {lev.title}
+      <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
+      {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
+        const section = info.id;
+        const Icon = ICONS[section];
+        const open = openSections[section];
+        const sectionErrors = Object.keys(errors).filter((key) => GDP_FIELD_MAP[key].section === section);
+        const sectionChanges = changedFields.filter((item) => item.section === section).length;
+        return (
+          <section key={section} className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby={"gdp-heading-" + section}>
+            <h2>
+              <button id={"gdp-heading-" + section} type="button" aria-expanded={open} aria-controls={"gdp-panel-" + section}
+                onClick={() => setOpenSections((previous) => ({ ...previous, [section]: !previous[section] }))}
+                className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:p-5">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Icon className="text-xl" /></span>
+                  <span>
+                    <span className="block text-base font-bold text-gray-900">{sectionIndex + 1 + ". " + info.label}</span>
+                    <span className="mt-1 block text-xs font-normal text-gray-500">{info.description}</span>
                   </span>
-                  <span className="text-xs text-gray-400 font-medium">Industry Output Demand</span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse min-w-[760px]">
-                    <thead>
-                      <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                        <th className="py-2 px-3 w-[180px]">Industry</th>
-                        <th className="py-2 px-2 text-center w-[90px]">Unit</th>
-                        {GDP_YEARS.map((yr) => (
-                          <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                            {yr}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {INDUSTRY_SECTORS.map((sec) => {
-                        const key = `ind_${lev.id}_${sec.key}`;
-                        return (
-                          <tr key={sec.key} className="hover:bg-white">
-                            <td className="py-2 px-3 text-xs font-semibold text-gray-800">
-                              {sec.label}
-                            </td>
-                            <td className="py-2 px-2 text-center text-xs text-gray-500 font-bold">
-                              {sec.unit}
-                            </td>
-                            {GDP_YEARS.map((yr) => (
-                              <td key={yr} className="py-1.5 px-2">
-                                <input
-                                  type="text"
-                                  value={getValue(`${key}_${yr}`)}
-                                  onChange={(e) => handleInputChange(`${key}_${yr}`, e.target.value)}
-                                  className="w-full text-center text-xs py-1.5 px-2 rounded-md border bg-white border-gray-200 font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ============================================================== */}
-      {/* 4. TELECOM */}
-      {/* ============================================================== */}
-      <div
-        id="sec-4-telecom"
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 scroll-mt-20 transition-all duration-200"
-      >
-        <div
-          onClick={() => toggleCard("telecom")}
-          className="flex items-center justify-between cursor-pointer select-none group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
-              <FiRadio className="text-xl" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-indigo-600 transition">
-                  4. Telecom
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  Growth rate
                 </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Excel Rows 174-181: Growth rate of Base Transceiver Stations (2015-2030, 2030-2040, 2040-2050)
-              </p>
-            </div>
-          </div>
-          <button type="button" className="text-gray-400 group-hover:text-gray-700 p-1">
-            {cardOpen.telecom ? <FiChevronUp className="text-xl" /> : <FiChevronDown className="text-xl" />}
-          </button>
-        </div>
-
-        {cardOpen.telecom && (
-          <div className="mt-4 pt-4 border-t border-gray-100 overflow-x-auto animate-in fade-in duration-150">
-            <table className="w-full text-left text-xs border-collapse min-w-[680px]">
-              <thead>
-                <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-gray-50/70">
-                  <th className="py-2.5 px-3 w-[70px] text-center">Level</th>
-                  <th className="py-2.5 px-3 w-[220px]">Description</th>
-                  <th className="py-2.5 px-2 text-center w-[120px]">Notes</th>
-                  {TELECOM_PERIODS.map((period) => (
-                    <th key={period} className="py-2.5 px-3 text-center font-bold text-gray-700">
-                      {period}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {[
-                  { key: "high", lvl: "1", label: "High Growth Scenario" },
-                  { key: "medium", lvl: "2", label: "Medium Growth Scenario" },
-                  { key: "low", lvl: "3", label: "Low Growth Scenario" }
-                ].map((row) => (
-                  <tr key={row.key} className="hover:bg-gray-50/50">
-                    <td className="py-2 px-3 text-center font-bold text-gray-700">
-                      {row.lvl}
-                    </td>
-                    <td className="py-2 px-3 font-semibold text-gray-800">
-                      {row.label}
-                    </td>
-                    <td className="py-1.5 px-2 text-center">
-                      <input
-                        type="text"
-                        value={getValue(`telecom_${row.key}_note`)}
-                        onChange={(e) => handleInputChange(`telecom_${row.key}_note`, e.target.value)}
-                        placeholder="—"
-                        className="w-full text-center text-xs py-1.5 px-2 bg-white border border-gray-200 rounded-md focus:outline-none focus:border-indigo-500 font-medium text-gray-800"
-                      />
-                    </td>
-                    {TELECOM_PERIODS.map((period) => (
-                      <td key={period} className="py-2 px-3">
-                        <input
-                          type="text"
-                          value={getValue(`telecom_${row.key}_${period}`)}
-                          onChange={(e) => handleInputChange(`telecom_${row.key}_${period}`, e.target.value)}
-                          placeholder="0.0%"
-                          className="w-full text-center text-xs py-1.5 px-2 bg-white border border-gray-200 rounded-md focus:outline-none focus:border-indigo-500 font-medium text-gray-800"
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* ============================================================== */}
-      {/* 5. COOKING */}
-      {/* ============================================================== */}
-      <div
-        id="sec-5-cooking"
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 lg:p-6 scroll-mt-20 transition-all duration-200"
-      >
-        <div
-          onClick={() => toggleCard("cooking")}
-          className="flex items-center justify-between cursor-pointer select-none group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 shadow-sm">
-              <FiSun className="text-xl" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-orange-600 transition">
-                  5. Cooking
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-100">
-                  Unit: %
+                <span className="flex shrink-0 items-center gap-3">
+                  {sectionChanges > 0 && <span className="hidden rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 sm:inline">{sectionChanges + " unsaved"}</span>}
+                  {reviewed[section] && sectionErrors.length > 0 && <FiAlertCircle className="text-red-600" aria-label="Needs review" />}
+                  {open ? <FiChevronUp className="text-gray-400" /> : <FiChevronDown className="text-gray-400" />}
                 </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Excel Rows 184-274: Penetration of Cooking Technologies (High Growth Scenario) across Trajectories 1, 2, 3, 4
-              </p>
-            </div>
-          </div>
-          <button type="button" className="text-gray-400 group-hover:text-gray-700 p-1">
-            {cardOpen.cooking ? <FiChevronUp className="text-xl" /> : <FiChevronDown className="text-xl" />}
-          </button>
-        </div>
+              </button>
+            </h2>
 
-        {cardOpen.cooking && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-8 animate-in fade-in duration-150">
-            {COOKING_SCENARIOS.map((sc) => {
-              const isOpen = cookingScenarioOpen[sc.id];
-              return (
-                <div
-                  key={sc.id}
-                  className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs space-y-4 p-5"
-                >
-                  {/* Scenario Banner / Header */}
-                  <div
-                    onClick={() => toggleCookingScenario(sc.id)}
-                    className="flex items-center justify-between cursor-pointer select-none pb-3 border-b border-gray-200"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
-                        {sc.label}
-                      </span>
-                      <h3 className="text-sm font-bold text-gray-800">
-                        Penetration of Cooking Technologies ({sc.label})
-                      </h3>
+            <div id={"gdp-panel-" + section} role="region" aria-labelledby={"gdp-heading-" + section} hidden={!open}>
+              {open && <div className="space-y-6 border-t border-gray-100 p-4 sm:p-6">
+                {reviewed[section] && sectionErrors.length > 0 && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4">
+                  <p className="text-sm font-semibold text-red-800">{sectionErrors.length + " inputs need review in " + info.label.toLowerCase() + "."}</p>
+                  <ul className="mt-2 space-y-1">
+                    {sectionErrors.slice(0, 5).map((key) => <li key={key}><button type="button" onClick={() => revealError(key)} className="text-left text-xs text-red-700 underline underline-offset-2">{GDP_FIELD_MAP[key].label + ": " + errors[key]}</button></li>)}
+                  </ul>
+                  {sectionErrors.length > 5 && <p className="mt-2 text-xs text-red-700">Additional errors are marked beside their inputs.</p>}
+                </div>}
+
+                {section === "transport" && ["Passenger", "Freight"].map((name, index) => <section key={name} className="space-y-4" aria-label={`1.${index + 1} ${name} Transport`}>
+                  <h3 className="border-b border-gray-200 pb-3 text-sm font-bold text-gray-800">{`1.${index + 1} ${name} Transport`}</h3>
+                  {visibleScenarios.map((scenario) => <InputTable key={scenario.id}
+                    title={`${name} Transport Demand — Scenario-${scenario.number}`}
+                    columns={GDP_YEARS} rows={TRANSPORT_TABLES[scenario.id][index].rows} form={form} firstColumn="Level" />)}
+                </section>)}
+
+                {section === "buildings" && <>
+                  {["2.1 Residential Floor space per capita", "2.1 Commercial floor space Demand/Capita"].map((title, index) => <InputTable key={title}
+                    title={title} firstColumn="Trajectory" columns={GDP_YEARS} form={form}
+                    metadataColumns={[{ key: "description", label: "Description" }]}
+                    rows={visibleScenarios.map((scenario) => ({ ...BUILDING_TABLES[scenario.id][0].rows[index],
+                      label: String(scenario.number), description: `${titleCase(scenario.id)} Growth Scenario`, unit: "sq.m/capita"
+                    }))} />)}
+                  <InputTable title="Ownership of Residential Lighting and Appliances" firstColumn="Trajectory" columns={GDP_YEARS} form={form}
+                    metadataColumns={[{ key: "description", label: "Description" }, { key: "appliance", label: "Appliance" }]}
+                    rows={visibleScenarios.flatMap((scenario) => BUILDING_TABLES[scenario.id][1].rows.map((row, index) => ({ ...row,
+                      id: `${scenario.id}-${row.label}`, label: index === 0 ? String(scenario.number) : "",
+                      description: index === 0 ? `${titleCase(scenario.id)} Growth Scenario` : "", appliance: row.label,
+                      unit: "Millions"
+                    })))} />
+                </>}
+
+                {section === "industry" && <>
+                  {SCENARIOS.map((scenario) => {
+                    const industry = INDUSTRY_TABLES[scenario.id];
+                    const notes = [...industry.rates, ...industry.referenceRates].flatMap((row) => row.cells).filter((item) => item.source.startsWith("GDP!E"));
+                    return <InputTable key={scenario.id} title={`Level ${scenario.number}`} columns={GDP_YEARS} form={form} firstColumn="Industry"
+                      metadataColumns={[{ key: "notes", label: "Notes (%)" }]}
+                      rows={industry.baselines.map((row, index) => ({ ...row,
+                        notes: notes.find((item) => item.source === `GDP!E${137 + (scenario.number - 1) * 9 + index}`),
+                        cells: [...row.cells, ...(index === 4 ? industry.paper[0].cells : Array(6).fill(null))]
+                      }))} />;
+                  })}
+                  <details className="space-y-4 rounded-xl border border-gray-200 p-4">
+                    <summary className="cursor-pointer text-sm font-semibold text-gray-700">Additional reference data and growth assumptions</summary>
+                    {SCENARIOS.map((scenario) => <InputTable key={scenario.id} title={`Level ${scenario.number} — additional growth assumptions`}
+                      columns={["Growth rate (%)"]} rows={INDUSTRY_TABLES[scenario.id].rates.filter((row) => !row.cells[0].source.startsWith("GDP!E"))} form={form} />)}
+                    <InputTable title="Additional period reference rates" columns={["Growth rate (%)"]} rows={INDUSTRY_REFERENCE_ROWS} form={form} />
+                    <InputTable title="Additional reference data" columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS.industry} form={form} firstColumn="Excel cell" />
+                  </details>
+                </>}
+
+                {section === "telecom" && <InputTable title="Growth rate of Base Transceiver Stations" columns={TELECOM_PERIODS} form={form} firstColumn="Level" showUnit={false}
+                  description="Growth rates are in percent. Blank cells may be left empty, as in Excel."
+                  metadataColumns={[{ key: "description", label: "Description" }, { key: "notes", label: "Notes" }]}
+                  rows={SCENARIOS.map((scenario, index) => ({ ...TELECOM_ROWS[index], label: String(scenario.number),
+                    description: `${titleCase(scenario.id)} Growth Scenario`, notes: TELECOM_NOTE_ROWS[index].cells[0]
+                  }))} />}
+
+                {section === "cooking" && <>
+                  <p className="text-xs leading-relaxed text-gray-500">Enter fuel shares from 0–100%. Where PNG balances the baseline, enter the other fuels only. Targets must total 100%.</p>
+                  {SCENARIOS.map((scenario) => <ScenarioGroup key={scenario.id} scenario={scenario}>
+                    {COOKING_TABLES[scenario.id].map((table) => <section key={table.trajectory} className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/40 p-4">
+                      <h4 className="text-sm font-semibold text-gray-800">{"Trajectory " + table.trajectory}</h4>
+                      <InputTable title={`Trajectory ${table.trajectory} — Cooking Technologies`} columns={GDP_YEARS} form={form} firstColumn="Type"
+                        metadataColumns={[{ key: "fuel", label: "Description" }]}
+                        rows={table.areas.flatMap((area) => area.rows.map((row, index) => ({ ...row,
+                          id: `${area.area}-${row.label}`, label: index === 0 ? titleCase(area.area) : "", fuel: row.label,
+                          cells: [row.cells[0], ...row.intermediate, row.cells[1]]
+                        })))} />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        {table.areas.map((area) => <div key={area.area}>
+                          <p className="text-xs font-semibold text-gray-700">{titleCase(area.area)}</p>
+                          <ShareStatus area={area} values={values} />
+                        </div>)}
+                      </div>
+                    </section>)}
+                  </ScenarioGroup>)}
+                  <details open className="rounded-xl border border-gray-200 p-4">
+                    <summary className="cursor-pointer text-sm font-semibold text-gray-700">Historical reference shares · 2016 and 2021</summary>
+                    <p className="mb-4 mt-2 text-xs text-gray-500">Maintain the historical reference data separately from trajectory baselines. PNG is the remaining share.</p>
+                    <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+                      {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={area.rows} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} columns={["2016", "2021"]} /></div>)}
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-gray-400 font-medium">4 Trajectories (Urban & Rural)</span>
-                      {isOpen ? (
-                        <FiChevronUp className="text-gray-400 hover:text-gray-700 text-lg" />
-                      ) : (
-                        <FiChevronDown className="text-gray-400 hover:text-gray-700 text-lg" />
-                      )}
-                    </div>
-                  </div>
+                  </details>
+                </>}
 
-                  {isOpen && (
-                    <div className="space-y-6 pt-1">
-                      {COOKING_TRAJECTORIES.map((tr) => (
-                        <div
-                          key={`${sc.id}_${tr.id}`}
-                          className="rounded-xl border border-gray-200 bg-gray-50/30 overflow-hidden"
-                        >
-                          <div className="px-4 py-2.5 bg-gray-50/80 border-b border-gray-200 flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-800">
-                              {tr.label}
-                            </span>
-                            <span className="text-xs text-gray-400 font-medium">Fuel Shares (%)</span>
-                          </div>
+                {section === "cooking" && <InputTable
+                  title="Additional reference data"
+                  description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."
+                  columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS[section]} form={form} firstColumn="Excel cell"
+                />}
+              </div>}
+            </div>
+          </section>
+        );
+      })}
 
-                          <div className="p-3 overflow-x-auto">
-                            <table className="w-full text-left text-xs border-collapse min-w-[700px]">
-                              <thead>
-                                <tr className="text-gray-600 font-semibold uppercase border-b border-gray-200 bg-white">
-                                  <th className="py-2 px-3 w-[80px] text-center">Type</th>
-                                  <th className="py-2 px-3 w-[140px]">Description</th>
-                                  <th className="py-2 px-2 text-center w-[60px]">Units</th>
-                                  {GDP_YEARS.map((yr) => (
-                                    <th key={yr} className="py-2 px-2 text-center font-bold text-gray-700">
-                                      {yr}
-                                    </th>
-                                  ))}
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-gray-100">
-                                {/* URBAN BLOCK */}
-                                {COOKING_FUELS.map((fuel, idx) => {
-                                  const isFirst = idx === 0;
-                                  return (
-                                    <tr key={`urban_${fuel}`} className="hover:bg-white">
-                                      {isFirst && (
-                                        <td
-                                          rowSpan={COOKING_FUELS.length + 1}
-                                          className="py-3 px-3 text-center font-bold align-middle border-r border-gray-200 bg-blue-50/40 text-blue-900"
-                                        >
-                                          Urban
-                                        </td>
-                                      )}
-                                      <td className="py-1.5 px-3 font-semibold text-gray-800">
-                                        {fuel}
-                                      </td>
-                                      {isFirst && (
-                                        <td
-                                          rowSpan={COOKING_FUELS.length + 1}
-                                          className="py-3 px-2 text-center font-bold align-middle border-r border-gray-200 text-gray-500"
-                                        >
-                                          %
-                                        </td>
-                                      )}
-                                      {GDP_YEARS.map((yr) => {
-                                        const key = `cook_${sc.id}_t${tr.id}_urban_${fuel}_${yr}`;
-                                        return (
-                                          <td key={yr} className="py-1 px-2">
-                                            <input
-                                              type="text"
-                                              value={getValue(key)}
-                                              onChange={(e) => handleInputChange(key, e.target.value)}
-                                              className="w-full text-center text-xs py-1.5 px-1 bg-white border border-gray-200 rounded-md font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                            />
-                                          </td>
-                                        );
-                                      })}
-                                    </tr>
-                                  );
-                                })}
-
-                                {/* Urban Total */}
-                                <tr className="bg-gray-100/70 font-bold border-t-2 border-gray-200">
-                                  <td className="py-2 px-3 font-bold text-gray-900">
-                                    Total
-                                  </td>
-                                  {GDP_YEARS.map((yr) => (
-                                    <td key={yr} className="py-2 px-2 text-center text-xs text-gray-900 font-extrabold">
-                                      {calculateCookingTotal(sc.id, tr.id, "urban", yr)}%
-                                    </td>
-                                  ))}
-                                </tr>
-
-                                {/* RURAL BLOCK */}
-                                {COOKING_FUELS.map((fuel, idx) => {
-                                  const isFirst = idx === 0;
-                                  return (
-                                    <tr key={`rural_${fuel}`} className={`hover:bg-white ${isFirst ? "border-t-2 border-gray-300" : ""}`}>
-                                      {isFirst && (
-                                        <td
-                                          rowSpan={COOKING_FUELS.length + 1}
-                                          className="py-3 px-3 text-center font-bold align-middle border-r border-gray-200 bg-emerald-50/40 text-emerald-900"
-                                        >
-                                          Rural
-                                        </td>
-                                      )}
-                                      <td className="py-1.5 px-3 font-semibold text-gray-800">
-                                        {fuel}
-                                      </td>
-                                      {isFirst && (
-                                        <td
-                                          rowSpan={COOKING_FUELS.length + 1}
-                                          className="py-3 px-2 text-center font-bold align-middle border-r border-gray-200 text-gray-500"
-                                        >
-                                          %
-                                        </td>
-                                      )}
-                                      {GDP_YEARS.map((yr) => {
-                                        const key = `cook_${sc.id}_t${tr.id}_rural_${fuel}_${yr}`;
-                                        return (
-                                          <td key={yr} className="py-1 px-2">
-                                            <input
-                                              type="text"
-                                              value={getValue(key)}
-                                              onChange={(e) => handleInputChange(key, e.target.value)}
-                                              className="w-full text-center text-xs py-1.5 px-1 bg-white border border-gray-200 rounded-md font-medium text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
-                                            />
-                                          </td>
-                                        );
-                                      })}
-                                    </tr>
-                                  );
-                                })}
-
-                                {/* Rural Total */}
-                                <tr className="bg-gray-100/70 font-bold border-t-2 border-gray-200">
-                                  <td className="py-2 px-3 font-bold text-gray-900">
-                                    Total
-                                  </td>
-                                  {GDP_YEARS.map((yr) => (
-                                    <td key={yr} className="py-2 px-2 text-center text-xs text-gray-900 font-extrabold">
-                                      {calculateCookingTotal(sc.id, tr.id, "rural", yr)}%
-                                    </td>
-                                  ))}
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+      <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-gray-800">{changedFields.length ? changedFields.length + " unsaved changes in GDP" : "GDP inputs"}</p>
+            <p className="mt-1 text-xs text-gray-500">Drafts stay in this browser tab. They do not update the live website.</p>
           </div>
-        )}
-      </div>
-
-      {/* Sticky Bottom Actions Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-gray-200 shadow-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleResetToExcel}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 transition shadow-sm"
-          >
-            <FiRotateCcw className="text-sm" />
-            <span>Reset to Excel Defaults</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition shadow-sm"
-          >
-            <span>Clear Fields</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => replaceAllInputs(false)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
+            <button type="button" onClick={() => replaceAllInputs(true)} className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50">Clear fields</button>
+            <button type="button" onClick={saveDraft} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"><FiSave aria-hidden="true" />Save GDP draft</button>
+          </div>
         </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-md shadow-blue-500/25"
-          >
-            <FiSave className="text-base" />
-            <span>Save</span>
-          </button>
-        </div>
+        {notice && <p role="status" className="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-700">{notice}</p>}
       </div>
     </div>
   );
-};
-
-export default GdpUpdateForm;
+}

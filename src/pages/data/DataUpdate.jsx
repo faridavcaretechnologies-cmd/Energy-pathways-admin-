@@ -32,7 +32,7 @@ const ALL_SHEETS = [
 ];
 
 const SHEET_DESCRIPTIONS = {
-  GDP: "Macroeconomic projections, state GDP growth rates, population baselines and sector demand drivers",
+  GDP: "GDP growth assumptions and editable demand inputs for transport, buildings, industry, telecom and cooking",
   I: "Category I: Hydrocarbon Fuel Power Generation (Gas, Coal, CCS, Balancing & Diesel)",
   II: "Category II: Nuclear Power Generation (Capacity, Plant Load Factors & Capex/Opex)",
   III: "Category III: Hydro Electric Power Generation (Run-of-River, Storage Dam & Pumped Hydro)",
