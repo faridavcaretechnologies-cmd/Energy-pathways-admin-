@@ -14,7 +14,7 @@ test('Section III matches the shared display layout with all manual inputs and i
   const root = createRoot(container);
   try {
     await act(async () => root.render(<HydroElectricUpdateForm />));
-    expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(HYDRO_SECTIONS.flatMap((section) => section.tables.map((table) => table.title)));
+    expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(HYDRO_SECTIONS.flatMap((section) => section.tables.map((table) => table.title))));
     const inputs = [...container.querySelectorAll('input')];
     expect(inputs.map((input) => input.name).sort()).toEqual(HYDRO_FIELDS.map((field) => field.key).sort());
     expect(inputs.every((input) => input.readOnly)).toBe(true);

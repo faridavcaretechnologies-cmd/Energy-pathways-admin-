@@ -1,3 +1,4 @@
+import withFormulaTables from './formulaTables';
 import { useState } from 'react';
 import { FiSun, FiWind, FiDroplet } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
@@ -28,8 +29,7 @@ export default function BioenergyUpdateForm() {
     </div>
     <section role="tabpanel" id={'bioenergy-panel-' + activeTab} aria-labelledby={'bioenergy-tab-' + activeTab} className="space-y-6 p-4 sm:p-6">
       <h2 className="text-base font-bold text-gray-900">{section.tab} {section.title}</h2>
-      {section.tables.length === 0 && <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">This sheet contains linked calculations only. There are no manual input fields to display.</p>}
-      {section.tables.map((table) => <WorkbookInputTable key={table.title} {...table} form={form} />)}
+      {withFormulaTables(section.sheet, section.tables).map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form} />)}
     </section>
   </div>;
 }

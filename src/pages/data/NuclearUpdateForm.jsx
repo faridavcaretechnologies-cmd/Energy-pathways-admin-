@@ -1,3 +1,5 @@
+import withFormulaTables from './formulaTables';
+import SheetLoadingCard from './SheetLoadingCard';
 import { useState } from 'react';
 import { FiZap, FiSliders, FiDollarSign, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
@@ -16,7 +18,7 @@ export default function NuclearUpdateForm() {
     onChange: () => {}, onBlur: () => {}
   };
   if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700">{error}<button type="button" onClick={retry} className="ml-3 underline">Retry</button></div>;
-  if (values === null) return <p role="status" className="p-5 text-sm text-gray-500">Loading II-ND data…</p>;
+  if (values === null) return <SheetLoadingCard sheet="II-ND" />;
   return <div className="space-y-5 pb-3">
     {NUCLEAR_SECTIONS.map((section) => {
       const open = openSections[section.id];
@@ -36,7 +38,7 @@ export default function NuclearUpdateForm() {
         </h2>
         <div id={`nuclear-panel-${section.id}`} role="region" aria-labelledby={`nuclear-heading-${section.id}`} hidden={!open}>
           {open && <div className="space-y-6 border-t border-gray-100 p-4 sm:p-6">
-            {section.tables.map((table) => <WorkbookInputTable key={table.title} {...table} form={form}
+            {withFormulaTables('II-ND', section.tables, section.id === 'cost' ? [160, Infinity] : section.id === 'fixed' ? [75, 160] : [0, 75]).map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form}
               metadataColumns={table.rows.some((row) => row.description) ? [{ key: 'description', label: 'Description' }] : []} />)}
           </div>}
         </div>

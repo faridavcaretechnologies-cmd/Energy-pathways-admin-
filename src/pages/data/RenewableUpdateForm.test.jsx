@@ -15,7 +15,7 @@ test('six compact tabs display every named manual input once, read-only without 
     const seen = [];
     for (const section of RENEWABLE_SECTIONS) {
       act(() => container.querySelector('#renewable-tab-' + section.id).click());
-      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(section.tables.map((table) => table.title));
+      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.map((table) => table.title)));
       const inputs = [...container.querySelectorAll('input')];
       seen.push(...inputs.map((input) => input.name));
       expect(inputs.every((input) => input.readOnly)).toBe(true);

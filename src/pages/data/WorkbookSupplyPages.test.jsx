@@ -38,7 +38,8 @@ test.each(cases)('%s displays its manual fields read-only with working navigatio
     const seen = [];
     if (name === 'VII') {
       expect([...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['VII.a','VII.b','VII.c']);
-      expect(container.textContent).toContain('There are no manual input fields');
+      expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
+      expect(container.querySelectorAll('input')).toHaveLength(0);
       config.sections.forEach((section) => {
         act(() => container.querySelector(`#${prefix}-tab-${section.id}`).click());
         seen.push(...[...container.querySelectorAll('input')].map((input) => input.name));

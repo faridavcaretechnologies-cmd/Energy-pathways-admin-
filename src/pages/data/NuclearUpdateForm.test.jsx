@@ -14,7 +14,7 @@ test('Section II matches the shared display layout with all manual inputs and in
   const root = createRoot(container);
   try {
     await act(async () => root.render(<NuclearUpdateForm />));
-    expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(NUCLEAR_SECTIONS.flatMap((section) => section.tables.map((table) => table.title)));
+    expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(NUCLEAR_SECTIONS.flatMap((section) => section.tables.map((table) => table.title))));
     const inputs = [...container.querySelectorAll('input')];
     expect(inputs.map((input) => input.name).sort()).toEqual(NUCLEAR_FIELDS.map((field) => field.key).sort());
     expect(inputs.every((input) => input.readOnly)).toBe(true);

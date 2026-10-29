@@ -1,3 +1,5 @@
+import { formulaOnlyTables } from './formulaTables';
+import SheetLoadingCard from './SheetLoadingCard';
 import InputTable from "./WorkbookInputTable";
 import { fetchGdpInputs } from "./gdpApi";
 import { useEffect, useMemo, useState } from "react";
@@ -161,7 +163,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
     <p className="text-sm text-red-800">{loadError}</p>
     <button type="button" onClick={() => setLoadAttempt((value) => value + 1)} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Retry loading GDP</button>
   </div>;
-  if (!serverValues) return <div role="status" className="rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-600">Loading GDP data from API…</div>;
+  if (!serverValues) return <SheetLoadingCard sheet="GDP" />;
 
   return (
     <div className="space-y-5 pb-3">
@@ -193,6 +195,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
           }))} form={form} />
       </div>
 
+      {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, [0, 23]).map((table, index) => <InputTable key={'growth-formula-' + index} {...table} form={form} />)}
       <h2 className="text-base font-bold text-gray-900">Trajectory for Demand Activity</h2>
       {SECTIONS.filter((info) => info.id !== "growth").map((info, sectionIndex) => {
         const section = info.id;
@@ -310,6 +313,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                   </details>}
                 </>}
 
+                {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, {transport: [23, 92], buildings: [92, 134], industry: [134, 174], cooking: [184, 548]}[section]).map((table, index) => <InputTable key={'formula-' + index} {...table} form={form} />)}
                 {section === "cooking" && !displayOnly && <InputTable
                   title="Additional reference data"
                   description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."

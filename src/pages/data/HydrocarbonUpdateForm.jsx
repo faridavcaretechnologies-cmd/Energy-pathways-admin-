@@ -1,3 +1,5 @@
+import { formulaOnlyTables } from './formulaTables';
+import SheetLoadingCard from './SheetLoadingCard';
 import { useEffect, useMemo, useState } from "react";
 import { FiZap, FiLayers, FiShield, FiActivity, FiCpu, FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
 import Swal from "sweetalert2";
@@ -69,8 +71,8 @@ function HydrocarbonDisplayTabs() {
       <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
       {error ? <div role="alert" className="text-sm text-red-700">{error}
         <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-3 underline">Retry</button>
-      </div> : tabValues === null ? <p role="status" className="text-sm text-gray-500">Loading I.{activeTab.slice(1)} data…</p>
-        : section.tables.filter((table) => !table.hidden).map((table) => <WorkbookTable key={table.id} table={table} form={form} />)}
+      </div> : tabValues === null ? <SheetLoadingCard sheet={`I.${activeTab.slice(1)}`} />
+        : [...section.tables.filter((table) => !table.hidden), ...formulaOnlyTables(section.sheet, HYDROCARBON_FIELDS.filter(f => f.section === activeTab && !f.hidden))].map((table, index) => <WorkbookTable key={table.id || `formula-${index}`} table={table} form={form} />)}
     </section>
   </div>;
 }
