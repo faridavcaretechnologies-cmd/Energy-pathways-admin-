@@ -50,19 +50,19 @@ function HydrocarbonDisplayTabs() {
     errors: {}, readOnly: true, inputPrefix: 'hydrocarbon', inputPlaceholder: '-', emptyLabel: '-',
     isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const selectTab = (id) => { if (id === 'ia' && activeTab !== 'ia') { setGasValues(null); setError(''); } setActiveTab(id); };
-  return <div className="space-y-5 pb-3">
-    <div role="tablist" aria-label="Section I sheets" className="flex gap-2 overflow-x-auto rounded-xl border border-gray-200 bg-white p-3">
+  return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div role="tablist" aria-label="Section I sheets" className="flex gap-1 overflow-x-auto border-b border-gray-200 px-4 sm:gap-6 sm:px-6">
       {HYDROCARBON_SECTIONS.map((item, index) => <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab"
         aria-selected={activeTab === item.id} aria-controls={`hydrocarbon-tabpanel-${item.id}`} tabIndex={activeTab === item.id ? 0 : -1}
         onClick={() => selectTab(item.id)} onKeyDown={(event) => {
           const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
           if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
-        }} className={`rounded-lg px-5 py-2 text-sm font-semibold ${activeTab === item.id ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+        }} className={`shrink-0 border-b-2 px-5 py-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${activeTab === item.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-900'}`}>
         {`I.${item.id.slice(1)}`}
       </button>)}
     </div>
     <section role="tabpanel" id={`hydrocarbon-tabpanel-${activeTab}`} aria-labelledby={`hydrocarbon-tab-${activeTab}`}
-      className="space-y-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+      className="space-y-6 p-4 sm:p-6">
       <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
       {activeTab === 'ia' && error ? <div role="alert" className="text-sm text-red-700">{error}
         <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-3 underline">Retry</button>
