@@ -55,17 +55,14 @@ function HydrocarbonDisplayTabs() {
       {HYDROCARBON_SECTIONS.map((item, index) => {
         const Icon = ICONS[item.id];
         const selected = activeTab === item.id;
-        return <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab"
+        return <button key={item.id} id={`hydrocarbon-tab-${item.id}`} type="button" role="tab" title={item.title}
         aria-selected={activeTab === item.id} aria-controls={`hydrocarbon-tabpanel-${item.id}`} tabIndex={activeTab === item.id ? 0 : -1}
         onClick={() => selectTab(item.id)} onKeyDown={(event) => {
           const next = event.key === 'ArrowRight' ? (index + 1) % 5 : event.key === 'ArrowLeft' ? (index + 4) % 5 : event.key === 'Home' ? 0 : event.key === 'End' ? 4 : null;
           if (next !== null) { event.preventDefault(); selectTab(HYDROCARBON_SECTIONS[next].id); document.getElementById(`hydrocarbon-tab-${HYDROCARBON_SECTIONS[next].id}`)?.focus(); }
-        }} className={`relative flex min-w-[170px] flex-1 items-start gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white shadow-md' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50'}`}>
-        <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'}`}><Icon className="text-lg" /></span>
-        <span className="min-w-0">
-          <span className="block text-base font-bold">{`I.${item.id.slice(1)}`}</span>
-          <span className={`mt-1 block text-xs leading-5 ${selected ? 'text-emerald-50' : 'text-slate-500'}`}>{item.title.replace(/^I\.[a-e]\s*/, '')}</span>
-        </span>
+        }} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${selected ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50'}`}>
+        <Icon aria-hidden="true" className="text-lg" />
+        <span>{`I.${item.id.slice(1)}`}</span>
       </button>; })}
     </div>
     <section role="tabpanel" id={`hydrocarbon-tabpanel-${activeTab}`} aria-labelledby={`hydrocarbon-tab-${activeTab}`}
