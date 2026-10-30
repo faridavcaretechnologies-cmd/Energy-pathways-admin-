@@ -37,6 +37,32 @@ test('workbook values preserve units and the full commercial year range', () => 
   expect(REMAINING_CONFIGS.XVII.fields.filter(f=>f.sheet==='XVII.b')).toHaveLength(0);
 });
 
+test('X.b technology penetration uses the workbook scenario headers', () => {
+  const tables = REMAINING_CONFIGS.X.sections.find(section => section.sheet === 'X.b-RM').tables;
+  const table = tables.find(item => item.title === 'Technology penetration level');
+  expect(table.firstColumn).toBe('Scenario');
+  expect(table.columns).toEqual(['High', 'Med', 'Low']);
+  expect(table.showUnit).toBe(false);
+  expect(table.rows[0].cells.map(cell => cell.ref)).toEqual(['E19', 'F19', 'G19']);
+  const yearlyTable = tables.find(item => item.title === 'Penetration by scenario over years');
+  expect(yearlyTable.firstColumn).toBe('Scenario');
+  expect(yearlyTable.showUnit).toBe(false);
+});
+
+test('X.a lighting penetration follows the workbook trajectory and appliance rows', () => {
+  const table = REMAINING_CONFIGS.X.sections.find(section => section.sheet === 'X.a-RM')
+    .tables.find(item => item.title === 'Penetration of efficienct lighting');
+  expect(table.firstColumn).toBe('Trajectory');
+  expect(table.showUnit).toBe(false);
+  expect(table.metadataColumns.map(column => column.label)).toEqual(['Type of appliance', 'Efficiency level']);
+  expect(table.rows).toHaveLength(16);
+  expect(table.rows.map(row => [row.label, row.appliance])).toEqual(
+    ['A', 'B', 'C', 'D'].flatMap(trajectory => ['Bulb', 'Tubelight', 'CFL', 'LED'].map(appliance => [trajectory, appliance]))
+  );
+  expect(table.rows[0].cells.map(cell => cell.ref)).toEqual(['G59', 'H59', 'I59', 'J59', 'K59', 'L59', 'M59']);
+  expect(table.rows[15].cells[0].ref).toBe('G74');
+});
+
 test('adjacent duplicate Excel labels display once on every remaining page', () => {
   expect(workbookRowLabel('Level 1 · Level 1')).toBe('Level 1');
   expect(workbookRowLabel('Level 1 · Level1')).toBe('Level 1');

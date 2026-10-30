@@ -57,7 +57,7 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
           </thead>
           <tbody className="divide-y divide-gray-100">
             {visibleRows.map((row, rowIndex) => {
-              const grouped = /^Trajectory\s+\d+$/i.test(row.label);
+              const grouped = row.groupRows === true || /^Trajectory\s+\d+$/i.test(row.label);
               const continuation = grouped && visibleRows[rowIndex - 1]?.label === row.label;
               let span = 1;
               if (grouped && !continuation) while (visibleRows[rowIndex + span]?.label === row.label) span++;
