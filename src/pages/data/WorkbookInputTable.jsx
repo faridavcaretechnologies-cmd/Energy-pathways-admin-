@@ -1,25 +1,38 @@
 import { useState } from "react";
 
+const fieldSuffix = (definition) => definition.inputType === 'text' ? ''
+  : definition.unit === '%' ? '%' : definition.displaySuffix || '';
+
+function readOnlyValue(definition, form) {
+  const value = form.readOnlyLabel?.(definition) || 'Calculated';
+  return String(value).trim() !== '' && Number.isFinite(Number(value))
+    ? `${value}${fieldSuffix(definition)}` : value;
+}
+
 function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix, placeholder, readOnly }) {
   const [focused, setFocused] = useState(false);
   const isText = definition.inputType === "text";
   const displayValue = !isText && !focused && !error && value.trim() !== "" && Number.isFinite(Number(value))
     ? String(Number(Number(value).toFixed(6))) : value;
   const id = `${inputPrefix}-${definition.key}`;
+  const suffix = fieldSuffix(definition);
   return (
     <div className="min-w-[112px]">
+      <div className="relative">
       <input
         id={id} name={definition.key} type="text" inputMode={isText ? "text" : "decimal"} autoComplete="off" readOnly={readOnly}
         aria-label={`${definition.label} (${definition.unit})`} aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        value={readOnly && displayValue !== '' ? displayValue + (definition.displaySuffix || '') : displayValue} placeholder={placeholder ?? (definition.optional ? "Optional" : "Enter value")}
+        value={displayValue} placeholder={placeholder ?? (definition.optional ? "Optional" : "Enter value")}
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); if (!readOnly) onBlur(definition.key); }}
         onChange={(event) => { if (!readOnly) onChange(definition.key, event.target.value); }}
-        className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:ring-2 ${isText ? "min-w-[240px] text-left" : "text-right tabular-nums"} ${error
+        className={`w-full rounded-lg border ${suffix ? 'pl-3 pr-8' : 'px-3'} py-2.5 text-sm outline-none transition focus:ring-2 ${isText ? "min-w-[240px] text-left" : "text-right tabular-nums"} ${error
           ? "border-red-300 bg-red-50 text-red-800 focus:border-red-400 focus:ring-red-100"
           : "border-gray-200 bg-white text-gray-900 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-100"}`}
       />
+      {suffix && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-gray-500">{suffix}</span>}
+      </div>
       {error && <p id={`${id}-error`} className="mt-1 max-w-[220px] text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -32,7 +45,7 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
   if (isChosen(title) || visibleRows.length === 0) return null;
   const visibleMetadataColumns = metadataColumns.filter((column) => !form.hiddenMetadataColumns?.includes(column.key));
   const renderInput = (definition) => form.isEditable && !form.isEditable(definition)
-    ? <span className="block py-2.5 text-right text-xs text-gray-400">{form.readOnlyLabel?.(definition) || "Calculated"}</span>
+    ? <span className="block py-2.5 text-right text-xs text-gray-400">{readOnlyValue(definition, form)}</span>
     : <NumericInput
     definition={definition} value={form.values[definition.key] ?? ""}
     error={form.isErrorVisible(definition) ? form.errors[definition.key] : ""}

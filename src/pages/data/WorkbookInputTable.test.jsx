@@ -2,6 +2,37 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import WorkbookInputTable from './WorkbookInputTable';
 
+test('percentage suffixes stay separate from numeric values in display and edit modes', () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const onChange = jest.fn();
+  const definitions = [
+    { key: 'share', unit: '%', label: 'Share' },
+    { key: 'growth', unit: '%', label: 'Growth', displaySuffix: '%' },
+    { key: 'zero', unit: '%', label: 'Zero' },
+    { key: 'capacity', unit: 'GW', label: 'Capacity' },
+    null
+  ];
+  const form = { values: { share: '87.213289', growth: '-0.425278', zero: '0', capacity: '5' },
+    errors: {}, emptyLabel: '-', isErrorVisible: () => false, onChange, onBlur: jest.fn() };
+  try {
+    for (const readOnly of [true, false]) {
+      act(() => root.render(<WorkbookInputTable title="Shares" columns={['Share', 'Growth', 'Zero', 'Capacity', 'Formula']}
+        rows={[{ label: 'Level 1', cells: definitions }]} form={{ ...form, readOnly }} />));
+      expect([...container.querySelectorAll('input')].map(input => input.value)).toEqual(['87.213289', '-0.425278', '0', '5']);
+      expect([...container.querySelectorAll('span[aria-hidden="true"]')].map(span => span.textContent)).toEqual(['%', '%', '%']);
+      expect(container.querySelector('tbody td:last-child').textContent).toBe('-');
+    }
+    const input = container.querySelector('input');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '25');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(onChange).toHaveBeenCalledWith('share', '25');
+  } finally { act(() => root.unmount()); }
+});
+
 test('hides chosen rows and complete chosen tables while keeping scenario rows', () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement('div');

@@ -39,7 +39,8 @@ test('V.a–V.e tabs show all manual fields read-only and explain the calculatio
         expect([...exports.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(expectedColumns);
         expect([...consumption.querySelectorAll('tbody tr')].map(row => row.querySelector('th')?.textContent)).toEqual(['Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4']);
         expect(exports.querySelectorAll('tbody tr')).toHaveLength(4);
-        expect(consumption.querySelector('tbody tr').cells[2].querySelector('input')?.value).toBe('8%');
+        expect(consumption.querySelector('tbody tr').cells[2].querySelector('input')?.value).toBe('8');
+        expect(consumption.querySelector('tbody tr').cells[2].textContent).toBe('%');
         expect(consumption.querySelector('tbody tr').cells[3].textContent).toBe('KG of Sugar/Person');
         expect(exports.querySelector('tbody tr').cells[3].textContent).toBe('Metric Tonnes/year');
         const sugarbeet = tableFor('Sugarbeet Available for Bioethanol Production');
