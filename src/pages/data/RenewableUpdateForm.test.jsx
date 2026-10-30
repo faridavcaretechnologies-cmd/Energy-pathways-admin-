@@ -15,6 +15,15 @@ test('six compact tabs display every named manual input once, read-only without 
     await act(async () => root.render(<RenewableUpdateForm />));
     expect([...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['IV.a','IV.c.1','IV.c.2','IV.d','IV.e','IV.f']);
     expect(container.querySelector('[aria-selected="true"]').textContent).toBe('IV.a');
+    const tableByTitle = title => [...container.querySelectorAll('table')].find(table => table.querySelector('caption')?.textContent.replace(/\s+/g, ' ').trim() === title);
+    const additions = tableByTitle('Domestic solar PV New capacity addition');
+    expect([...additions.querySelectorAll('tbody tr')].map(row => row.cells[0].textContent)).toEqual(['Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4']);
+    const factors = tableByTitle('Capacity Utilisation Factors');
+    const headers = [...factors.querySelectorAll('thead th')].map(cell => cell.textContent);
+    const cagrIndex = headers.indexOf('CAGR');
+    expect(cagrIndex).toBeGreaterThan(-1);
+    expect(headers.filter(label => label === 'CAGR')).toHaveLength(1);
+    expect([...factors.querySelectorAll('tbody tr')].map(row => row.cells[cagrIndex].textContent.trim())).toEqual(['-', '-', '-', '-']);
     const seen = [];
     for (const section of RENEWABLE_SECTIONS) {
       await act(async () => container.querySelector('#renewable-tab-' + section.id).click());

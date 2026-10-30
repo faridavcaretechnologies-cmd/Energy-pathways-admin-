@@ -26,7 +26,6 @@ const Login = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -68,13 +67,6 @@ const Login = () => {
     }
   };
 
-  const handleQuickDemo = () => {
-    setValue("username", "admin");
-    setValue("password", "admin");
-    saveSession("admin-session-token", 86400);
-    toast("success", "Access Granted", "Redirecting to Data Upload...", 1200);
-    setTimeout(() => navigate("/admin/data-upload"), 1200);
-  };
 
   return (
     <div className="min-h-screen w-full bg-[#f8fafc] flex items-center justify-center p-4">
@@ -89,7 +81,7 @@ const Login = () => {
             Welcome Back
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Sign in to access your Data Admin management portal
+            Sign in to access your MP Energy Pathways Data
           </p>
         </div>
 
@@ -154,15 +146,7 @@ const Login = () => {
             )}
           </button>
 
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleQuickDemo}
-              className="w-full py-2 px-3 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition text-center"
-            >
-              Quick Preview / Demo Access
-            </button>
-          </div>
+
         </form>
       </div>
     </div>

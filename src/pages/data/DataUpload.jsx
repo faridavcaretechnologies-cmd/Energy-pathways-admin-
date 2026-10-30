@@ -2,11 +2,9 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FiUploadCloud,
-  FiSearch,
   FiFileText,
   FiCheck,
-  FiX,
-  FiAlertCircle
+  FiX
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
@@ -36,7 +34,6 @@ const toast = (icon, title, text) =>
 const DataUpload = () => {
   const navigate = useNavigate();
   const [selectedSheet, setSelectedSheet] = useState("GDP");
-  const [searchQuery, setSearchQuery] = useState("");
 
   // Upload modal state
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
@@ -45,11 +42,6 @@ const DataUpload = () => {
   const [uploading, setUploading] = useState(false);
   const uploadInFlight = useRef(false);
   const [uploadError, setUploadError] = useState("");
-
-  // Filter sheets by search
-  const filteredSheets = ALL_SHEETS.filter((sheet) =>
-    sheet.toLowerCase().includes(searchQuery.trim().toLowerCase())
-  );
 
   // Open upload modal for a specific sheet or current selected
   const handleOpenUpload = (sheetName = selectedSheet) => {
@@ -197,6 +189,14 @@ const DataUpload = () => {
               <p className="text-sm text-gray-600 mt-0.5">
                 Upload an Excel workbook to update data across its sheets.
               </p>
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+                <strong className="font-semibold">Note: </strong>
+                Only change static data values in the workbook. Keep sheet names, formulas, and the workbook structure unchanged.
+              </p>
+              <a href="/samples/MPSEC-sample.xlsx" download="MPSEC_UpdatedVersion 22nd Oct (1) (1).xlsx"
+                className="inline-flex mt-3 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50">
+                Download sample Excel
+              </a>
             </div>
           </div>
 
@@ -223,33 +223,12 @@ const DataUpload = () => {
             </p>
           </div>
 
-          {/* Search Box */}
-          <div className="relative w-full sm:w-64">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-              <FiSearch className="text-base" />
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search sheet..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition duration-150 placeholder-gray-400"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                <FiX className="text-sm" />
-              </button>
-            )}
-          </div>
         </div>
 
         {/* Sheets Grid (5 columns on desktop matching image) */}
-        {filteredSheets.length > 0 ? (
+        {(
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-            {filteredSheets.map((sheet) => {
+            {ALL_SHEETS.map((sheet) => {
               const isSelected = selectedSheet === sheet;
               return (
                 <button
@@ -280,19 +259,6 @@ const DataUpload = () => {
                 </button>
               );
             })}
-          </div>
-        ) : (
-          <div className="py-12 text-center">
-            <FiAlertCircle className="mx-auto text-3xl text-gray-400 mb-2" />
-            <p className="text-sm font-medium text-gray-700">
-              No sheets match &quot;{searchQuery}&quot;
-            </p>
-            <button
-              onClick={() => setSearchQuery("")}
-              className="mt-2 text-xs text-blue-600 hover:underline"
-            >
-              Clear search
-            </button>
           </div>
         )}
       </div>
