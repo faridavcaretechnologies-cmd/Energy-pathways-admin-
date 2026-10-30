@@ -64,13 +64,13 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
               const total = [row.label, row.description].some(value => typeof value === 'string' && /^total$/i.test(value.trim()));
               return (
               <tr key={row.id || row.label} className="hover:bg-slate-50/50">
-                {!continuation && <th scope={span > 1 ? 'rowgroup' : 'row'} rowSpan={span} className="px-4 py-3 align-top text-sm font-medium text-gray-700">{row.label}</th>}
-                {visibleMetadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-top">
+                {!continuation && <th scope={span > 1 ? 'rowgroup' : 'row'} rowSpan={span} className="px-4 py-3 align-middle text-sm font-medium text-gray-700">{row.label}</th>}
+                {visibleMetadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-middle">
                   {row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
                 </td>)}
                 {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
                 {row.cells.map((definition, index) => (
-                  <td key={index} className="px-3 py-2.5 align-top">
+                  <td key={index} className="px-3 py-2.5 align-middle">
                     {definition && !total ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{total ? '-' : form.emptyLabel ?? emptyLabel}</span>}
                   </td>
                 ))}
