@@ -41,14 +41,21 @@ function change(name, value) {
 const accordions = SECTIONS.filter(({ id }) => id !== "growth");
 const inputs = () => [...container.querySelectorAll("input[name]")];
 
-test('default display view hides entry controls, reference sections and the top card while retaining their state', async () => {
+test('default display view shows disabled draft controls while hiding entry sections and the top card', async () => {
   act(() => root.unmount());
   root = createRoot(container);
   await act(async () => root.render(<GdpUpdateForm />));
   for (const text of ['GDP assumptions & data entry', 'Enter data section by section', 'Expand all', 'Collapse all',
-    'GDP inputs', 'Drafts stay in this browser tab', 'Restore defaults', 'Clear fields', 'Save GDP draft',
+    'Drafts stay in this browser tab',
     'Additional reference data', 'Historical reference shares', '4. Telecom']) {
     expect(container.textContent).not.toContain(text);
+  }
+  expect(container.textContent).toContain('GDP inputs');
+  expect(container.textContent).toContain('Data entry is currently unavailable.');
+  for (const text of ['Restore defaults', 'Clear fields', 'Save GDP draft']) {
+    const button = [...container.querySelectorAll('button')].find(item => item.textContent === text);
+    expect(button).toBeDefined();
+    expect(button.disabled).toBe(true);
   }
   expect(container.textContent).toContain('Data loaded from API');
   const checkbox = container.querySelector('input[type="checkbox"]');

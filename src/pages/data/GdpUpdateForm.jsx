@@ -324,25 +324,25 @@ export default function GdpUpdateForm({ displayOnly = true }) {
         );
       })}
 
-      {!displayOnly && <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
+      <div className="sticky bottom-3 z-20 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-800">{changedFields.length ? changedFields.length + " unsaved changes in GDP" : "GDP inputs"}</p>
-            <p className="mt-1 text-xs text-gray-500">Drafts stay in this browser tab. They do not update the live website.</p>
+            <p className="mt-1 text-xs text-gray-500">{displayOnly ? 'Data entry is currently unavailable.' : 'Drafts stay in this browser tab. They do not update the live website.'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {localDraft && <button type="button" onClick={() => {
+            {localDraft && !displayOnly && <button type="button" onClick={() => {
               setValues((previous) => Object.fromEntries(GDP_FIELDS.map((field) => [field.key,
                 isEditable(field) && (showHiddenRows || !field.hiddenInWorkbook) ? localDraft.values[field.key] : previous[field.key]])));
               setNotice('Saved browser draft restored. API values remain available through Restore defaults.');
             }} className="rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600">Restore saved draft</button>}
-            <button type="button" onClick={() => replaceAllInputs(false)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
-            <button type="button" onClick={() => replaceAllInputs(true)} className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50">Clear fields</button>
-            <button type="button" onClick={saveDraft} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"><FiSave aria-hidden="true" />Save GDP draft</button>
+            <button type="button" disabled={displayOnly} onClick={() => replaceAllInputs(false)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
+            <button type="button" disabled={displayOnly} onClick={() => replaceAllInputs(true)} className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Clear fields</button>
+            <button type="button" disabled={displayOnly} onClick={saveDraft} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"><FiSave aria-hidden="true" />Save GDP draft</button>
           </div>
         </div>
         {notice && <p role="status" className="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-700">{notice}</p>}
-      </div>}
+      </div>
     </div>
   );
 }
