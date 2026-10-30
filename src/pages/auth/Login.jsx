@@ -29,8 +29,8 @@ const Login = () => {
     formState: { errors }
   } = useForm({
     defaultValues: {
-      username: "admin",
-      password: "tvdEzWiZ_zamYKkfF3EYfVdbod94W1ow"
+      username: "",
+      password: ""
     }
   });
 
@@ -81,7 +81,7 @@ const Login = () => {
             Welcome Back
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Sign in to access your MP Energy Pathways Data
+            Sign in to access your MP State Energy Calculator
           </p>
         </div>
 
@@ -92,7 +92,7 @@ const Login = () => {
             </label>
             <input
               type="text"
-              defaultValue="admin"
+              // defaultValue=""
               className="text-sm text-gray-900 w-full py-2.5 px-3.5 rounded-lg bg-gray-50 border border-gray-200 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
               placeholder="Enter your username"
               {...register("username", { required: "Username is required" })}
@@ -111,7 +111,7 @@ const Login = () => {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
-                defaultValue="tvdEzWiZ_zamYKkfF3EYfVdbod94W1ow"
+                // defaultValue="tvdEzWiZ_zamYKkfF3EYfVdbod94W1ow"
                 className="text-sm text-gray-900 w-full py-2.5 px-3.5 rounded-lg bg-gray-50 border border-gray-200 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition pr-10"
                 placeholder="Enter your password"
                 {...register("password", { required: "Password is required" })}

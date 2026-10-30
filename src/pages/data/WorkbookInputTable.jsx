@@ -12,7 +12,7 @@ function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix,
         id={id} name={definition.key} type="text" inputMode={isText ? "text" : "decimal"} autoComplete="off" readOnly={readOnly}
         aria-label={`${definition.label} (${definition.unit})`} aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        value={displayValue} placeholder={placeholder ?? (definition.optional ? "Optional" : "Enter value")}
+        value={readOnly && displayValue !== '' ? displayValue + (definition.displaySuffix || '') : displayValue} placeholder={placeholder ?? (definition.optional ? "Optional" : "Enter value")}
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); if (!readOnly) onBlur(definition.key); }}
         onChange={(event) => { if (!readOnly) onChange(definition.key, event.target.value); }}

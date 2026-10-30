@@ -63,7 +63,7 @@ for (const name of ['gdp','i','ii','iii','iv','v','vi-viii']) {
       if (!pending) pending = { title: title || sheet.sheet, ...(estimate ? { estimate } : {}), startRow: r, columns: [], columnRefs: [], rows: [] };
       for (const c of data) if (!pending.columnRefs.includes(col(c.ref))) pending.columnRefs.push(col(c.ref));
       const labels = cells.filter(c => number(c.ref) >= 2 && number(c.ref) <= 4 &&
-        (['s','str'].includes(c.type) || /^[1-4]$/.test(clean(c.value)))).map(c => clean(c.value)).filter(v=>v && !/^[×÷=+*-]$/.test(v));
+        (['s','str'].includes(c.type) || /^[1-5]$/.test(clean(c.value)))).map(c => clean(c.value)).filter(v=>v && !/^[×÷=+*-]$/.test(v));
       const label = labels.filter(v => v.length < 100).join(' · ');
       const rowUnit = cells.find(c => ['E', 'F'].includes(col(c.ref)) && (c.type === 's' || c.type === 'str') && clean(c.value).length < 35);
       pending.rows.push({ id: String(r), label: /^\d$/.test(label) ? `Trajectory ${label}` : label, unit: rowUnit ? clean(rowUnit.value) : unit,
@@ -111,6 +111,12 @@ for (const name of ['gdp','i','ii','iii','iv','v','vi-viii']) {
       if (helper>=0) tables.splice(helper,1);
     }
     const normalizedSheet = sheet.sheet.replace(/\s/g, '').toLowerCase();
+    if (normalizedSheet === 'iv.f-pb') {
+      // D84/J84 are unit conversion helpers below the capacity table,
+      // not a second capacity-addition table with a single year.
+      const helper = tables.findIndex(t => t.startRow === 84);
+      if (helper >= 0) tables.splice(helper, 1);
+    }
     result[normalizedSheet] = tables.map(t => {
       t.columnRefs.sort((a,b) => number(a)-number(b));
       t.columns = t.columnRefs.map(c => t.headings[c] || '');

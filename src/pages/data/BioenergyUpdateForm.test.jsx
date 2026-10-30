@@ -18,7 +18,52 @@ test('V.a–V.e tabs show all manual fields read-only and explain the calculatio
     const seen = [];
     for (const section of BIOENERGY_SECTIONS) {
       await act(async () => container.querySelector('#bioenergy-tab-' + section.id).click());
-      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.filter(table=>!(/\bchosen\b/i.test(table.title))).map((table) => table.title)));
+      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.filter(table=>!(/\bchosen\b/i.test(table.title)) && !(section.id === 'vb' && (table.title.startsWith('Bio Energy Feedstock Cultivation Yield Scenarios') || table.title.includes('growth assumptions'))) && !(section.id === 'vd' && table.title.includes('growth assumptions'))).map((table) => table.title)));
+      if (section.id === 'vb') {
+        const yieldTables = [...container.querySelectorAll('table')].filter(table => table.querySelector('caption')?.textContent === 'Bio Energy Feedstock Cultivation Yield Scenarios');
+        expect(yieldTables).toHaveLength(1);
+        const yieldTable = yieldTables[0];
+        expect([...yieldTable.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(['Trajectory', 'Description', 'Type', 'Units', '2010', '2021', '2025', '2029', '2035', '2040', '2045', '2050']);
+        expect(yieldTable.querySelectorAll('tbody tr')).toHaveLength(20);
+        expect([...yieldTable.querySelectorAll('tbody th')].map(cell => cell.textContent)).toEqual(['Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4']);
+        expect([...yieldTable.querySelectorAll('tbody tr')].slice(0, 5).map(row => row.querySelector('td')?.textContent)).toEqual([
+          'Crop yield for Sugarcane', 'Crop yield for Sugarbeet', 'Crop yield for Sweet Sorghum',
+          'Oil yield for Jatropha, Pangomia', 'Crop yield for Biomass from Wastelands'
+        ]);
+        expect(container.textContent).not.toContain('Bio Energy Feedstock Cultivation Yield Scenarios ? Trajectory');
+        const tableFor = title => [...container.querySelectorAll('table')].find(table => table.querySelector('caption')?.textContent === title);
+        const consumption = tableFor('Annual Per Capita Consumption of Sugar');
+        const exports = tableFor('Annual Sugar Exports');
+        const expectedColumns = ['Trajectory', 'Description', 'Type', 'Units', '2010', '2021', '2025', '2029', '2035', '2040', '2045', '2050'];
+        expect([...consumption.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(expectedColumns);
+        expect([...exports.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(expectedColumns);
+        expect([...consumption.querySelectorAll('tbody tr')].map(row => row.querySelector('th')?.textContent)).toEqual(['Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4']);
+        expect(exports.querySelectorAll('tbody tr')).toHaveLength(4);
+        expect(consumption.querySelector('tbody tr').cells[2].querySelector('input')?.value).toBe('8%');
+        expect(consumption.querySelector('tbody tr').cells[3].textContent).toBe('KG of Sugar/Person');
+        expect(exports.querySelector('tbody tr').cells[3].textContent).toBe('Metric Tonnes/year');
+        const sugarbeet = tableFor('Sugarbeet Available for Bioethanol Production');
+        expect([...sugarbeet.querySelectorAll('tbody tr')].map(row => row.querySelector('th')?.textContent)).toEqual([
+          'Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4'
+        ]);
+        expect([...sugarbeet.querySelectorAll('tbody tr')].every(row => [...row.cells].slice(4).every(cell => cell.textContent === '-'))).toBe(true);
+      }
+      if (section.id === 'vd') {
+        for (const title of ['Total Non Fodder Agriculture Residue', 'Total Non Fodder Forestry Arisings']) {
+          const table = [...container.querySelectorAll('table')].find(item => item.querySelector('caption')?.textContent === title);
+          expect([...table.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual([
+            'Trajectory', 'Comment', 'Notes', 'Units', '2015', '2021', '2025', '2029', '2035', '2040', '2045', '2050'
+          ]);
+          expect([...table.querySelectorAll('tbody th')].map(cell => cell.textContent)).toEqual([
+            'Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4'
+          ]);
+        }
+        const endUse = [...container.querySelectorAll('table')].find(item => item.querySelector('caption')?.textContent === 'End Usage Split for Solid Bio Energy Feedstock in 2050');
+        expect([...endUse.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual([
+          'Trajectory', 'For Cooking', 'For Electricity', 'For Liquid Fuel Usage', 'Others'
+        ]);
+        expect(endUse.querySelectorAll('tbody tr')).toHaveLength(4);
+      }
       expect(fetchSheetInputs.mock.calls.at(-1)[0]).toBe(section.sheet);
       expect(container.querySelector('[role="tablist"] svg')).toBeNull();
       const inputs = [...container.querySelectorAll('input')];

@@ -29,6 +29,12 @@ test('six compact tabs display every named manual input once, read-only without 
       await act(async () => container.querySelector('#renewable-tab-' + section.id).click());
       expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.map((table) => table.title)));
       expect(fetchSheetInputs.mock.calls.at(-1)[0]).toBe(section.sheet);
+      if (section.id === 'ivf') {
+        const matching = [...container.querySelectorAll('table')].filter(table => table.querySelector('caption')?.textContent === 'Final Capacity Addition after after every 5 years');
+        expect(matching).toHaveLength(1);
+        expect([...matching[0].querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(['Trajectory', 'Units', '2010', '2021', '2025', '2029', '2035', '2040', '2045', '2050']);
+        expect([...matching[0].querySelectorAll('tbody tr')].map(row => row.cells[0].textContent)).toEqual(['Trajectory 1', 'Trajectory 2', 'Trajectory 3', 'Trajectory 4']);
+      }
       expect(container.querySelector('[role="tablist"] svg')).toBeNull();
       const inputs = [...container.querySelectorAll('input')];
       seen.push(...inputs.map((input) => input.name));

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from './WorkbookInputTable';
 
-export default function WorkbookDisplayPage({ config, prefix, label, tabs = false, dynamic = true }) {
+export default function WorkbookDisplayPage({ config, prefix, label, tabs = false, dynamic = true, transformTables }) {
   const [active, setActive] = useState(config.sections[0].id);
   const [open, setOpen] = useState(() => Object.fromEntries(config.sections.map((section) => [section.id, true])));
   const selectedSheet = config.sections.find(section => section.id === active).sheet;
@@ -16,7 +16,7 @@ export default function WorkbookDisplayPage({ config, prefix, label, tabs = fals
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const content = (section) => <div className="space-y-6 p-4 sm:p-6">
     {tabs && <h2 className="text-base font-bold text-gray-900">{section.tab} {section.title}</h2>}
-    {withFormulaTables(section.sheet, section.tables, config.sections.filter(s => s.sheet === section.sheet).length > 1 ? (section.id === 'trajectory' ? [0, prefix === 'hydrogen' ? 44 : 75] : [prefix === 'hydrogen' ? 44 : 75, Infinity]) : undefined).map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form} />)}
+    {(transformTables || ((_, tables) => tables))(section, withFormulaTables(section.sheet, section.tables, config.sections.filter(s => s.sheet === section.sheet).length > 1 ? (section.id === 'trajectory' ? [0, prefix === 'hydrogen' ? 44 : 75] : [prefix === 'hydrogen' ? 44 : 75, Infinity]) : undefined)).map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form} />)}
   </div>;
   if (tabs) return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50 px-4 py-2.5">

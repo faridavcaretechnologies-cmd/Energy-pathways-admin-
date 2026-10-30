@@ -4,7 +4,12 @@ import RemainingWorkbookPage, { REMAINING_CONFIGS } from './RemainingWorkbookPag
 import EmptySheetPage from './EmptySheetPage';
 import audit from './remainingWorkbookAudit.json';
 import { fetchSheetInputs } from './sheetInputsApi';
+import { workbookRowLabel } from './workbookDisplayConfig';
 jest.mock('./sheetInputsApi', () => ({ fetchSheetInputs: jest.fn() }));
+beforeEach(() => {
+  fetchSheetInputs.mockReset();
+  fetchSheetInputs.mockImplementation(async (sheet, fields) => Object.fromEntries(fields.map(field => [field.key, field.initialValue])));
+});
 
 test('remaining pages use the requested MPSEC reference sheets', () => {
   expect(Object.fromEntries(Object.entries(REMAINING_CONFIGS).map(([page,c]) => [page,c.sections.map(s=>s.sheet)]))).toEqual({
@@ -32,7 +37,33 @@ test('workbook values preserve units and the full commercial year range', () => 
   expect(REMAINING_CONFIGS.XVII.fields.filter(f=>f.sheet==='XVII.b')).toHaveLength(0);
 });
 
-test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s renders read-only tables without action buttons or decorative icons', async sheet => {
+test('adjacent duplicate Excel labels display once on every remaining page', () => {
+  expect(workbookRowLabel('Level 1 · Level 1')).toBe('Level 1');
+  expect(workbookRowLabel('Level 1 · Level1')).toBe('Level 1');
+  expect(workbookRowLabel('Level 1 · ROAD')).toBe('Level 1 · ROAD');
+  for (const page of ['XI', 'XIV']) {
+    const tables = REMAINING_CONFIGS[page].sections.flatMap(section => section.tables);
+    const split = tables.filter(table => table.rows.some(row => /^[1-4]$/.test(row.label) && row.description === `Level ${row.label}`));
+    expect(split.length).toBeGreaterThan(0);
+    for (const table of split) {
+      expect(table.firstColumn).toBe('Trajectory');
+      for (const row of table.rows.filter(row => /^[1-4]$/.test(row.label))) {
+        expect(row.description).toBe(`Level ${row.label}`);
+      }
+    }
+  }
+  for (const config of Object.values(REMAINING_CONFIGS)) {
+    for (const section of config.sections) {
+      for (const table of section.tables) {
+        for (const row of table.rows) {
+          expect(workbookRowLabel(row.label)).toBe(row.label);
+        }
+      }
+    }
+  }
+});
+
+test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s loads its API and renders read-only tables without decorative icons', async sheet => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement('div');
   const root = createRoot(container);
@@ -43,6 +74,7 @@ test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s renders read-only table
     if (config.sections.length>1) expect(tabs.map(t=>t.textContent)).toEqual(config.sections.map(s=>s.tab));
     for (let i=0;i<config.sections.length;i++) {
       if (tabs.length) await act(async()=>tabs[i].click());
+      expect(fetchSheetInputs.mock.calls.at(-1)[0]).toBe(config.sections[i].sheet);
       const inputs = [...container.querySelectorAll('input')];
       const displayedFields = config.sections[i].tables.filter(t=>!(/\bchosen\b/i.test(t.title)))
         .flatMap(t=>t.rows.filter(r=>!r.chosen && !(/\bchosen\b/i.test(r.label))).flatMap(r=>r.cells.filter(Boolean)));
@@ -52,7 +84,7 @@ test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s renders read-only table
       expect(container.querySelector('[role="tablist"] svg')).toBeNull();
       expect([...container.querySelectorAll('button')].every(button=>button.hasAttribute('aria-expanded') || button.getAttribute('role')==='tab')).toBe(true);
     }
-    expect(fetchSheetInputs).not.toHaveBeenCalled();
+    expect(fetchSheetInputs.mock.calls.map(call=>call[0])).toEqual(config.sections.map(section=>section.sheet));
   } finally { act(()=>root.unmount()); }
 });
 

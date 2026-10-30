@@ -7,5 +7,5 @@ export const REMAINING_CONFIGS = Object.fromEntries(Object.entries(workbook).map
 export default function RemainingWorkbookPage({ sheet }) {
   const config = REMAINING_CONFIGS[sheet];
   return <WorkbookDisplayPage config={config} prefix={'sheet-' + sheet.toLowerCase()} label={`Section ${sheet} sheets`}
-    tabs={config.sections.length > 1} dynamic={false} />;
+    tabs={config.sections.length > 1} />;
 }

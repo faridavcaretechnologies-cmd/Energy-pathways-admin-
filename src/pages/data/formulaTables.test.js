@@ -73,6 +73,17 @@ test('a blank Wind row does not split the VII.a Imports table or become a title'
   expect(tables.some(t=>t.title==='Wind')).toBe(false);
 });
 
+test('VII.a Imports and Exports retain the fifth numbered trajectory', () => {
+  const tables = withFormulaTables('VII.a-KS', []);
+  for (const [startRow, description] of [[39, 'Imported Electricity'], [49, 'Exported Electricity']]) {
+    const table = tables.find(item => item.startRow === startRow);
+    expect(table.rows.slice(0, 5).map(row => row.label)).toEqual(
+      [1, 2, 3, 4, 5].map(number => `${number} · ${description}`)
+    );
+    expect(table.rows[4].cells.every(cell => cell === null)).toBe(true);
+  }
+});
+
 test('formatted empty rows end a chosen block without hiding later tables', () => {
   const population = layouts['v.b-pb'].find(t=>t.startRow===124).rows[0];
   expect(population.label).toBe('Population of State');

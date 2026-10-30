@@ -37371,29 +37371,6 @@
       ]
     },
     {
-      "title": "Final Capacity Addition after after every 5 years",
-      "startRow": 84,
-      "columns": [
-        "2035"
-      ],
-      "columnRefs": [
-        "J"
-      ],
-      "rows": [
-        {
-          "id": "84",
-          "label": "",
-          "unit": "'000 ha/five year plan",
-          "refs": [
-            "J84"
-          ],
-          "formulas": [
-            "J84"
-          ]
-        }
-      ]
-    },
-    {
       "title": "Net Cumulative Capacity",
       "startRow": 88,
       "columns": [
@@ -57696,7 +57673,7 @@
         },
         {
           "id": "43",
-          "label": "Imported Electricity",
+          "label": "5 · Imported Electricity",
           "unit": "TWh",
           "refs": [
             "F43",
@@ -57865,7 +57842,7 @@
         },
         {
           "id": "53",
-          "label": "Exported Electricity",
+          "label": "5 · Exported Electricity",
           "unit": "GW",
           "refs": [
             "G53",
