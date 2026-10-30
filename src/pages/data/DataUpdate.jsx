@@ -2,7 +2,7 @@ import RemainingWorkbookPage from './RemainingWorkbookPage';
 import EmptySheetPage from './EmptySheetPage';
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiRotateCcw, FiSave } from "react-icons/fi";
 import Layout from "../../components/Layout";
 
 // Workbook pages
@@ -43,6 +43,22 @@ const SHEET_DESCRIPTIONS = {
   XVI: "No worksheet available",
   XVII: "Refining and energy trade",
 };
+
+function ReadOnlyDraftControls({ sheet }) {
+  return <div className="sticky bottom-3 z-20 mt-5 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-gray-800">Section {sheet} inputs</p>
+        <p className="mt-1 text-xs text-gray-500">Data entry is currently unavailable.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 opacity-50 cursor-not-allowed"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
+        <button type="button" disabled className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 opacity-50 cursor-not-allowed">Clear fields</button>
+        <button type="button" disabled className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm opacity-50 cursor-not-allowed"><FiSave aria-hidden="true" />Save Section {sheet} draft</button>
+      </div>
+    </div>
+  </div>;
+}
 
 const DataUpdate = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -137,6 +153,7 @@ const DataUpdate = () => {
       {currentSheet === "VIII" && <HydrogenUpdateForm />}
       {['XV', 'XVI'].includes(currentSheet) && <EmptySheetPage sheet={currentSheet} />}
       {['IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XVII'].includes(currentSheet) && <RemainingWorkbookPage key={currentSheet} sheet={currentSheet} />}
+      {currentSheet !== "GDP" && <ReadOnlyDraftControls sheet={currentSheet} />}
     </Layout>
   );
 };
