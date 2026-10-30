@@ -3261,7 +3261,7 @@
           ],
           "rows": [
             {
-              "label": "SubC",
+              "label": "Subcritical (SubC) (current State)",
               "unit": "",
               "cells": [
                 {
@@ -3299,7 +3299,7 @@
               ]
             },
             {
-              "label": "SC",
+              "label": "Supercritical (SC)",
               "unit": "",
               "cells": [
                 {
@@ -3316,7 +3316,7 @@
               ]
             },
             {
-              "label": "USC",
+              "label": "Ultra supercritical (USC)",
               "unit": "",
               "cells": [
                 {
@@ -3333,7 +3333,7 @@
               ]
             },
             {
-              "label": "IGCC",
+              "label": "Integrated Gasification Combined Cycle (IGCC)",
               "unit": "",
               "cells": [
                 {

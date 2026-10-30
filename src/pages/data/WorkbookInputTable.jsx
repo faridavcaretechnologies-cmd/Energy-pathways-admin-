@@ -25,7 +25,11 @@ function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix,
   );
 }
 
-export default function WorkbookInputTable({ title, description, columns, rows, form, firstColumn = "Input", emptyLabel = "Calculated", metadataColumns = [], showUnit = true }) {
+export default function WorkbookInputTable({ title, description, columns, rows, form, firstColumn = "", emptyLabel = "Calculated", metadataColumns = [], showUnit = true, headingOnly = false }) {
+  if (headingOnly) return <h3 className="text-sm font-semibold text-gray-900">{title}</h3>;
+  const isChosen = value => typeof value === 'string' && /\bchosen\b/i.test(value);
+  const visibleRows = rows.filter(row => !row.chosen && ![row.label, row.description, row.trajectory].some(isChosen));
+  if (isChosen(title) || visibleRows.length === 0) return null;
   const visibleMetadataColumns = metadataColumns.filter((column) => !form.hiddenMetadataColumns?.includes(column.key));
   const renderInput = (definition) => form.isEditable && !form.isEditable(definition)
     ? <span className="block py-2.5 text-right text-xs text-gray-400">{form.readOnlyLabel?.(definition) || "Calculated"}</span>
@@ -45,27 +49,33 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="bg-gray-50 text-xs text-gray-500">
-              <th scope="col" className="min-w-[155px] px-4 py-3 font-medium">{firstColumn}</th>
+              <th scope="col" className="min-w-[155px] px-4 py-3 font-medium">{firstColumn === 'Input' ? '' : firstColumn}</th>
               {visibleMetadataColumns.map((column) => <th scope="col" key={column.key} className="px-3 py-3 font-medium">{column.label}</th>)}
               {showUnit && <th scope="col" className="px-3 py-3 font-medium">Units</th>}
-              {columns.map((column) => <th scope="col" key={column} className="min-w-[136px] px-3 py-3 text-right font-medium">{column}</th>)}
+              {columns.map((column, index) => <th scope="col" key={index} className="min-w-[136px] px-3 py-3 text-right font-medium">{column}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {rows.map((row) => (
+            {visibleRows.map((row, rowIndex) => {
+              const grouped = /^Trajectory\s+\d+$/i.test(row.label);
+              const continuation = grouped && visibleRows[rowIndex - 1]?.label === row.label;
+              let span = 1;
+              if (grouped && !continuation) while (visibleRows[rowIndex + span]?.label === row.label) span++;
+              const total = [row.label, row.description].some(value => typeof value === 'string' && /^total$/i.test(value.trim()));
+              return (
               <tr key={row.id || row.label} className="hover:bg-slate-50/50">
-                <th scope="row" className="px-4 py-3 text-sm font-medium text-gray-700">{row.label}</th>
+                {!continuation && <th scope={span > 1 ? 'rowgroup' : 'row'} rowSpan={span} className="px-4 py-3 align-top text-sm font-medium text-gray-700">{row.label}</th>}
                 {visibleMetadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-top">
                   {row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
                 </td>)}
                 {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
                 {row.cells.map((definition, index) => (
-                  <td key={columns[index]} className="px-3 py-2.5 align-top">
-                    {definition ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{form.emptyLabel ?? emptyLabel}</span>}
+                  <td key={index} className="px-3 py-2.5 align-top">
+                    {definition && !total ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{total ? '-' : form.emptyLabel ?? emptyLabel}</span>}
                   </td>
                 ))}
               </tr>
-            ))}
+            ); })}
           </tbody>
         </table>
       </div>

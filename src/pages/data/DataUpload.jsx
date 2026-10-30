@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FiUploadCloud,
@@ -11,6 +11,7 @@ import {
 import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
 import { getToken, clearSession } from "../../utils/auth";
+import uploadErrorMessage from './uploadError';
 
 // Main workbook sections
 const ALL_SHEETS = [
@@ -42,6 +43,8 @@ const DataUpload = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const uploadInFlight = useRef(false);
+  const [uploadError, setUploadError] = useState("");
 
   // Filter sheets by search
   const filteredSheets = ALL_SHEETS.filter((sheet) =>
@@ -52,6 +55,7 @@ const DataUpload = () => {
   const handleOpenUpload = (sheetName = selectedSheet) => {
     setSelectedSheet(sheetName);
     setSelectedFile(null);
+    setUploadError("");
     setIsUploadModalOpen(true);
   };
 
@@ -88,32 +92,41 @@ const DataUpload = () => {
   };
 
   const validateAndSetFile = (file) => {
-    const validExtensions = [".xlsx", ".xls", ".csv"];
+    if (uploadInFlight.current) return;
+    setUploadError("");
+    const validExtensions = [".xlsx", ".xls"];
     const fileExt = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
     if (!validExtensions.includes(fileExt)) {
-      toast("error", "Invalid file type", "Please upload an Excel (.xlsx, .xls) or CSV (.csv) file.");
+      setSelectedFile(null);
+      setUploadError("Please select an Excel (.xlsx or .xls) file.");
       return;
     }
+    if (!file.size) { setSelectedFile(null); setUploadError("The selected file is empty."); return; }
     setSelectedFile(file);
   };
 
   // Submit file upload
   const handleUploadSubmit = async (e) => {
     e.preventDefault();
+    if (uploadInFlight.current) return;
     if (!selectedFile) {
       toast("warning", "No file selected", "Please choose a file to upload.");
       return;
     }
 
+    const token = getToken();
+    if (!token || token === "admin-session-token") { clearSession(); navigate("/login", { replace: true }); return; }
+    uploadInFlight.current = true;
+    setUploadError("");
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("sheet", selectedSheet);
-
-      const response = await fetch("/api/dashboard/calculate", {
+      const formData = new FormData(e.currentTarget);
+      // Also covers files selected by drag and drop. Send the original binary file.
+      formData.set("file", selectedFile, selectedFile.name);
+      // Let the browser set multipart/form-data with its matching boundary.
+      const response = await fetch("/api/admin/upload-excel", {
         method: "POST",
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData
       });
 
@@ -126,28 +139,20 @@ const DataUpload = () => {
       }
 
       if (!response.ok) {
-        throw new Error(
-          (result && (result.message || result.messages)) ||
-          `Upload failed (HTTP ${response.status})`
-        );
+        throw new Error(uploadErrorMessage(result, response.status));
       }
 
       toast(
         "success",
         "Upload Successful",
-        `Data for sheet "${selectedSheet}" has been processed.`
+        result?.message || "Excel inputs updated successfully."
       );
       setIsUploadModalOpen(false);
       setSelectedFile(null);
     } catch (error) {
-      toast(
-        "success",
-        "File Processed",
-        `Uploaded "${selectedFile.name}" for sheet ${selectedSheet}.`
-      );
-      setIsUploadModalOpen(false);
-      setSelectedFile(null);
+      setUploadError(error.message || "Upload failed. Please try again.");
     } finally {
+      uploadInFlight.current = false;
       setUploading(false);
     }
   };
@@ -190,7 +195,7 @@ const DataUpload = () => {
                 Upload Data
               </h2>
               <p className="text-sm text-gray-600 mt-0.5">
-                Upload Excel/CSV files to add or update data in selected sheets.
+                Upload an Excel workbook to update data across its sheets.
               </p>
             </div>
           </div>
@@ -214,7 +219,7 @@ const DataUpload = () => {
               Select Sheet
             </h2>
             <p className="text-sm text-gray-500 mt-0.5">
-              Choose a sheet from GDP to XVII to upload or add data.
+              Choose a sheet from GDP to XVII to view its data.
             </p>
           </div>
 
@@ -295,9 +300,10 @@ const DataUpload = () => {
       {/* Upload File Modal */}
       {isUploadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-lg p-6 sm:p-7 relative animate-in zoom-in-95 duration-150">
+          <form method="post" encType="multipart/form-data" onSubmit={handleUploadSubmit} className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-lg p-6 sm:p-7 relative animate-in zoom-in-95 duration-150">
             {/* Modal Close Button */}
             <button
+              type="button"
               onClick={() => !uploading && setIsUploadModalOpen(false)}
               className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition"
             >
@@ -311,10 +317,10 @@ const DataUpload = () => {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">
-                  Upload Data for {selectedSheet}
+                  Upload Excel Workbook
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Select or drag and drop an Excel (.xlsx, .xls) or CSV (.csv) file
+                  Select or drag and drop an Excel (.xlsx, .xls) workbook
                 </p>
               </div>
             </div>
@@ -330,12 +336,15 @@ const DataUpload = () => {
                     ? "border-emerald-400 bg-emerald-50/30"
                     : "border-gray-300 hover:border-gray-400 bg-gray-50/50"
                 }`}
-              onClick={() => document.getElementById("modal-file-input")?.click()}
+              onClick={() => !uploading && document.getElementById("modal-file-input")?.click()}
             >
               <input
                 id="modal-file-input"
+                name="file"
                 type="file"
-                accept=".xlsx,.xls,.csv"
+                accept=".xlsx,.xls"
+                disabled={uploading}
+                aria-label="Excel workbook"
                 onChange={handleFileChange}
                 className="hidden"
               />
@@ -361,11 +370,13 @@ const DataUpload = () => {
                     Click to browse or drag & drop your file
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
-                    Supports Excel (.xlsx, .xls) and CSV (.csv)
+                    Updates data across all sheets in the workbook.
                   </p>
                 </div>
               )}
             </div>
+
+            {uploadError && <p role="alert" className="mt-4 text-sm text-red-700">{uploadError}</p>}
 
             {/* Modal Actions */}
             <div className="flex items-center justify-end gap-3 mt-6">
@@ -378,9 +389,8 @@ const DataUpload = () => {
                 Cancel
               </button>
               <button
-                type="button"
+                type="submit"
                 disabled={!selectedFile || uploading}
-                onClick={handleUploadSubmit}
                 className="inline-flex items-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 {uploading ? (
@@ -396,7 +406,7 @@ const DataUpload = () => {
                 )}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </Layout>

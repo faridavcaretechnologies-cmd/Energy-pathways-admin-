@@ -23,6 +23,81 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (key) => container.querySelector(`input[name="${key}"]`);
 
+test('technology trajectories use the Excel heading and keep totals inside each table', async () => {
+  act(() => root.unmount());
+  root = createRoot(container);
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  await act(async () => container.querySelector('#hydrocarbon-tab-ib').click());
+  for (const trajectory of ['A', 'B', 'C', 'D']) {
+    const table = [...container.querySelectorAll('table')].find(table => table.querySelector('caption').textContent === `Technology penetrations — Trajectory ${trajectory}`);
+    expect(table).toBeDefined();
+    expect(table.querySelector('thead th').textContent).toBe('Technology');
+    expect([...table.querySelectorAll('tbody th')].map(cell=>cell.textContent)).toEqual(['SubC', 'SC', 'USC', 'IGCC', 'Total']);
+    expect([...table.querySelectorAll('tbody tr:last-child td')].slice(1).every(cell=>cell.textContent.trim()==='-')).toBe(true);
+    expect([...container.querySelectorAll('caption')].some(c=>c.textContent===`Trajectory ${trajectory}`)).toBe(false);
+  }
+  expect([...container.querySelectorAll('thead th')].some(cell=>cell.textContent==='Input')).toBe(false);
+  const costTables = [...container.querySelectorAll('table')].filter(table => table.querySelector('caption').textContent.startsWith('Capital cost of a 1 GW coal Thermal Power Plant'));
+  expect(costTables).toHaveLength(3);
+  expect(costTables.map(table => table.querySelector('caption').textContent)).toEqual(
+    ['Low Estimates', 'Point Estimates', 'High Estimates'].map(estimate => `Capital cost of a 1 GW coal Thermal Power Plant — ${estimate}`)
+  );
+  costTables.forEach(table => {
+    expect(table.querySelectorAll('thead th')).toHaveLength(9);
+    expect(table.querySelector('tbody tr:last-child th').textContent).toBe('Total');
+    expect([...table.querySelectorAll('tbody tr:last-child td')].slice(1).every(cell => cell.textContent.trim() === '-')).toBe(true);
+  });
+  expect([...container.querySelectorAll('caption')].some(c => c.textContent === 'Cost assumptions')).toBe(false);
+  expect([...container.querySelectorAll('h3')].some(h => h.textContent === 'Cost assumptions')).toBe(true);
+  expect(container.textContent).toContain('Subcritical (SubC) (current State)');
+  expect(container.textContent).toContain('Integrated Gasification Combined Cycle (IGCC)');
+  const operatingTables = [...container.querySelectorAll('caption')].filter(c => c.textContent.startsWith('Operational cost of a 1GW'));
+  expect(operatingTables.map(c => c.textContent.split(' — ').pop())).toEqual(['Low Estimates', 'Point Estimates', 'High Estimates']);
+
+});
+
+test('CCS tables have distinct titles and separate workbook text columns', async () => {
+  act(() => root.unmount()); root = createRoot(container);
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  await act(async () => container.querySelector('#hydrocarbon-tab-ic').click());
+  const tables = [...container.querySelectorAll('table')];
+  const named = title => tables.filter(t=>t.querySelector('caption').textContent===title);
+  expect(named('Split between type of CCS plant')).toHaveLength(1);
+  expect(named('CCS Installed Capacity, Gross (GW)')).toHaveLength(1);
+  for (const title of ['Split between type of CCS plant','CCS Installed Capacity, Gross (GW)']) {
+    const table = named(title)[0];
+    expect([...table.querySelectorAll('thead th')].slice(0,2).map(c=>c.textContent)).toEqual(['Fuel','Plant Type']);
+    expect(table.querySelector('tbody th').textContent).toBe('Coal');
+    expect(table.querySelector('tbody td').textContent).toBe('Post');
+  }
+  for (const [title, heading, code, description] of [
+    ['Information summary','Information type','B.01','Land Area available'],
+    ['Costs of this physical change','Name','C1.Low','Low estimate of capital costs']
+  ]) {
+    const table = named(title)[0];
+    expect([...table.querySelectorAll('thead th')].slice(0,2).map(c=>c.textContent)).toEqual(['Vector',heading]);
+    expect(table.querySelector('tbody th').textContent).toBe(code);
+    expect(table.querySelector('tbody td').textContent).toBe(description);
+  }
+});
+
+test('I.d preserves blank greenhouse-gas rows and keeps output costs in one table', async () => {
+  act(() => root.unmount()); root = createRoot(container);
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  await act(async () => container.querySelector('#hydrocarbon-tab-id').click());
+  const tables = [...container.querySelectorAll('table')];
+  const named = title => tables.filter(t=>t.querySelector('caption').textContent===title);
+  expect(named('Greenhouse gases')).toHaveLength(1);
+  const gases = named('Greenhouse gases')[0];
+  expect([...gases.querySelectorAll('thead th')].slice(0,2).map(c=>c.textContent)).toEqual(['GHG','IPCC Sector']);
+  expect([...gases.querySelectorAll('tbody th')].map(c=>c.textContent)).toEqual(['CO2','CH4','N2O','Total']);
+  expect(gases.querySelectorAll('input')).toHaveLength(0);
+  expect(named('Costs of this physical change')).toHaveLength(1);
+  expect(named('Costs of this physical change')[0].querySelectorAll('tbody tr')).toHaveLength(6);
+  expect(named('Solidfueled unabated generation')[0].querySelectorAll('tbody tr')).toHaveLength(2);
+  ['N2O','C2.low','C2.point','C2.high'].forEach(title=>expect(named(title)).toHaveLength(0));
+});
+
 test('default I.a tab loads API values, hides actions and prevents editing', async () => {
   act(() => root.unmount());
   root = createRoot(container);

@@ -18,7 +18,7 @@ test('V.a–V.e tabs show all manual fields read-only and explain the calculatio
     const seen = [];
     for (const section of BIOENERGY_SECTIONS) {
       await act(async () => container.querySelector('#bioenergy-tab-' + section.id).click());
-      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.map((table) => table.title)));
+      expect([...container.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(expect.arrayContaining(section.tables.filter(table=>!(/\bchosen\b/i.test(table.title))).map((table) => table.title)));
       expect(fetchSheetInputs.mock.calls.at(-1)[0]).toBe(section.sheet);
       expect(container.querySelector('[role="tablist"] svg')).toBeNull();
       const inputs = [...container.querySelectorAll('input')];
@@ -31,7 +31,7 @@ test('V.a–V.e tabs show all manual fields read-only and explain the calculatio
       }
       expect(container.textContent).not.toMatch(/Save|Restore defaults|Clear fields|Data loaded from API/);
     }
-    expect(seen.sort()).toEqual(BIOENERGY_FIELDS.map((field) => field.key).sort());
+    expect(seen.sort()).toEqual(BIOENERGY_FIELDS.filter(field=>field.key !== 'vb_G134').map((field) => field.key).sort());
     expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
     expect([...container.querySelectorAll('td')].every(cell => cell.textContent.trim() === '-' || !cell.textContent.trim() || cell.textContent.length < 40)).toBe(true);
     expect(container.querySelectorAll('input')).toHaveLength(0);

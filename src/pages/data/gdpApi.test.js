@@ -3,6 +3,16 @@ import { getToken } from '../../utils/auth';
 jest.mock('../../utils/auth', () => ({ getToken: jest.fn() }));
 afterEach(() => { jest.restoreAllMocks(); });
 
+test('does not import formula CAGR results into displayed input values', () => {
+  const data = parseGdpResponse({ sheet: 'GDP', values: {}, cells: [
+    { address: 'D27', value: 0.0831542508710134 }, { address: 'D35', value: 0.07671764127966973 },
+    { address: 'D43', value: 0.06114303821548658 }, { address: 'D61', value: 0 },
+    { address: 'D69', value: null }, { address: 'D77', value: 'invalid' }
+  ] });
+  expect(data).not.toHaveProperty('cagr');
+  expect(data.values).not.toHaveProperty('D27');
+});
+
 test('uses displayed API values directly, retaining blanks and excluding unknown fields', () => {
   const data = parseGdpResponse({ sheet: 'GDP', readOnly: true,
     values: { 'growth_high_val_2021-25': '7.123456789', passenger_sc1_l1_2021: 0, telecom_high_note: '', ind_l1_textile_2021: null, unknown: 42 },

@@ -44,7 +44,9 @@ test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s renders read-only table
     for (let i=0;i<config.sections.length;i++) {
       if (tabs.length) await act(async()=>tabs[i].click());
       const inputs = [...container.querySelectorAll('input')];
-      expect(inputs.length).toBe(config.fields.filter(f=>f.sheet===config.sections[i].sheet).length);
+      const displayedFields = config.sections[i].tables.filter(t=>!(/\bchosen\b/i.test(t.title)))
+        .flatMap(t=>t.rows.filter(r=>!r.chosen && !(/\bchosen\b/i.test(r.label))).flatMap(r=>r.cells.filter(Boolean)));
+      expect(inputs.map(input=>input.name).sort()).toEqual(displayedFields.map(f=>f.key).sort());
       expect(inputs.every(input=>input.readOnly)).toBe(true);
       expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
       expect(container.querySelector('[role="tablist"] svg')).toBeNull();

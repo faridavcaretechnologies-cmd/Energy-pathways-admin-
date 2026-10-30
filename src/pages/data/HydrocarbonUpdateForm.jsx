@@ -1,9 +1,11 @@
-import { formulaOnlyTables } from './formulaTables';
+import withFormulaTables from './formulaTables';
 import SheetLoadingCard from './SheetLoadingCard';
 import { useEffect, useMemo, useState } from "react";
 import { FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
 import Swal from "sweetalert2";
 import WorkbookInputTable from "./WorkbookInputTable";
+import workbook from './hydrocarbonWorkbookInputs.json';
+import { workbookFirstColumn } from './workbookOrder';
 import { fetchHydrocarbonInputs } from './hydrocarbonApi';
 import {
   HYDROCARBON_SECTIONS, HYDROCARBON_FIELDS, HYDROCARBON_FIELD_MAP,
@@ -17,14 +19,15 @@ function loadDraft() {
 }
 
 function WorkbookTable({ table, form }) {
-  const metadataColumns = [];
+  if (table.headingOnly) return <h3 className="text-sm font-semibold text-gray-900">{table.title}</h3>;
+  const metadataColumns = table.trajectory ? [] : [...(table.metadataColumns || [])];
   if (table.trajectory) metadataColumns.push({ key: "description", label: "Description" });
   if (table.notes) metadataColumns.push({ key: "notes", label: "Notes" });
   if (table.delta) metadataColumns.push({ key: "delta", label: "Delta (decimal/year)" });
   const rows = table.trajectory ? table.rows.map((row) => ({ ...row, description: row.label, label: row.trajectory })) : table.rows;
   return <WorkbookInputTable title={table.title} description={table.description}
     columns={table.columns} rows={rows} form={form} metadataColumns={metadataColumns}
-    firstColumn={table.trajectory || rows[0]?.label.startsWith("Trajectory") ? "Trajectory" : "Input"}
+    firstColumn={table.firstColumn ?? (table.trajectory ? 'Trajectory' : '')}
     showUnit={table.showUnit !== false} emptyLabel="—" />;
 }
 
@@ -46,6 +49,13 @@ function HydrocarbonDisplayTabs() {
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
   }, [activeTab, attempt]);
   const section = HYDROCARBON_SECTIONS.find(({ id }) => id === activeTab);
+  const inputTables = section.tables.filter(table => !table.hidden).map(table => {
+    const source = workbook.sections.find(item => item.id === activeTab)?.tables.find(item => item.id === table.id);
+    const totals = (source?.rows || []).filter(row => row.label === 'Total')
+      .map(row => ({ ...row, cells: table.columns.map(() => null), notes: null, delta: null }));
+    return { ...table, firstColumn: workbookFirstColumn(section.sheet, table), rows: [...table.rows, ...totals].sort((a,b) => Number(a.id) - Number(b.id)) };
+  });
+  const displayTables = withFormulaTables(section.sheet, inputTables);
   const form = { values: tabValues || {},
     errors: {}, readOnly: true, inputPrefix: 'hydrocarbon', inputPlaceholder: '-', emptyLabel: '-',
     isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
@@ -70,7 +80,7 @@ function HydrocarbonDisplayTabs() {
       {error ? <div role="alert" className="text-sm text-red-700">{error}
         <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-3 underline">Retry</button>
       </div> : tabValues === null ? <SheetLoadingCard sheet={`I.${activeTab.slice(1)}`} />
-        : [...section.tables.filter((table) => !table.hidden), ...formulaOnlyTables(section.sheet, HYDROCARBON_FIELDS.filter(f => f.section === activeTab && !f.hidden))].map((table, index) => <WorkbookTable key={table.id || `formula-${index}`} table={table} form={form} />)}
+        : displayTables.map((table, index) => <WorkbookTable key={table.id || `formula-${index}`} table={table} form={form} />)}
     </section>
   </div>;
 }

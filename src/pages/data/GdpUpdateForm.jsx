@@ -236,11 +236,14 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                   <h3 className="border-b border-gray-200 pb-3 text-sm font-bold text-gray-800">{`1.${index + 1} ${name} Transport`}</h3>
                   {visibleScenarios.map((scenario) => <InputTable key={scenario.id}
                     title={`${name} Transport Demand — Scenario-${scenario.number}`}
-                    columns={GDP_YEARS} rows={TRANSPORT_TABLES[scenario.id][index].rows} form={form} firstColumn="Level" />)}
+                    metadataColumns={[{ key: 'gdpCagr', label: 'CAGR of GDP' }]}
+                    columns={GDP_YEARS} rows={TRANSPORT_TABLES[scenario.id][index].rows.map((row, rowIndex) => ({
+                      ...row, gdpCagr: rowIndex === 0 ? '-' : ''
+                    }))} form={form} firstColumn="Level" />)}
                 </section>)}
 
                 {section === "buildings" && <>
-                  {["2.1 Residential Floor space per capita", "2.1 Commercial floor space Demand/Capita"].map((title, index) => <InputTable key={title}
+                  {["2.1 Residential Floor space per capita", "2.2 Commercial floor space Demand/Capita"].map((title, index) => <InputTable key={title}
                     title={title} firstColumn="Trajectory" columns={GDP_YEARS} form={form}
                     metadataColumns={[{ key: "description", label: "Description" }]}
                     rows={visibleScenarios.map((scenario) => ({ ...BUILDING_TABLES[scenario.id][0].rows[index],
