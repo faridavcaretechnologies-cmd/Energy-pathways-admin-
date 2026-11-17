@@ -150,5 +150,5 @@ for (const name of ['gdp','i','ii','iii','iv','v','vi-viii']) {
     }
   }
 }
-fs.writeFileSync('src/pages/data/formulaWorkbookLayouts.json', JSON.stringify(result, null, 2) + '\n');
+fs.writeFileSync('src/pages/data/schemas/formulaWorkbookLayouts.json', JSON.stringify(result, null, 2) + '\n');
 console.log(Object.entries(result).map(([s,t]) => `${s}: ${t.length} tables`).join('\n'));

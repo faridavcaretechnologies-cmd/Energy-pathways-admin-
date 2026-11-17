@@ -1,4 +1,4 @@
-// Read-only extraction from the MPSEC XML audit. Formula results are never copied.
+// Extract layout metadata and API mappings only. Input values and formula results are never copied.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -18,7 +18,7 @@ const column = ref => ref.replace(/\d+$/, '');
 const columnNumber = ref => column(ref).split('').reduce((n,c) => n*26+c.charCodeAt(0)-64,0);
 const numeric = c => c && !['s','str'].includes(c.type) && text(c) !== '' && Number.isFinite(Number(c.value));
 const period = c => /^(?:19|20)\d{2}(?:\s*[-–]\s*\d{2,4})?$/.test(text(c));
-const output = {}, audit = { workbook: 'MPSEC_UpdatedVersion 22nd Oct (1).xlsx', sheets: [] };
+const output = {};
 for (const [page, refs] of Object.entries(references)) {
   output[page] = { sections: [] };
   for (const [name, tab, title] of refs) {
@@ -31,7 +31,7 @@ for (const [page, refs] of Object.entries(references)) {
     const start = source.cells.find(c => /trajectory assumptions|^inputs$/i.test(text(c)))?.row || 11;
     const section = { id: tab.toLowerCase().replace(/\W/g,''), sheet: name, tab, title, tables: [] };
     let heading = title, estimate = '', units = '', headers = {}, pending;
-    const included = new Set(), formulaRefs = new Set(), headerRefs = new Set();
+    const included = new Set(), formulaRefs = new Set();
     const finish = () => {
       if (!pending?.rows.length) { pending = null; return; }
       const cols = [...new Set(pending.rows.flatMap(r => Object.keys(r.data)))].sort((a,b) => columnNumber(a)-columnNumber(b));
@@ -54,7 +54,6 @@ for (const [page, refs] of Object.entries(references)) {
       if (yearCells.length >= 2 || (yearCells.length===1 && !cells.some(c=>numeric(c) && !period(c)))) {
         finish();
         headers = Object.fromEntries(cells.filter(c => columnNumber(c.ref)>=4).map(c => [column(c.ref), text(c)==='.' ? 'Factor' : /^Notes$/i.test(text(c)) ? 'Assumption' : text(c)]));
-        yearCells.forEach(c => headerRefs.add(c.ref));
         const estimateCell = cells.find(c => columnNumber(c.ref)<=4 && /^(low|point|high|central|medium) estimates?$/i.test(text(c)));
         estimate = estimateCell ? text(estimateCell) : '';
         const candidate = cells.find(c => columnNumber(c.ref)<=3 && /[a-z]/i.test(text(c)) && !/^(trajectory|type|vector|fuel|description|level|chosen|scenario)/i.test(text(c)));
@@ -88,7 +87,7 @@ for (const [page, refs] of Object.entries(references)) {
         if (c.hasFormula) { data[column(c.ref)] = null; formulas.push(c.ref); formulaRefs.add(c.ref); }
         else {
           const fieldUnit = [9,10].includes(c.formatId) || c.format.includes('%') ? '%' : unit;
-          data[column(c.ref)] = { ref: c.ref, value: c.value, unit: fieldUnit };
+          data[column(c.ref)] = { ref: c.ref, unit: fieldUnit };
           included.add(c.ref);
         }
       }
@@ -98,11 +97,7 @@ for (const [page, refs] of Object.entries(references)) {
     const chosenRows = chosenWorkbookRows(source);
     section.tables.forEach(t => t.rows.forEach(r => { if (chosenRows.has(r.id)) r.chosen = true; }));
     output[page].sections.push(section);
-    audit.sheets.push({ sheet: name, range: source.dimension, manualInputCells: [...included], formulaCells: [...formulaRefs],
-      excludedNumericCells: source.cells.filter(c => numeric(c) && !c.hasFormula && !included.has(c.ref)).map(c => ({ ref: c.ref,
-        reason: headerRefs.has(c.ref) ? 'year heading' : c.row < start ? 'trajectory selection or sheet heading' : columnNumber(c.ref)<5 ? 'row or section label' : columnNumber(c.ref)>endColumn ? 'reference outside main tables' : 'table heading' })) });
     console.log(`${name}: ${section.tables.length} tables, ${included.size} manual values, ${formulaRefs.size} calculated cells`);
   }
 }
-fs.writeFileSync('src/pages/data/remainingWorkbookInputs.json', JSON.stringify(output, null, 2)+'\n');
-fs.writeFileSync('src/pages/data/remainingWorkbookAudit.json', JSON.stringify(audit, null, 2)+'\n');
+fs.writeFileSync('src/pages/data/schemas/remainingWorkbookSchema.json', JSON.stringify(output, null, 2)+'\n');

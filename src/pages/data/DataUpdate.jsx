@@ -1,20 +1,20 @@
-import RemainingWorkbookPage from './RemainingWorkbookPage';
-import EmptySheetPage from './EmptySheetPage';
+import RemainingWorkbookPage from './pages/RemainingWorkbookPage';
+import EmptySheetPage from './pages/EmptySheetPage';
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiRotateCcw, FiSave } from "react-icons/fi";
 import Layout from "../../components/Layout";
 
 // Workbook pages
-import GdpUpdateForm from "./GdpUpdateForm";
-import HydrocarbonUpdateForm from "./HydrocarbonUpdateForm";
-import NuclearUpdateForm from "./NuclearUpdateForm";
-import HydroElectricUpdateForm from "./HydroElectricUpdateForm";
-import RenewableUpdateForm from "./RenewableUpdateForm";
-import BioenergyUpdateForm from "./BioenergyUpdateForm";
-import WasteUpdateForm from "./WasteUpdateForm";
-import GridStorageUpdateForm from "./GridStorageUpdateForm";
-import HydrogenUpdateForm from "./HydrogenUpdateForm";
+import GdpUpdateForm from "./pages/GdpUpdateForm";
+import HydrocarbonUpdateForm from "./pages/HydrocarbonUpdateForm";
+import NuclearUpdateForm from "./pages/NuclearUpdateForm";
+import HydroElectricUpdateForm from "./pages/HydroElectricUpdateForm";
+import RenewableUpdateForm from "./pages/RenewableUpdateForm";
+import BioenergyUpdateForm from "./pages/BioenergyUpdateForm";
+import WasteUpdateForm from "./pages/WasteUpdateForm";
+import GridStorageUpdateForm from "./pages/GridStorageUpdateForm";
+import HydrogenUpdateForm from "./pages/HydrogenUpdateForm";
 
 const ALL_SHEETS = [
   "GDP", "I", "II", "III", "IV",

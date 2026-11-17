@@ -18,4 +18,4 @@ for (const group of ['gdp','i','ii','iii','iv','v','vi-viii','ix-xvii']) {
     result[sheet.sheet.replace(/\s/g,'').toLowerCase()] = headers;
   }
 }
-fs.writeFileSync('src/pages/data/workbookTableHeaders.json', JSON.stringify(result, null, 2)+'\n');
+fs.writeFileSync('src/pages/data/schemas/workbookTableHeaders.json', JSON.stringify(result, null, 2)+'\n');

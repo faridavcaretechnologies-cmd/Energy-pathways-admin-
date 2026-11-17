@@ -9,7 +9,7 @@ import {
 import Swal from "sweetalert2";
 import Layout from "../../components/Layout";
 import { getToken, clearSession } from "../../utils/auth";
-import uploadErrorMessage from './uploadError';
+import uploadErrorMessage from './utils/uploadError';
 
 // Main workbook sections
 const ALL_SHEETS = [
