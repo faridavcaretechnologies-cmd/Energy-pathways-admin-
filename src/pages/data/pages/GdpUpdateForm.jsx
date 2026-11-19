@@ -188,7 +188,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
         <InputTable title="GDP Growth Rate at Factor cost at real price" firstColumn="Trajectory"
           description={displayOnly ? undefined : "Enter growth rates in percent. For example, enter 6.97 for 6.97%."}
           metadataColumns={[{ key: "description", label: "Description" }]}
-          columns={GDP_PERIODS} rows={visibleScenarios.filter((scenario) => scenario.id !== "low").map((scenario) => {
+          columns={GDP_PERIODS} rows={visibleScenarios.map((scenario) => {
             const index = SCENARIOS.findIndex((s) => s.id === scenario.id);
             return {
               ...GROWTH_ROWS[index],
