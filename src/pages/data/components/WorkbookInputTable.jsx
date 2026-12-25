@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const fieldSuffix = (definition) => definition.inputType === 'text' ? ''
   : definition.unit === '%' ? '%' : definition.displaySuffix || '';
@@ -36,6 +37,55 @@ function NumericInput({ definition, value, error, onChange, onBlur, inputPrefix,
       {error && <p id={`${id}-error`} className="mt-1 max-w-[220px] text-xs text-red-600">{error}</p>}
     </div>
   );
+}
+
+function CalculationTooltip({ anchor, id, calculation }) {
+  const tip = useRef(null);
+  const { formula, hiddenRates = [] } = calculation;
+  useLayoutEffect(() => {
+    const position = () => {
+      const box = anchor.current.getBoundingClientRect();
+      const node = tip.current;
+      const center = box.left + box.width / 2;
+      const left = Math.max(8, Math.min(center - node.offsetWidth / 2, window.innerWidth - node.offsetWidth - 8));
+      node.style.left = left + "px";
+      node.style.top = Math.max(4, box.top - node.offsetHeight - 6) + "px";
+      node.style.setProperty("--arrow", Math.max(10, Math.min(center - left, node.offsetWidth - 10)) + "px");
+    };
+    position();
+    window.addEventListener("scroll", position, true);
+    window.addEventListener("resize", position);
+    return () => {
+      window.removeEventListener("scroll", position, true);
+      window.removeEventListener("resize", position);
+    };
+  }, [anchor, calculation]);
+  return createPortal(
+    <div ref={tip} id={id} role="tooltip" className="pointer-events-none fixed z-[100] w-max max-w-[min(380px,calc(100vw-16px))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-xs leading-5 text-white shadow-lg">
+      {formula.split(/(-?\d+(?:\.\d+)?%)/g).map((part, i) =>
+        hiddenRates.includes(part) ? <strong key={i} className="text-red-300">{part}</strong> : part)}
+      <span className="absolute -bottom-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" style={{ left: "var(--arrow)" }} />
+    </div>, document.body
+  );
+}
+
+function CalculatedInput({ calculation, label }) {
+  const anchor = useRef(null);
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const { value, formula } = calculation;
+  const display = Number.isFinite(value) ? String(Number(value.toFixed(6))) + (calculation.suffix || "") : "-";
+  return <span ref={anchor} className="block min-w-[112px] cursor-help" data-calculation="" tabIndex={0}
+    aria-label={label} aria-describedby={open ? id : undefined}
+    onMouseEnter={() => { if (!document.activeElement?.hasAttribute("data-calculation")) setOpen(true); }}
+    onMouseLeave={() => { if (document.activeElement !== anchor.current) setOpen(false); }}
+    onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+    onClick={() => anchor.current.focus()}
+    onKeyDown={event => { if (event.key === "Escape") anchor.current.blur(); }}>
+    <input disabled readOnly aria-label={label} value={display}
+      className="pointer-events-none w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-sm tabular-nums text-gray-700" />
+    {open && formula && <CalculationTooltip anchor={anchor} id={id} calculation={calculation} />}
+  </span>;
 }
 
 export default function WorkbookInputTable({ title, description, columns, rows, form, firstColumn = "", emptyLabel = "Calculated", metadataColumns = [], showUnit = true, headingOnly = false }) {
@@ -79,12 +129,14 @@ export default function WorkbookInputTable({ title, description, columns, rows, 
               <tr key={row.id || row.label} className="hover:bg-slate-50/50">
                 {!continuation && <th scope={span > 1 ? 'rowgroup' : 'row'} rowSpan={span} className="px-4 py-3 align-middle text-sm font-medium text-gray-700">{row.label}</th>}
                 {visibleMetadataColumns.map((column) => <td key={column.key} className="px-3 py-2.5 align-middle">
-                  {row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
+                  {row[column.key]?.formula ? <CalculatedInput calculation={row[column.key]} label={row[column.key].label} /> : row[column.key]?.key ? renderInput(row[column.key]) : <span className="whitespace-nowrap text-xs text-gray-600">{row[column.key]}</span>}
                 </td>)}
                 {showUnit && <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{row.unit}</td>}
                 {row.cells.map((definition, index) => (
                   <td key={index} className="px-3 py-2.5 align-middle">
-                    {definition && !total ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{total ? '-' : form.emptyLabel ?? emptyLabel}</span>}
+                    {row.calculations?.[index]
+                      ? <CalculatedInput calculation={row.calculations[index]} label={row.calculations[index].label || `${title} ${row.label} ${columns[index]}`} />
+                      : definition && !total ? renderInput(definition) : <span className="block py-2.5 text-right text-xs text-gray-400">{total ? '-' : form.emptyLabel ?? emptyLabel}</span>}
                   </td>
                 ))}
               </tr>

@@ -12,12 +12,26 @@ import { getToken, clearSession } from "../../utils/auth";
 import uploadErrorMessage from './utils/uploadError';
 
 // Main workbook sections
-const ALL_SHEETS = [
-  "GDP", "I", "II", "III", "IV",
-  "V", "VI", "VII", "VIII", "IX",
-  "X", "XI", "XII", "XIII", "XIV",
-  "XV", "XVI", "XVII"
-];
+const SHEET_TOPICS = {
+  GDP: "GDP growth and demand projections",
+  I: "Power generation from gas, coal and diesel",
+  II: "Nuclear power generation",
+  III: "Hydroelectric power and pumped storage",
+  IV: "Renewable power from solar, wind and small hydro",
+  V: "Bioenergy, biomass and biofuels",
+  VI: "Energy from municipal and industrial waste",
+  VII: "Electricity grid, transmission and storage",
+  VIII: "Hydrogen and clean fuels",
+  IX: "Temperature stress",
+  X: "Residential and commercial buildings",
+  XI: "Industry",
+  XII: "Transport – passenger and freight",
+  XIII: "Cooking",
+  XIV: "Agriculture",
+  XV: "No worksheet available",
+  XVI: "No worksheet available",
+  XVII: "Refining and energy trade"
+};
 
 const toast = (icon, title, text) =>
   Swal.fire({
@@ -228,19 +242,23 @@ const DataUpload = () => {
         {/* Sheets Grid (5 columns on desktop matching image) */}
         {(
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-            {ALL_SHEETS.map((sheet) => {
+            {Object.entries(SHEET_TOPICS).map(([sheet, topic]) => {
               const isSelected = selectedSheet === sheet;
               return (
                 <button
                   key={sheet}
                   type="button"
                   onClick={() => handleSheetClick(sheet)}
-                  title={`Open Update ${sheet} Data`}
-                  className={`group flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${isSelected
+                  aria-describedby={`topic-${sheet}`}
+                  className={`group relative hover:z-10 focus-visible:z-10 flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${isSelected
                       ? "border-2 border-[#2563eb] bg-[#f0f6ff] shadow-sm ring-1 ring-blue-500/20"
                       : "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/30"
                     }`}
                 >
+                  <span id={`topic-${sheet}`} role="tooltip"
+                    className="pointer-events-none invisible absolute bottom-full left-1/2 -mb-1 w-max max-w-full -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-medium text-white shadow-md before:absolute before:left-1/2 before:-bottom-1 before:h-2 before:w-2 before:-translate-x-1/2 before:rotate-45 before:bg-slate-900 group-hover:visible group-focus-visible:visible">
+                    {topic}
+                  </span>
                   <FiFileText
                     className={`text-[20px] shrink-0 transition-colors ${isSelected
                         ? "text-[#2563eb]"

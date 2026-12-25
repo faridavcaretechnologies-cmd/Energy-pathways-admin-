@@ -1,5 +1,7 @@
+import { cookingRows, historyRows, transportGrowth } from "../utils/gdpProjections";
 import SheetLoadingCard from '../components/SheetLoadingCard';
 import InputTable from "../components/WorkbookInputTable";
+import { industryProjections } from "../utils/industryProjections";
 import { fetchGdpInputs } from "../api/gdpApi";
 import { useEffect, useMemo, useState } from "react";
 import { FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
@@ -62,7 +64,8 @@ export default function GdpUpdateForm({ displayOnly = true }) {
   const [pendingFocus, setPendingFocus] = useState(null);
   const [showHiddenRows, setShowHiddenRows] = useState(true);
   const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
-  const isEditable = useMemo(() => (field) => metadata[field.key]?.readOnly !== true
+  const isEditable = useMemo(() => (field) => field.sourceKind !== "normalized-baseline"
+    && metadata[field.key]?.readOnly !== true
     && metadata[field.key]?.available !== false && metadata[field.key]?.sourceKind !== 'formula', [metadata]);
   const errors = useMemo(() => Object.fromEntries(Object.entries(validateGdp(values, undefined, isEditable))
     .filter(([key]) => ENABLE_HIDDEN_WORKBOOK_ROWS || !GDP_FIELD_MAP[key].hiddenInWorkbook)), [values, isEditable]);
@@ -242,7 +245,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                     title={`${name} Transport Demand — Scenario-${scenario.number}`}
                     metadataColumns={[{ key: 'gdpCagr', label: 'CAGR of GDP' }]}
                     columns={GDP_YEARS} rows={TRANSPORT_TABLES[scenario.id][index].rows.map((row, rowIndex) => ({
-                      ...row, gdpCagr: rowIndex === 0 ? '-' : ''
+                      ...row, gdpCagr: rowIndex === 0 ? transportGrowth(scenario, values) : ""
                     }))} form={form} firstColumn="Level" />)}
                 </section>)}
 
@@ -265,10 +268,12 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                 {section === "industry" && <>
                   {SCENARIOS.map((scenario) => {
                     const industry = INDUSTRY_TABLES[scenario.id];
+                    const projections = industryProjections(scenario, values, displayOnly);
                     const notes = [...industry.rates, ...industry.referenceRates].flatMap((row) => row.cells).filter((item) => item.source.startsWith("GDP!E"));
                     return <InputTable key={scenario.id} title={`Level ${scenario.number}`} columns={GDP_YEARS} form={form} firstColumn="Industry"
                       metadataColumns={[{ key: "notes", label: "Notes (%)" }]}
                       rows={industry.baselines.map((row, index) => ({ ...row,
+                        calculations: projections[index],
                         notes: notes.find((item) => item.source === `GDP!E${137 + (scenario.number - 1) * 9 + index}`),
                         cells: [...row.cells, ...(index === 4 ? industry.paper[0].cells : Array(6).fill(null))]
                       }))} />;
@@ -296,9 +301,8 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                       <h4 className="text-sm font-semibold text-gray-800">{"Trajectory " + table.trajectory}</h4>
                       <InputTable title={`Trajectory ${table.trajectory} — Cooking Technologies`} columns={GDP_YEARS} form={form} firstColumn="Type"
                         metadataColumns={[{ key: "fuel", label: "Description" }]}
-                        rows={table.areas.flatMap((area) => area.rows.map((row, index) => ({ ...row,
-                          id: `${area.area}-${row.label}`, label: index === 0 ? titleCase(area.area) : "", fuel: row.label,
-                          cells: [row.cells[0], ...row.intermediate, row.cells[1]]
+                        rows={table.areas.flatMap((area) => cookingRows(area, values, scenario.label + " · Trajectory " + table.trajectory).map((row, index) => ({ ...row,
+                          id: `${area.area}-${row.label}`, label: index === 0 ? titleCase(area.area) : "", fuel: row.label
                         })))} />
                       {!displayOnly && <div className="grid gap-4 sm:grid-cols-2">
                         {table.areas.map((area) => <div key={area.area}>
@@ -312,7 +316,7 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                     <summary className="cursor-pointer text-sm font-semibold text-gray-700">Historical reference shares · 2016 and 2021</summary>
                     <p className="mb-4 mt-2 text-xs text-gray-500">Maintain the historical reference data separately from trajectory baselines. PNG is the remaining share.</p>
                     <div className="grid min-w-0 gap-5 xl:grid-cols-2">
-                      {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={area.rows} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} isEditable={isEditable} columns={["2016", "2021"]} /></div>)}
+                      {COOKING_HISTORY.map((area) => <div key={area.area} className="min-w-0"><InputTable title={titleCase(area.area) + " historical shares"} columns={["2016", "2021"]} rows={historyRows(area)} form={form} firstColumn="Fuel" /><ShareStatus area={area} values={values} isEditable={isEditable} columns={["2016", "2021"]} /></div>)}
                     </div>
                   </details>}
                 </>}

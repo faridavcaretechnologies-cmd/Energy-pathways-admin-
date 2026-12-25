@@ -25,6 +25,51 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 const field = (name) => container.querySelector(`input[name="${name}"]`);
 const panel = (section) => container.querySelector(`#gdp-panel-${section}`);
+function tooltipText(input) {
+  act(() => input.parentElement.focus());
+  return document.querySelector('[role="tooltip"]').textContent;
+}
+
+test("cooking separates the full target period from the projection interval", () => {
+  change("cook_high_t1_urban_LPG_2021", "83.4");
+  change("cook_high_t1_urban_LPG_2050", "64");
+  const lpg = panel("cooking").querySelector('input[aria-label="High growth · Trajectory 1 · urban · LPG · 2025"]');
+  const explanation = tooltipText(lpg);
+  expect(explanation).toContain("2050 − 2021 = 29 years");
+  expect(explanation).toContain("29th root");
+  expect(explanation).toContain("2025 − 2021 = 4 years");
+  expect(explanation).not.toContain("^");
+  expect(lpg.value).toBe("80.40923%");
+});
+
+test("transport explains the average with the live rate for each period", () => {
+  const periods = ["2021–2025", "2025–2029", "2029–2035", "2035–2040", "2040–2045", "2045–2050"];
+  periods.forEach((period, i) => change("growth_high_val_" + period.slice(0, 4) + "-" + period.slice(-2), String(i + 1)));
+  const input = panel("transport").querySelector('input[aria-label="High growth · Average GDP growth"]');
+  const explanation = tooltipText(input);
+  periods.forEach((period, i) => expect(explanation).toContain(period + "   " + (i + 1) + "%"));
+  expect(explanation).toContain("21% ÷ 6 ≈ 3.5%");
+});
+
+test("hidden cement growth is highlighted and the calculation stays visible on click", async () => {
+  fetchGdpInputs.mockResolvedValue({ values: { ...GDP_API_VALUES, ind_l1_rate_cement: "5.53", ind_l1_cement_2021: "33.98" }, metadata: {} });
+  await act(async () => root.render(<GdpUpdateForm key="preview" />));
+  const input = panel("industry").querySelector('input[aria-label="Level 1 Cement 2025"]');
+  expect(input.value).toBe("42.143163");
+  const trigger = input.parentElement;
+  act(() => Simulate.mouseEnter(trigger));
+  expect(document.querySelector('[role="tooltip"] strong').textContent).toBe("5.53%");
+  act(() => trigger.click());
+  act(() => Simulate.mouseLeave(trigger));
+  const formula = document.querySelector('[role="tooltip"]').textContent;
+  expect(formula).toContain("5.53% as a decimal = 5.53 ÷ 100 = 0.0553");
+  expect(formula).toContain("1 represents 100% of the previous year's value.");
+  expect(formula).toContain("Annual factor = 1 + 0.0553 = 1.0553");
+  expect(formula).toContain("1.0553 * 1.0553 * 1.0553 * 1.0553 ≈ 1.240234341");
+  expect(formula).toContain("33.98 * 1.240234341 ≈ 42.143163 MT");
+  act(() => Simulate.keyDown(trigger, { key: "Escape" }));
+  expect(document.querySelector('[role="tooltip"]')).toBeNull();
+});
 function toggle(section) {
   act(() => container.querySelector(`#gdp-heading-${section}`).click());
 }
@@ -80,7 +125,8 @@ test('default display view shows disabled draft controls while hiding entry sect
 test("matches Excel's visible scenarios, subsection order and single Telecom table", () => {
   expect(container.textContent).toContain("GDP Growth Rate at Factor cost at real price");
   expect(panel("growth").querySelectorAll("input")).toHaveLength(18);
-  expect(inputs()).toHaveLength(GDP_FIELDS.length);
+  const manualFields = GDP_FIELDS.filter(field => field.sourceKind !== "normalized-baseline");
+  expect(inputs()).toHaveLength(manualFields.length);
   expect([...container.querySelectorAll('button[aria-expanded]')].map((button) => button.id)).toEqual([
     "gdp-heading-transport", "gdp-heading-buildings", "gdp-heading-industry", "gdp-heading-telecom", "gdp-heading-cooking"
   ]);
@@ -109,7 +155,10 @@ test("matches Excel's visible scenarios, subsection order and single Telecom tab
   expect(container.textContent).not.toContain("Save section draft");
   expect(field("reference_A144").value).toBe("1000");
   expect(field("reference_V206").value).toBe("82.8");
-  expect(field("cook_high_t3_rural_Coal_2045").value).toBe("1.2");
+  const coal = panel("cooking").querySelector('input[aria-label="High growth · Trajectory 3 · rural · Coal · 2045"]');
+  expect(coal.disabled).toBe(true);
+  expect(coal.value).toBe("1.2%");
+  expect(tooltipText(coal)).toContain("0.6% + 0.6%");
   expect(field("ind_l2_reference_aluminium")).not.toBeNull();
   expect(container.textContent).toContain("Show rows hidden in Excel");
   expect(container.querySelector('input[type="checkbox"]').checked).toBe(true);
@@ -118,7 +167,17 @@ test("matches Excel's visible scenarios, subsection order and single Telecom tab
   expect(inputs()).toHaveLength(18);
   accordions.forEach(({ id }) => expect(panel(id).hidden).toBe(true));
   click("Expand all");
-  expect(inputs()).toHaveLength(GDP_FIELDS.length);
+  expect(inputs()).toHaveLength(manualFields.length);
+  change("ind_l1_cement_2021", "100");
+  change("ind_l1_rate_cement", "10");
+  const cement = panel("industry").querySelector('input[aria-label="Level 1 Cement 2025"]');
+  expect(cement.disabled).toBe(true);
+  expect(cement.value).toBe("146.41");
+  expect(tooltipText(cement)).toContain("Level 1 · Cement · 2025");
+  expect(tooltipText(cement)).toContain("Start with 100 MT in 2021.");
+  expect(tooltipText(cement)).toContain("2021–2025 · 4 years");
+  expect(tooltipText(cement)).toContain("100 * 1.4641 ≈ 146.41 MT");
+  expect(tooltipText(cement)).not.toMatch(/\b[A-Z]+\d+\b/);
 });
 
 test("invalid numeric text stays visible and cannot be saved", () => {
@@ -193,7 +252,10 @@ test("global clear and restore apply to all sections, including collapsed sectio
   await act(async () => { click("Restore defaults"); });
   expect(field("passenger_sc1_l1_2021").value).toBe("409");
   expect(field("reference_O182").value).toBe("70");
-  expect(field("cook_high_t3_rural_Coal_2045").value).toBe("1.2");
+  const coal = panel("cooking").querySelector('input[aria-label="High growth · Trajectory 3 · rural · Coal · 2045"]');
+  expect(coal.disabled).toBe(true);
+  expect(coal.value).toBe("1.2%");
+  expect(tooltipText(coal)).toContain("0.6% + 0.6%");
   expect(field("telecom_high_2015-2030").value).toBe("");
   click("Save GDP draft");
   expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
@@ -245,7 +307,7 @@ test("API data drives displayed values and reset, while formula and unavailable 
   expect(field('telecom_high_note')).toBeNull();
   expect(container.textContent).not.toContain('Unavailable');
   const textileRow = [...panel('industry').querySelectorAll('tbody tr')].find((row) => row.querySelector('th')?.textContent === 'Textile');
-  expect(textileRow.querySelectorAll('td')[2].textContent).toBe('-');
+  expect(textileRow.querySelectorAll('td')[2].querySelector('input').value).toBe('0.314401');
   change('growth_high_val_2021-25', '8');
   await act(async () => { click('Restore defaults'); });
   expect(field('growth_high_val_2021-25').value).toBe('9.5');
