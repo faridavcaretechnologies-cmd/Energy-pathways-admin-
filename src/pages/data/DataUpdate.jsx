@@ -1,6 +1,6 @@
 import RemainingWorkbookPage from './pages/RemainingWorkbookPage';
 import EmptySheetPage from './pages/EmptySheetPage';
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiRotateCcw, FiSave } from "react-icons/fi";
 import Layout from "../../components/Layout";
@@ -16,12 +16,20 @@ import WasteUpdateForm from "./pages/WasteUpdateForm";
 import GridStorageUpdateForm from "./pages/GridStorageUpdateForm";
 import HydrogenUpdateForm from "./pages/HydrogenUpdateForm";
 
-const ALL_SHEETS = [
-  "GDP", "I", "II", "III", "IV",
-  "V", "VI", "VII", "VIII", "IX",
-  "X", "XI", "XII", "XIII", "XIV",
-  "XV", "XVI", "XVII"
-];
+import { SHEET_TOPICS } from "./config/sheetTopics";
+
+const ALL_SHEETS = Object.keys(SHEET_TOPICS);
+
+// Fixed positioning keeps the tooltip outside the horizontal scroll clip.
+function positionTopic(button) {
+  const tip = button.querySelector('[role="tooltip"]');
+  const rect = button.getBoundingClientRect();
+  const center = rect.left + rect.width / 2;
+  const left = Math.max(8, Math.min(center - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8));
+  tip.style.left = left + "px";
+  tip.style.bottom = window.innerHeight - rect.top + 5 + "px";
+  tip.style.setProperty("--arrow", center - left + "px");
+}
 
 const SHEET_DESCRIPTIONS = {
   GDP: "GDP growth assumptions and editable demand inputs for transport, buildings, industry, telecom and cooking",
@@ -61,6 +69,16 @@ function ReadOnlyDraftControls({ sheet }) {
 }
 
 const DataUpdate = () => {
+  const switcher = useRef(null);
+  useEffect(() => {
+    const reposition = () => switcher.current?.querySelectorAll("button:hover, button:focus-visible").forEach(positionTopic);
+    window.addEventListener("scroll", reposition, true);
+    window.addEventListener("resize", reposition);
+    return () => {
+      window.removeEventListener("scroll", reposition, true);
+      window.removeEventListener("resize", reposition);
+    };
+  }, []);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -117,7 +135,7 @@ const DataUpdate = () => {
       </div>
 
       {/* Sheet Switcher Pills (Horizontal Scrollable) */}
-      <div className="bg-white rounded-xl border border-gray-200/90 shadow-sm p-3 mb-5 overflow-x-auto">
+      <div ref={switcher} className="bg-white rounded-xl border border-gray-200/90 shadow-sm p-3 mb-5 overflow-x-auto">
         <div className="flex items-center gap-2 min-w-max">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
             Sheets:
@@ -128,13 +146,22 @@ const DataUpdate = () => {
               <button
                 key={sheet}
                 onClick={() => handleSelectSheet(sheet)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                aria-label={sheet}
+                aria-describedby={`topic-${sheet}`}
+                onMouseEnter={event => positionTopic(event.currentTarget)}
+                onFocus={event => positionTopic(event.currentTarget)}
+                className={`group px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
                   isSelected
                     ? "bg-[#2563eb] text-white shadow-sm ring-2 ring-blue-500/20"
                     : "bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/80"
                 }`}
               >
                 {sheet}
+                <span id={`topic-${sheet}`} role="tooltip"
+                  className="pointer-events-none invisible fixed z-50 w-max max-w-[calc(100vw-16px)] rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-medium text-white shadow-md group-hover:visible group-focus-visible:visible">
+                  {SHEET_TOPICS[sheet]}
+                  <span className="absolute -bottom-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" style={{ left: "var(--arrow)" }} />
+                </span>
               </button>
             );
           })}
