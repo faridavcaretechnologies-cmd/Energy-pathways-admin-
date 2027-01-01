@@ -1,0 +1,2287 @@
+{
+ "xviia": {
+  "external": {
+   "G11": [
+    "Annual demand balance",
+    0
+   ],
+   "H11": [
+    "Annual demand balance",
+    -381.18385954024956
+   ],
+   "I11": [
+    "Annual demand balance",
+    -391.07847314258737
+   ],
+   "J11": [
+    "Annual demand balance",
+    -372.7991804585502
+   ],
+   "K11": [
+    "Annual demand balance",
+    -390.3599359321982
+   ],
+   "L11": [
+    "Annual demand balance",
+    -372.4304886086974
+   ],
+   "M11": [
+    "Annual demand balance",
+    -383.2653418879937
+   ],
+   "N11": [
+    "Annual demand balance",
+    -407.0398910811347
+   ],
+   "G12": [
+    "Annual demand balance",
+    0
+   ],
+   "H12": [
+    "Annual demand balance",
+    -190.58365427095563
+   ],
+   "I12": [
+    "Annual demand balance",
+    -219.7522771960156
+   ],
+   "J12": [
+    "Annual demand balance",
+    -269.6803456521721
+   ],
+   "K12": [
+    "Annual demand balance",
+    -311.55673232901734
+   ],
+   "L12": [
+    "Annual demand balance",
+    -300.81566147221247
+   ],
+   "M12": [
+    "Annual demand balance",
+    -261.8951970089061
+   ],
+   "N12": [
+    "Annual demand balance",
+    -209.17215274332943
+   ],
+   "G13": [
+    "Annual demand balance",
+    0
+   ],
+   "H13": [
+    "Annual demand balance",
+    -45.64284588661665
+   ],
+   "I13": [
+    "Annual demand balance",
+    -48.865720103633144
+   ],
+   "J13": [
+    "Annual demand balance",
+    -54.38342626451935
+   ],
+   "K13": [
+    "Annual demand balance",
+    -64.34256272740302
+   ],
+   "L13": [
+    "Annual demand balance",
+    -74.9841481507109
+   ],
+   "M13": [
+    "Annual demand balance",
+    -83.82281547684738
+   ],
+   "N13": [
+    "Annual demand balance",
+    -85.90297562403518
+   ],
+   "H26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N26": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N27": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N28": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N32": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N33": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N34": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N88": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N89": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N90": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N94": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N95": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N96": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N110": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N111": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N112": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N116": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N117": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N118": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N140": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N141": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N142": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N146": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N147": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N148": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N167": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N168": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N169": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N173": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N174": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "H175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "I175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "J175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "K175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "L175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "M175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ],
+   "N175": [
+    "Unit cost",
+    0,
+    "No rate supplied, using zero · "
+   ]
+  },
+  "percent": [
+   "F40",
+   "G40",
+   "H40",
+   "I40",
+   "J40",
+   "K40",
+   "L40",
+   "M40",
+   "N40",
+   "F44",
+   "G44",
+   "H44",
+   "I44",
+   "J44",
+   "K44",
+   "L44",
+   "M44",
+   "N44",
+   "F49",
+   "G49",
+   "H49",
+   "I49",
+   "J49",
+   "K49",
+   "L49",
+   "M49",
+   "N49",
+   "F50",
+   "G50",
+   "H50",
+   "I50",
+   "J50",
+   "K50",
+   "L50",
+   "M50",
+   "N50",
+   "F51",
+   "G51",
+   "H51",
+   "I51",
+   "J51",
+   "K51",
+   "L51",
+   "M51",
+   "N51",
+   "F52",
+   "G52",
+   "H52",
+   "I52",
+   "J52",
+   "K52",
+   "L52",
+   "M52",
+   "N52",
+   "F56",
+   "G56",
+   "H56",
+   "I56",
+   "J56",
+   "K56",
+   "L56",
+   "M56",
+   "N56",
+   "F71",
+   "G71",
+   "H71",
+   "I71",
+   "J71",
+   "K71",
+   "L71",
+   "M71",
+   "N71",
+   "F127",
+   "G127",
+   "H127",
+   "I127",
+   "J127",
+   "K127",
+   "L127",
+   "M127",
+   "N127",
+   "F181",
+   "G181",
+   "H181",
+   "I181",
+   "J181",
+   "K181",
+   "L181",
+   "M181",
+   "N181",
+   "F195",
+   "G195",
+   "H195",
+   "I195",
+   "J195",
+   "K195",
+   "L195",
+   "M195",
+   "N195",
+   "F238",
+   "G238",
+   "H238",
+   "I238",
+   "J238",
+   "K238",
+   "L238",
+   "M238",
+   "N238"
+  ],
+  "G20": "-G12",
+  "H20": "-H12",
+  "I20": "-I12",
+  "J20": "-J12",
+  "K20": "-K12",
+  "L20": "-L12",
+  "M20": "-M12",
+  "N20": "-N12",
+  "E22": "1*OilMillion",
+  "E36": "1569731*Barrel",
+  "F36": "1569731*Barrel",
+  "F40": 0.0567,
+  "G40": 0.0567,
+  "H40": 0.0567,
+  "I40": 0.0567,
+  "J40": 0.0567,
+  "K40": 0.0567,
+  "L40": 0.0567,
+  "M40": 0.0567,
+  "N40": 0.0567,
+  "F44": 0.006,
+  "G44": 0.006,
+  "H44": 0.006,
+  "I44": 0.006,
+  "J44": 0.006,
+  "K44": 0.006,
+  "L44": 0.006,
+  "M44": 0.006,
+  "N44": 0.006,
+  "F56": 0.018000000000000002,
+  "G56": 0.018000000000000002,
+  "H56": 0.018000000000000002,
+  "I56": 0.018000000000000002,
+  "J56": 0.018000000000000002,
+  "K56": 0.018000000000000002,
+  "L56": 0.018000000000000002,
+  "M56": 0.018000000000000002,
+  "N56": 0.018000000000000002,
+  "F79": "-F12/(1-(F40+F44))",
+  "G79": "-G12/(1-(G40+G44))",
+  "H79": "-H12/(1-(H40+H44))",
+  "I79": "-I12/(1-(I40+I44))",
+  "J79": "-J12/(1-(J40+J44))",
+  "K79": "-K12/(1-(K40+K44))",
+  "L79": "-L12/(1-(L40+L44))",
+  "M79": "-M12/(1-(M40+M44))",
+  "N79": "-N12/(1-(N40+N44))",
+  "G105": "MAX(-G312,0)",
+  "H105": "MAX(-H312,0)",
+  "I105": "MAX(-I312,0)",
+  "J105": "MAX(-J312,0)",
+  "K105": "MAX(-K312,0)",
+  "L105": "MAX(-L312,0)",
+  "M105": "MAX(-M312,0)",
+  "N105": "MAX(-N312,0)",
+  "F132": "-F13/(1-F127)",
+  "G132": "-G13/(1-G127)",
+  "H132": "-H13/(1-H127)",
+  "I132": "-I13/(1-I127)",
+  "J132": "-J13/(1-J127)",
+  "K132": "-K13/(1-K127)",
+  "L132": "-L13/(1-L127)",
+  "M132": "-M13/(1-M127)",
+  "N132": "-N13/(1-N127)",
+  "F136": "0.002/GasVolume",
+  "G136": "0.002/GasVolume",
+  "H136": "0.002/GasVolume",
+  "I136": "0.002/GasVolume",
+  "J136": "0.002/GasVolume",
+  "K136": "0.002/GasVolume",
+  "L136": "0.002/GasVolume",
+  "M136": "0.002/GasVolume",
+  "N136": "0.002/GasVolume",
+  "G162": "MAX(-G313,0)",
+  "H162": "MAX(-H313,0)",
+  "I162": "MAX(-I313,0)",
+  "J162": "MAX(-J313,0)",
+  "K162": "MAX(-K313,0)",
+  "L162": "MAX(-L313,0)",
+  "M162": "MAX(-M313,0)",
+  "N162": "MAX(-N313,0)",
+  "F194": "F20",
+  "G194": "G20",
+  "H194": "H20",
+  "I194": "I20",
+  "J194": "J20",
+  "K194": "K20",
+  "L194": "L20",
+  "M194": "M20",
+  "N194": "N20",
+  "F195": "F40+F44",
+  "G195": "G40+G44",
+  "H195": "H40+H44",
+  "I195": "I40+I44",
+  "J195": "J40+J44",
+  "K195": "K40+K44",
+  "L195": "L40+L44",
+  "M195": "M40+M44",
+  "N195": "N40+N44",
+  "F196": "F194/(1-F195)",
+  "G196": "G194/(1-G195)",
+  "H196": "H194/(1-H195)",
+  "I196": "I194/(1-I195)",
+  "J196": "J194/(1-J195)",
+  "K196": "K194/(1-K195)",
+  "L196": "L194/(1-L195)",
+  "M196": "M194/(1-M195)",
+  "N196": "N194/(1-N195)",
+  "F201": "F196*F49*F40",
+  "G201": "G196*G49*G40",
+  "H201": "H196*H49*H40",
+  "I201": "I196*I49*I40",
+  "J201": "J196*J49*J40",
+  "K201": "K196*K49*K40",
+  "L201": "L196*L49*L40",
+  "M201": "M196*M49*M40",
+  "N201": "N196*N49*N40",
+  "F202": "F196*F50*F40",
+  "G202": "G196*G50*G40",
+  "H202": "H196*H50*H40",
+  "I202": "I196*I50*I40",
+  "J202": "J196*J50*J40",
+  "K202": "K196*K50*K40",
+  "L202": "L196*L50*L40",
+  "M202": "M196*M50*M40",
+  "N202": "N196*N50*N40",
+  "F203": "F196*F51*F40",
+  "G203": "G196*G51*G40",
+  "H203": "H196*H51*H40",
+  "I203": "I196*I51*I40",
+  "J203": "J196*J51*J40",
+  "K203": "K196*K51*K40",
+  "L203": "L196*L51*L40",
+  "M203": "M196*M51*M40",
+  "N203": "N196*N51*N40",
+  "F204": "F196*F52*F40",
+  "G204": "G196*G52*G40",
+  "H204": "H196*H52*H40",
+  "I204": "I196*I52*I40",
+  "J204": "J196*J52*J40",
+  "K204": "K196*K52*K40",
+  "L204": "L196*L52*L40",
+  "M204": "M196*M52*M40",
+  "N204": "N196*N52*N40",
+  "F206": "F196*F56",
+  "G206": "G196*G56",
+  "H206": "H196*H56",
+  "I206": "I196*I56",
+  "J206": "J196*J56",
+  "K206": "K196*K56",
+  "L206": "L196*L56",
+  "M206": "M196*M56",
+  "N206": "N196*N56",
+  "F208": "-F13",
+  "G208": "-G13",
+  "H208": "-H13",
+  "I208": "-I13",
+  "J208": "-J13",
+  "K208": "-K13",
+  "L208": "-L13",
+  "M208": "-M13",
+  "N208": "-N13",
+  "F212": "F194",
+  "G212": "G194",
+  "H212": "H194",
+  "I212": "I194",
+  "J212": "J194",
+  "K212": "K194",
+  "L212": "L194",
+  "M212": "M194",
+  "N212": "N194",
+  "H213": "G208/D66",
+  "I213": "H208/D66",
+  "J213": "I208/D66",
+  "K213": "J208/D66",
+  "L213": "K208/D66",
+  "M213": "L208/D66",
+  "N213": "M208/D66",
+  "H214": "MAX((H212-G212)/5+H213,0)",
+  "I214": "MAX((I212-H212)/5+I213,0)",
+  "J214": "MAX((J212-I212)/5+J213,0)",
+  "K214": "MAX((K212-J212)/5+K213,0)",
+  "L214": "MAX((L212-K212)/5+L213,0)",
+  "M214": "MAX((M212-L212)/5+M213,0)",
+  "N214": "MAX((N212-M212)/5+N213,0)",
+  "H218": "H212*H26",
+  "I218": "I212*I26",
+  "J218": "J212*J26",
+  "K218": "K212*K26",
+  "L218": "L212*L26",
+  "M218": "M212*M26",
+  "N218": "N212*N26",
+  "H219": "H212*H27",
+  "I219": "I212*I27",
+  "J219": "J212*J27",
+  "K219": "K212*K27",
+  "L219": "L212*L27",
+  "M219": "M212*M27",
+  "N219": "N212*N27",
+  "H220": "H212*H28",
+  "I220": "I212*I28",
+  "J220": "J212*J28",
+  "K220": "K212*K28",
+  "L220": "L212*L28",
+  "M220": "M212*M28",
+  "N220": "N212*N28",
+  "H223": "H212*H32",
+  "I223": "I212*I32",
+  "J223": "J212*J32",
+  "K223": "K212*K32",
+  "L223": "L212*L32",
+  "M223": "M212*M32",
+  "N223": "N212*N32",
+  "H224": "H212*H33",
+  "I224": "I212*I33",
+  "J224": "J212*J33",
+  "K224": "K212*K33",
+  "L224": "L212*L33",
+  "M224": "M212*M33",
+  "N224": "N212*N33",
+  "H225": "H212*H34",
+  "I225": "I212*I34",
+  "J225": "J212*J34",
+  "K225": "K212*K34",
+  "L225": "L212*L34",
+  "M225": "M212*M34",
+  "N225": "N212*N34",
+  "F231": "F203*LiquidCarbon+(F204+F206)*GasCarbon+F202*SolidCarbon",
+  "G231": "G203*LiquidCarbon+(G204+G206)*GasCarbon+G202*SolidCarbon",
+  "H231": "H203*LiquidCarbon+(H204+H206)*GasCarbon+H202*SolidCarbon",
+  "I231": "I203*LiquidCarbon+(I204+I206)*GasCarbon+I202*SolidCarbon",
+  "J231": "J203*LiquidCarbon+(J204+J206)*GasCarbon+J202*SolidCarbon",
+  "K231": "K203*LiquidCarbon+(K204+K206)*GasCarbon+K202*SolidCarbon",
+  "L231": "L203*LiquidCarbon+(L204+L206)*GasCarbon+L202*SolidCarbon",
+  "M231": "M203*LiquidCarbon+(M204+M206)*GasCarbon+M202*SolidCarbon",
+  "N231": "N203*LiquidCarbon+(N204+N206)*GasCarbon+N202*SolidCarbon",
+  "F232": "F203*LiquidMethane+(F204*F206)*GasMethane+F202*SolidMethane",
+  "G232": "G203*LiquidMethane+(G204+G206)*GasMethane+G202*SolidMethane",
+  "H232": "H203*LiquidMethane+(H204+H206)*GasMethane+H202*SolidMethane",
+  "I232": "I203*LiquidMethane+(I204+I206)*GasMethane+I202*SolidMethane",
+  "J232": "J203*LiquidMethane+(J204+J206)*GasMethane+J202*SolidMethane",
+  "K232": "K203*LiquidMethane+(K204+K206)*GasMethane+K202*SolidMethane",
+  "L232": "L203*LiquidMethane+(L204+L206)*GasMethane+L202*SolidMethane",
+  "M232": "M203*LiquidMethane+(M204+M206)*GasMethane+M202*SolidMethane",
+  "N232": "N203*LiquidMethane+(N204+N206)*GasMethane+N202*SolidMethane",
+  "F233": "F203*LiquidNitrous+(F204+F206)*GasNitrous+F202*SolidNitrous",
+  "G233": "G203*LiquidNitrous+(G204+G206)*GasNitrous+G202*SolidNitrous",
+  "H233": "H203*LiquidNitrous+(H204+H206)*GasNitrous+H202*SolidNitrous",
+  "I233": "I203*LiquidNitrous+(I204+I206)*GasNitrous+I202*SolidNitrous",
+  "J233": "J203*LiquidNitrous+(J204+J206)*GasNitrous+J202*SolidNitrous",
+  "K233": "K203*LiquidNitrous+(K204+K206)*GasNitrous+K202*SolidNitrous",
+  "L233": "L203*LiquidNitrous+(L204+L206)*GasNitrous+L202*SolidNitrous",
+  "M233": "M203*LiquidNitrous+(M204+M206)*GasNitrous+M202*SolidNitrous",
+  "N233": "N203*LiquidNitrous+(N204+N206)*GasNitrous+N202*SolidNitrous",
+  "F237": "F196",
+  "G237": "G196",
+  "H237": "H196",
+  "I237": "I196",
+  "J237": "J196",
+  "K237": "K196",
+  "L237": "L196",
+  "M237": "M196",
+  "N237": "N196",
+  "F238": "F71",
+  "G238": "G71",
+  "H238": "H71",
+  "I238": "I71",
+  "J238": "J71",
+  "K238": "K71",
+  "L238": "L71",
+  "M238": "M71",
+  "N238": "N71",
+  "F239": "F237/(1-F238)",
+  "G239": "G237/(1-G238)",
+  "H239": "H237/(1-H238)",
+  "I239": "I237/(1-I238)",
+  "J239": "J237/(1-J238)",
+  "K239": "K237/(1-K238)",
+  "L239": "L237/(1-L238)",
+  "M239": "M237/(1-M238)",
+  "N239": "N237/(1-N238)",
+  "H244": "H239*H88",
+  "I244": "I239*I88",
+  "J244": "J239*J88",
+  "K244": "K239*K88",
+  "L244": "L239*L88",
+  "M244": "M239*M88",
+  "N244": "N239*N88",
+  "H245": "H239*H89",
+  "I245": "I239*I89",
+  "J245": "J239*J89",
+  "K245": "K239*K89",
+  "L245": "L239*L89",
+  "M245": "M239*M89",
+  "N245": "N239*N89",
+  "H246": "H239*H90",
+  "I246": "I239*I90",
+  "J246": "J239*J90",
+  "K246": "K239*K90",
+  "L246": "L239*L90",
+  "M246": "M239*M90",
+  "N246": "N239*N90",
+  "H249": "H239*H94",
+  "I249": "I239*I94",
+  "J249": "J239*J94",
+  "K249": "K239*K94",
+  "L249": "L239*L94",
+  "M249": "M239*M94",
+  "N249": "N239*N94",
+  "H250": "H239*H95",
+  "I250": "I239*I95",
+  "J250": "J239*J95",
+  "K250": "K239*K95",
+  "L250": "L239*L95",
+  "M250": "M239*M95",
+  "N250": "N239*N95",
+  "H251": "H239*H96",
+  "I251": "I239*I96",
+  "J251": "J239*J96",
+  "K251": "K239*K96",
+  "L251": "L239*L96",
+  "M251": "M239*M96",
+  "N251": "N239*N96",
+  "H255": "H105*H110",
+  "I255": "I105*I110",
+  "J255": "J105*J110",
+  "K255": "K105*K110",
+  "L255": "L105*L110",
+  "M255": "M105*M110",
+  "N255": "N105*N110",
+  "H256": "H105*H111",
+  "I256": "I105*I111",
+  "J256": "J105*J111",
+  "K256": "K105*K111",
+  "L256": "L105*L111",
+  "M256": "M105*M111",
+  "N256": "N105*N111",
+  "H257": "H105*H112",
+  "I257": "I105*I112",
+  "J257": "J105*J112",
+  "K257": "K105*K112",
+  "L257": "L105*L112",
+  "M257": "M105*M112",
+  "N257": "N105*N112",
+  "H260": "H105*H116",
+  "I260": "I105*I116",
+  "J260": "J105*J116",
+  "K260": "K105*K116",
+  "L260": "L105*L116",
+  "M260": "M105*M116",
+  "N260": "N105*N116",
+  "H261": "H105*H117",
+  "I261": "I105*I117",
+  "J261": "J105*J117",
+  "K261": "K105*K117",
+  "L261": "L105*L117",
+  "M261": "M105*M117",
+  "N261": "N105*N117",
+  "H262": "H105*H118",
+  "I262": "I105*I118",
+  "J262": "J105*J118",
+  "K262": "K105*K118",
+  "L262": "L105*L118",
+  "M262": "M105*M118",
+  "N262": "N105*N118",
+  "H267": "H140*H132",
+  "I267": "I140*I132",
+  "J267": "J140*J132",
+  "K267": "K140*K132",
+  "L267": "L140*L132",
+  "M267": "M140*M132",
+  "N267": "N140*N132",
+  "H268": "H141*H132",
+  "I268": "I141*I132",
+  "J268": "J141*J132",
+  "K268": "K141*K132",
+  "L268": "L141*L132",
+  "M268": "M141*M132",
+  "N268": "N141*N132",
+  "H269": "H142*H132",
+  "I269": "I142*I132",
+  "J269": "J142*J132",
+  "K269": "K142*K132",
+  "L269": "L142*L132",
+  "M269": "M142*M132",
+  "N269": "N142*N132",
+  "H272": "H146*H132",
+  "I272": "I146*I132",
+  "J272": "J146*J132",
+  "K272": "K146*K132",
+  "L272": "L146*L132",
+  "M272": "M146*M132",
+  "N272": "N146*N132",
+  "H273": "H147*H132",
+  "I273": "I147*I132",
+  "J273": "J147*J132",
+  "K273": "K147*K132",
+  "L273": "L147*L132",
+  "M273": "M147*M132",
+  "N273": "N147*N132",
+  "H274": "H148*H132",
+  "I274": "I148*I132",
+  "J274": "J148*J132",
+  "K274": "K148*K132",
+  "L274": "L148*L132",
+  "M274": "M148*M132",
+  "N274": "N148*N132",
+  "H276": "H136*H132",
+  "I276": "I136*I132",
+  "J276": "J136*J132",
+  "K276": "K136*K132",
+  "L276": "L136*L132",
+  "M276": "M136*M132",
+  "N276": "N136*N132",
+  "G280": "G162/(1-G181)",
+  "H280": "H162",
+  "I280": "I162",
+  "J280": "J162",
+  "K280": "K162",
+  "L280": "L162",
+  "M280": "M162",
+  "N280": "N162",
+  "H283": "H280*H167",
+  "I283": "I280*I167",
+  "J283": "J280*J167",
+  "K283": "K280*K167",
+  "L283": "L280*L167",
+  "M283": "M280*M167",
+  "N283": "N280*N167",
+  "H284": "H280*H168",
+  "I284": "I280*I168",
+  "J284": "J280*J168",
+  "K284": "K280*K168",
+  "L284": "L280*L168",
+  "M284": "M280*M168",
+  "N284": "N280*N168",
+  "H285": "H280*H169",
+  "I285": "I280*I169",
+  "J285": "J280*J169",
+  "K285": "K280*K169",
+  "L285": "L280*L169",
+  "M285": "M280*M169",
+  "N285": "N280*N169",
+  "H288": "H280*H173",
+  "I288": "I280*I173",
+  "J288": "J280*J173",
+  "K288": "K280*K173",
+  "L288": "L280*L173",
+  "M288": "M280*M173",
+  "N288": "N280*N173",
+  "H289": "H280*H174",
+  "I289": "I280*I174",
+  "J289": "J280*J174",
+  "K289": "K280*K174",
+  "L289": "L280*L174",
+  "M289": "M280*M174",
+  "N289": "N280*N174",
+  "H290": "H280*H175",
+  "I290": "I280*I175",
+  "J290": "J280*J175",
+  "K290": "K280*K175",
+  "L290": "L280*L175",
+  "M290": "M280*M175",
+  "N290": "N280*N175",
+  "G295": "G280*GasCarbon",
+  "H295": "H280*GasCarbon",
+  "I295": "I280*GasCarbon",
+  "J295": "J280*GasCarbon",
+  "K295": "K280*GasCarbon",
+  "L295": "L280*GasCarbon",
+  "M295": "M280*GasCarbon",
+  "N295": "N280*GasCarbon",
+  "G296": "G280*GasMethane",
+  "H296": "H280*GasMethane",
+  "I296": "I280*GasMethane",
+  "J296": "J280*GasMethane",
+  "K296": "K280*GasMethane",
+  "L296": "L280*GasMethane",
+  "M296": "M280*GasMethane",
+  "N296": "N280*GasMethane",
+  "G297": "G280*GasNitrous",
+  "H297": "H280*GasNitrous",
+  "I297": "I280*GasNitrous",
+  "J297": "J280*GasNitrous",
+  "K297": "K280*GasNitrous",
+  "L297": "L280*GasNitrous",
+  "M297": "M280*GasNitrous",
+  "N297": "N280*GasNitrous",
+  "F308": "-F11",
+  "G308": "-G11",
+  "H308": "-H11",
+  "I308": "-I11",
+  "J308": "-J11",
+  "K308": "-K11",
+  "L308": "-L11",
+  "M308": "-M11",
+  "N308": "-N11",
+  "F309": "-F12",
+  "G309": "-G12",
+  "H309": "-H12",
+  "I309": "-I12",
+  "J309": "-J12",
+  "K309": "-K12",
+  "L309": "-L12",
+  "M309": "-M12",
+  "N309": "-N12",
+  "F310": "-F13",
+  "G310": "-G13",
+  "H310": "-H13",
+  "I310": "-I13",
+  "J310": "-J13",
+  "K310": "-K13",
+  "L310": "-L13",
+  "M310": "-M13",
+  "N310": "-N13",
+  "F311": "F11-F202",
+  "G311": "G11-G202",
+  "H311": "H11-H202",
+  "I311": "I11-I202",
+  "J311": "J11-J202",
+  "K311": "K11-K202",
+  "L311": "L11-L202",
+  "M311": "M11-M202",
+  "N311": "N11-N202",
+  "F312": "-F239",
+  "G312": "-G239",
+  "H312": "-H239",
+  "I312": "-I239",
+  "J312": "-J239",
+  "K312": "-K239",
+  "L312": "-L239",
+  "M312": "-M239",
+  "N312": "-N239",
+  "G313": "G13-G206",
+  "H313": "H13-H206",
+  "I313": "I13-I206",
+  "J313": "J13-J206",
+  "K313": "K13-K206",
+  "L313": "L13-L206",
+  "M313": "M13-M206",
+  "N313": "N13-N206",
+  "G314": "-(SUM(G311:G313)+SUM(G308:G310))",
+  "H314": "-(SUM(H311:H313)+SUM(H308:H310))",
+  "I314": "-(SUM(I311:I313)+SUM(I308:I310))",
+  "J314": "-(SUM(J311:J313)+SUM(J308:J310))",
+  "K314": "-(SUM(K311:K313)+SUM(K308:K310))",
+  "L314": "-(SUM(L311:L313)+SUM(L308:L310))",
+  "M314": "-(SUM(M311:M313)+SUM(M308:M310))",
+  "N314": "-(SUM(N311:N313)+SUM(N308:N310))",
+  "F315": "SUM(F308:F314)",
+  "G315": "SUM(G308:G314)",
+  "H315": "SUM(H308:H314)",
+  "I315": "SUM(I308:I314)",
+  "J315": "SUM(J308:J314)",
+  "K315": "SUM(K308:K314)",
+  "L315": "SUM(L308:L314)",
+  "M315": "SUM(M308:M314)",
+  "N315": "SUM(N308:N314)",
+  "H326": "SUM(H255,H244,H218)",
+  "I326": "SUM(I255,I244,I218)",
+  "J326": "SUM(J255,J244,J218)",
+  "K326": "SUM(K255,K244,K218)",
+  "L326": "SUM(L255,L244,L218)",
+  "M326": "SUM(M255,M244,M218)",
+  "N326": "SUM(N255,N244,N218)",
+  "H327": "SUM(H256,H245,H219)",
+  "I327": "SUM(I256,I245,I219)",
+  "J327": "SUM(J256,J245,J219)",
+  "K327": "SUM(K256,K245,K219)",
+  "L327": "SUM(L256,L245,L219)",
+  "M327": "SUM(M256,M245,M219)",
+  "N327": "SUM(N256,N245,N219)",
+  "H328": "SUM(H257,H246,H220)",
+  "I328": "SUM(I257,I246,I220)",
+  "J328": "SUM(J257,J246,J220)",
+  "K328": "SUM(K257,K246,K220)",
+  "L328": "SUM(L257,L246,L220)",
+  "M328": "SUM(M257,M246,M220)",
+  "N328": "SUM(N257,N246,N220)",
+  "H329": "SUM(H260,H249,H223)",
+  "I329": "SUM(I260,I249,I223)",
+  "J329": "SUM(J260,J249,J223)",
+  "K329": "SUM(K260,K249,K223)",
+  "L329": "SUM(L260,L249,L223)",
+  "M329": "SUM(M260,M249,M223)",
+  "N329": "SUM(N260,N249,N223)",
+  "H330": "SUM(H261,H250,H224)",
+  "I330": "SUM(I261,I250,I224)",
+  "J330": "SUM(J261,J250,J224)",
+  "K330": "SUM(K261,K250,K224)",
+  "L330": "SUM(L261,L250,L224)",
+  "M330": "SUM(M261,M250,M224)",
+  "N330": "SUM(N261,N250,N224)",
+  "H331": "SUM(H262,H251,H225)",
+  "I331": "SUM(I262,I251,I225)",
+  "J331": "SUM(J262,J251,J225)",
+  "K331": "SUM(K262,K251,K225)",
+  "L331": "SUM(L262,L251,L225)",
+  "M331": "SUM(M262,M251,M225)",
+  "N331": "SUM(N262,N251,N225)",
+  "H336": "SUM(H267,H283)",
+  "I336": "SUM(I267,I283)",
+  "J336": "SUM(J267,J283)",
+  "K336": "SUM(K267,K283)",
+  "L336": "SUM(L267,L283)",
+  "M336": "SUM(M267,M283)",
+  "N336": "SUM(N267,N283)",
+  "H337": "SUM(H268,H284)",
+  "I337": "SUM(I268,I284)",
+  "J337": "SUM(J268,J284)",
+  "K337": "SUM(K268,K284)",
+  "L337": "SUM(L268,L284)",
+  "M337": "SUM(M268,M284)",
+  "N337": "SUM(N268,N284)",
+  "H338": "SUM(H269,H285)",
+  "I338": "SUM(I269,I285)",
+  "J338": "SUM(J269,J285)",
+  "K338": "SUM(K269,K285)",
+  "L338": "SUM(L269,L285)",
+  "M338": "SUM(M269,M285)",
+  "N338": "SUM(N269,N285)",
+  "H339": "SUM(H272,H288)",
+  "I339": "SUM(I272,I288)",
+  "J339": "SUM(J272,J288)",
+  "K339": "SUM(K272,K288)",
+  "L339": "SUM(L272,L288)",
+  "M339": "SUM(M272,M288)",
+  "N339": "SUM(N272,N288)",
+  "H340": "SUM(H273,H289)",
+  "I340": "SUM(I273,I289)",
+  "J340": "SUM(J273,J289)",
+  "K340": "SUM(K273,K289)",
+  "L340": "SUM(L273,L289)",
+  "M340": "SUM(M273,M289)",
+  "N340": "SUM(N273,N289)",
+  "H341": "SUM(H274,H290)",
+  "I341": "SUM(I274,I290)",
+  "J341": "SUM(J274,J290)",
+  "K341": "SUM(K274,K290)",
+  "L341": "SUM(L274,L290)",
+  "M341": "SUM(M274,M290)",
+  "N341": "SUM(N274,N290)",
+  "F353": "SUM(F299,F235)",
+  "G353": "SUM(G299,G235)",
+  "H353": "SUM(H299,H235)",
+  "I353": "SUM(I299,I235)",
+  "J353": "SUM(J299,J235)",
+  "K353": "SUM(K299,K235)",
+  "L353": "SUM(L299,L235)",
+  "M353": "SUM(M299,M235)",
+  "F903": "F863*LiquidCarbon",
+  "G903": "G863*LiquidCarbon",
+  "H903": "H863*LiquidCarbon",
+  "I903": "I863*LiquidCarbon",
+  "J903": "J863*LiquidCarbon",
+  "K903": "K863*LiquidCarbon",
+  "L903": "L863*LiquidCarbon",
+  "M903": "M863*LiquidCarbon",
+  "N903": "N863*LiquidCarbon",
+  "F904": "F863*LiquidMethane",
+  "G904": "G863*LiquidMethane",
+  "H904": "H863*LiquidMethane",
+  "I904": "I863*LiquidMethane",
+  "J904": "J863*LiquidMethane",
+  "K904": "K863*LiquidMethane",
+  "L904": "L863*LiquidMethane",
+  "M904": "M863*LiquidMethane",
+  "N904": "N863*LiquidMethane",
+  "F905": "F863*LiquidNitrous",
+  "G905": "G863*LiquidNitrous",
+  "H905": "H863*LiquidNitrous",
+  "I905": "I863*LiquidNitrous",
+  "J905": "J863*LiquidNitrous",
+  "K905": "K863*LiquidNitrous",
+  "L905": "L863*LiquidNitrous",
+  "M905": "M863*LiquidNitrous",
+  "N905": "N863*LiquidNitrous",
+  "D66": 60
+ },
+ "xviib": {
+  "external": {
+   "G15": [
+    "Annual nuclear balance",
+    -5.333234400000001
+   ],
+   "H15": [
+    "Annual nuclear balance",
+    -9.857993142857143
+   ],
+   "I15": [
+    "Annual nuclear balance",
+    -13.625787881438592
+   ],
+   "J15": [
+    "Annual nuclear balance",
+    -27.0173842595341
+   ],
+   "K15": [
+    "Annual nuclear balance",
+    -47.79451176685758
+   ],
+   "L15": [
+    "Annual nuclear balance",
+    -84.54983402866554
+   ],
+   "M15": [
+    "Annual nuclear balance",
+    -149.5710316938948
+   ]
+  },
+  "percent": [],
+  "E23": "(K23-G23)/(K21-G21)",
+  "F23": "(INRCr/CoalMillion)",
+  "H23": "56.1290396268338*((Dollar/CoalTonne))",
+  "I23": "53.4445182685877*((Dollar/CoalTonne))",
+  "J23": "50.7334263912923*((Dollar/CoalTonne))",
+  "K23": "48.2333565841901*((Dollar/CoalTonne))",
+  "L23": "45.8564865978959*((Dollar/CoalTonne))",
+  "M23": "43.5967453235935*((Dollar/CoalTonne))",
+  "N23": "41.4483608279201*((Dollar/CoalTonne))",
+  "E24": "(K24-G24)/(K21-G21)",
+  "F24": "(INRCr/CoalMillion)",
+  "G24": "57.5107097907814*((Dollar/CoalTonne))",
+  "H24": "53.4562282160321*((Dollar/CoalTonne))",
+  "I24": "50.8995412081788*((Dollar/CoalTonne))",
+  "J24": "48.3175489440879*((Dollar/CoalTonne))",
+  "K24": "45.936530080181*((Dollar/CoalTonne))",
+  "L24": "43.6728443789485*((Dollar/CoalTonne))",
+  "M24": "41.5207098319938*((Dollar/CoalTonne))",
+  "N24": "39.4746293599239*((Dollar/CoalTonne))",
+  "E25": "(K25-G25)/(K21-G21)",
+  "F25": "(INRCr/CoalMillion)",
+  "G25": "57.5107097907814*((Dollar/CoalTonne))",
+  "H25": "50.7834168052305*((Dollar/CoalTonne))",
+  "I25": "48.3545641477698*((Dollar/CoalTonne))",
+  "J25": "45.9016714968835*((Dollar/CoalTonne))",
+  "K25": "43.639703576172*((Dollar/CoalTonne))",
+  "L25": "41.4892021600011*((Dollar/CoalTonne))",
+  "M25": "39.4446743403941*((Dollar/CoalTonne))",
+  "N25": "37.5008978919277*((Dollar/CoalTonne))",
+  "E29": "(K29-G29)/(K27-G27)",
+  "F29": "(INRCr/CoalMillion)",
+  "G29": "50.7527777777778*((1*(Dollar/Barrel)))",
+  "H29": "63.732942709167*((1*(Dollar/Barrel)))",
+  "I29": "65.7598350421351*((1*(Dollar/Barrel)))",
+  "J29": "67.6445685217231*((1*(Dollar/Barrel)))",
+  "K29": "69.6895099628276*((1*(Dollar/Barrel)))",
+  "L29": "71.7962713783798*((1*(Dollar/Barrel)))",
+  "M29": "73.9667216283697*((1*(Dollar/Barrel)))",
+  "N29": "76.2027860696991*((1*(Dollar/Barrel)))",
+  "E30": "(K30-G30)/(K27-G27)",
+  "F30": "(INRCr/CoalMillion)",
+  "G30": "50.7527777777778*((1*(Dollar/Barrel)))",
+  "H30": "60.6980406753972*((1*(Dollar/Barrel)))",
+  "I30": "62.6284143258429*((1*(Dollar/Barrel)))",
+  "J30": "64.4233985921172*((1*(Dollar/Barrel)))",
+  "K30": "66.3709618693596*((1*(Dollar/Barrel)))",
+  "L30": "68.3774013127427*((1*(Dollar/Barrel)))",
+  "M30": "70.4444967889236*((1*(Dollar/Barrel)))",
+  "N30": "72.574081971142*((1*(Dollar/Barrel)))",
+  "E31": "(K31-G31)/(K27-G27)",
+  "F31": "(INRCr/CoalMillion)",
+  "G31": "50.7527777777778*((1*(Dollar/Barrel)))",
+  "H31": "57.6631386416273*((1*(Dollar/Barrel)))",
+  "I31": "59.4969936095508*((1*(Dollar/Barrel)))",
+  "J31": "61.2022286625114*((1*(Dollar/Barrel)))",
+  "K31": "63.0524137758916*((1*(Dollar/Barrel)))",
+  "L31": "64.9585312471056*((1*(Dollar/Barrel)))",
+  "M31": "66.9222719494774*((1*(Dollar/Barrel)))",
+  "N31": "68.9453778725849*((1*(Dollar/Barrel)))",
+  "E35": "(K35-G35)/(K33-G33)",
+  "F35": "(INRCr/CoalMillion)",
+  "G35": "10.4013485602871*((1*(Dollar/GasHeat)))",
+  "H35": "7.90600884012027*((1*(Dollar/GasHeat)))",
+  "I35": "8.18865141153266*((1*(Dollar/GasHeat)))",
+  "J35": "8.45557106521539*((1*(Dollar/GasHeat)))",
+  "K35": "8.74451582632652*((1*(Dollar/GasHeat)))",
+  "L35": "9.04333444153096*((1*(Dollar/GasHeat)))",
+  "M35": "9.35236432132295*((1*(Dollar/GasHeat)))",
+  "N35": "9.67195440622753*((1*(Dollar/GasHeat)))",
+  "E36": "(K36-G36)/(K33-G33)",
+  "F36": "(INRCr/CoalMillion)",
+  "G36": "10.4013485602871*((1*(Dollar/GasHeat)))",
+  "H36": "7.52953222868597*((1*(Dollar/GasHeat)))",
+  "I36": "7.79871563003111*((1*(Dollar/GasHeat)))",
+  "J36": "8.05292482401466*((1*(Dollar/GasHeat)))",
+  "K36": "8.32811031078716*((1*(Dollar/GasHeat)))",
+  "L36": "8.61269946812472*((1*(Dollar/GasHeat)))",
+  "M36": "8.90701363935519*((1*(Dollar/GasHeat)))",
+  "N36": "9.21138514878812*((1*(Dollar/GasHeat)))",
+  "E37": "(K37-G37)/(K33-G33)",
+  "F37": "(INRCr/CoalMillion)",
+  "G37": "10.4013485602871*((1*(Dollar/GasHeat)))",
+  "H37": "7.15305561725167*((1*(Dollar/GasHeat)))",
+  "I37": "7.40877984852955*((1*(Dollar/GasHeat)))",
+  "J37": "7.65027858281393*((1*(Dollar/GasHeat)))",
+  "K37": "7.9117047952478*((1*(Dollar/GasHeat)))",
+  "L37": "8.18206449471849*((1*(Dollar/GasHeat)))",
+  "M37": "8.46166295738743*((1*(Dollar/GasHeat)))",
+  "N37": "8.75081589134872*((1*(Dollar/GasHeat)))",
+  "H49": "-G9",
+  "I49": "-H9",
+  "J49": "-I9",
+  "K49": "-J9",
+  "L49": "-K9",
+  "M49": "-L9",
+  "N49": "-M9",
+  "H50": "-G10",
+  "I50": "-H10",
+  "J50": "-I10",
+  "K50": "-J10",
+  "L50": "-K10",
+  "M50": "-L10",
+  "N50": "-M10",
+  "H51": "-G11",
+  "I51": "-H11",
+  "J51": "-I11",
+  "K51": "-J11",
+  "L51": "-K11",
+  "M51": "-L11",
+  "N51": "-M11",
+  "G58": "G49*G23",
+  "H58": "H49*H23",
+  "I58": "I49*I23",
+  "J58": "J49*J23",
+  "K58": "K49*K23",
+  "L58": "L49*L23",
+  "M58": "M49*M23",
+  "N58": "N49*N23",
+  "G59": "G49*G24",
+  "H59": "H49*H24",
+  "I59": "I49*I24",
+  "J59": "J49*J24",
+  "K59": "K49*K24",
+  "L59": "L49*L24",
+  "M59": "M49*M24",
+  "N59": "N49*N24",
+  "G60": "G49*G25",
+  "H60": "H49*H25",
+  "I60": "I49*I25",
+  "J60": "J49*J25",
+  "K60": "K49*K25",
+  "L60": "L49*L25",
+  "M60": "M49*M25",
+  "N60": "N49*N25",
+  "G63": "G50*G29",
+  "H63": "H50*H29",
+  "I63": "I50*I29",
+  "J63": "J50*J29",
+  "K63": "K50*K29",
+  "L63": "L50*L29",
+  "M63": "M50*M29",
+  "N63": "N50*N29",
+  "G64": "G50*G30",
+  "H64": "H50*H30",
+  "I64": "I50*I30",
+  "J64": "J50*J30",
+  "K64": "K50*K30",
+  "L64": "L50*L30",
+  "M64": "M50*M30",
+  "N64": "N50*N30",
+  "G65": "G50*G31",
+  "H65": "H50*H31",
+  "I65": "I50*I31",
+  "J65": "J50*J31",
+  "K65": "K50*K31",
+  "L65": "L50*L31",
+  "M65": "M50*M31",
+  "N65": "N50*N31",
+  "G68": "G51*G35",
+  "H68": "H51*H35",
+  "I68": "I51*I35",
+  "J68": "J51*J35",
+  "K68": "K51*K35",
+  "L68": "L51*L35",
+  "M68": "M51*M35",
+  "N68": "N51*N35",
+  "G69": "G51*G36",
+  "H69": "H51*H36",
+  "I69": "I51*I36",
+  "J69": "J51*J36",
+  "K69": "K51*K36",
+  "L69": "L51*L36",
+  "M69": "M51*M36",
+  "N69": "N51*N36",
+  "G70": "G51*G37",
+  "H70": "H51*H37",
+  "I70": "I51*I37",
+  "J70": "J51*J37",
+  "K70": "K51*K37",
+  "L70": "L51*L37",
+  "M70": "M51*M37",
+  "N70": "N51*N37",
+  "F79": "SUM(F76:F78)",
+  "G79": "SUM(G76:G78)",
+  "H79": "SUM(H76:H78)",
+  "I79": "SUM(I76:I78)",
+  "J79": "SUM(J76:J78)",
+  "K79": "SUM(K76:K78)",
+  "L79": "SUM(L76:L78)",
+  "M79": "SUM(M76:M78)",
+  "N79": "SUM(N76:N78)",
+  "F88": "SUM(F85:F87)",
+  "G88": "SUM(G85:G87)",
+  "H88": "SUM(H85:H87)",
+  "I88": "SUM(I85:I87)",
+  "J88": "SUM(J85:J87)",
+  "K88": "SUM(K85:K87)",
+  "L88": "SUM(L85:L87)",
+  "M88": "SUM(M85:M87)",
+  "N88": "SUM(N85:N87)",
+  "F104": "F58",
+  "G104": "G58",
+  "H104": "H58",
+  "I104": "I58",
+  "J104": "J58",
+  "K104": "K58",
+  "L104": "L58",
+  "M104": "M58",
+  "N104": "N58",
+  "F105": "F59",
+  "G105": "G59",
+  "H105": "H59",
+  "I105": "I59",
+  "J105": "J59",
+  "K105": "K59",
+  "L105": "L59",
+  "M105": "M59",
+  "N105": "N59",
+  "F106": "F60",
+  "G106": "G60",
+  "H106": "H60",
+  "I106": "I60",
+  "J106": "J60",
+  "K106": "K60",
+  "L106": "L60",
+  "M106": "M60",
+  "N106": "N60",
+  "F111": "F63",
+  "G111": "G63",
+  "H111": "H63",
+  "I111": "I63",
+  "J111": "J63",
+  "K111": "K63",
+  "L111": "L63",
+  "M111": "M63",
+  "N111": "N63",
+  "F112": "F64",
+  "G112": "G64",
+  "H112": "H64",
+  "I112": "I64",
+  "J112": "J64",
+  "K112": "K64",
+  "L112": "L64",
+  "M112": "M64",
+  "N112": "N64",
+  "F113": "F65",
+  "G113": "G65",
+  "H113": "H65",
+  "I113": "I65",
+  "J113": "J65",
+  "K113": "K65",
+  "L113": "L65",
+  "M113": "M65",
+  "N113": "N65",
+  "F118": "F68",
+  "G118": "G68",
+  "H118": "H68",
+  "I118": "I68",
+  "J118": "J68",
+  "K118": "K68",
+  "L118": "L68",
+  "M118": "M68",
+  "N118": "N68",
+  "F119": "F69",
+  "G119": "G69",
+  "H119": "H69",
+  "I119": "I69",
+  "J119": "J69",
+  "K119": "K69",
+  "L119": "L69",
+  "M119": "M69",
+  "N119": "N69",
+  "F120": "F70",
+  "G120": "G70",
+  "H120": "H70",
+  "I120": "I70",
+  "J120": "J70",
+  "K120": "K70",
+  "L120": "L70",
+  "M120": "M70",
+  "N120": "N70",
+  "F722": "F682*LiquidCarbon",
+  "G722": "G682*LiquidCarbon",
+  "H722": "H682*LiquidCarbon",
+  "I722": "I682*LiquidCarbon",
+  "J722": "J682*LiquidCarbon",
+  "K722": "K682*LiquidCarbon",
+  "L722": "L682*LiquidCarbon",
+  "M722": "M682*LiquidCarbon",
+  "N722": "N682*LiquidCarbon",
+  "F723": "F682*LiquidMethane",
+  "G723": "G682*LiquidMethane",
+  "H723": "H682*LiquidMethane",
+  "I723": "I682*LiquidMethane",
+  "J723": "J682*LiquidMethane",
+  "K723": "K682*LiquidMethane",
+  "L723": "L682*LiquidMethane",
+  "M723": "M682*LiquidMethane",
+  "N723": "N682*LiquidMethane",
+  "F724": "F682*LiquidNitrous",
+  "G724": "G682*LiquidNitrous",
+  "H724": "H682*LiquidNitrous",
+  "I724": "I682*LiquidNitrous",
+  "J724": "J682*LiquidNitrous",
+  "K724": "K682*LiquidNitrous",
+  "L724": "L682*LiquidNitrous",
+  "M724": "M682*LiquidNitrous",
+  "N724": "N682*LiquidNitrous",
+  "G21": 2015,
+  "K21": 2035,
+  "G27": 2015,
+  "K27": 2035,
+  "G33": 2015,
+  "K33": 2035
+ }
+}

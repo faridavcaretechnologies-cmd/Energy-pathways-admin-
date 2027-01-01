@@ -6,7 +6,7 @@ const refOf = field => field?.source?.split('!').pop();
 
 // Presentation only: retain the existing field objects and their API mappings.
 // No cached workbook result, formula, or new editable field is introduced.
-export default function withFormulaTables(sheet, tables, range = [0, Infinity]) {
+export default function withFormulaTables(sheet, tables, range = [0, Infinity], fixedModel) {
   const source = (layouts[normalize(sheet)] || []).filter(t => t.startRow >= range[0] && t.startRow < range[1]);
   const fields = new Map(tables.flatMap(t => t.rows.flatMap(r => r.cells.filter(Boolean))).map(f => [refOf(f), f]));
   const consumed = new Set();
@@ -25,6 +25,11 @@ export default function withFormulaTables(sheet, tables, range = [0, Infinity]) 
     const rows = layout.rows.filter(r => !representedRows.has(r.id)).map(r => {
       const original = matches.flatMap(t => t.rows).find(row => row.cells.some(f => f && r.refs.includes(refOf(f))));
       return { ...original, id: r.id, chosen: r.chosen, label: r.workbookDescription !== undefined ? r.label : original?.label || r.label, workbookDescription: r.workbookDescription, description: original?.description || r.description, unit: original?.unit || matches[0]?.rows[0]?.unit || r.unit,
+        formulaRefs: layout.columnRefs.map(c => {
+          const ref = c + r.id;
+          const fixed = r.refs.includes(ref) && !fields.has(ref) && typeof fixedModel?.[ref] === 'number';
+          return fixed || r.formulas?.includes(ref) ? ref : null;
+        }),
         cells: layout.columnRefs.map(c => fields.get(c + r.id) || null) };
     });
     return { ...(matches[0] || {}), metadataColumns: matches[0]?.metadataColumns || layout.metadataColumns, title: layout.estimate ? `${layout.title} — ${layout.estimate}` : matches.length === 1 ? matches[0].title : layout.title, columns: layout.columns,

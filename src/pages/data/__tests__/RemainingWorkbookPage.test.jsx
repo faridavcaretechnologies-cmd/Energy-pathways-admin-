@@ -96,7 +96,19 @@ test.each(['IX','X','XI','XII','XIII','XIV','XVII'])('%s loads its API and rende
     for (let i=0;i<config.sections.length;i++) {
       if (tabs.length) await act(async()=>tabs[i].click());
       expect(fetchSheetInputs.mock.calls.at(-1)[0]).toBe(config.sections[i].sheet);
-      const inputs = [...container.querySelectorAll('input')];
+      const inputs = [...container.querySelectorAll('input[name]')];
+      if (sheet === 'XVII') {
+        const outputs = [...container.querySelectorAll('[data-calculation] input:disabled')];
+        expect(outputs).toHaveLength(i ? 319 : 707);
+        expect(outputs.filter(input => input.value === 'No data')).toHaveLength(i ? 1 : 6);
+        expect(container.querySelectorAll('tbody td > span:not([data-calculation])')).toHaveLength(0);
+      }
+      if (sheet === 'XIV') expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(1000);
+      if (sheet === 'XIII') expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(7900);
+      if (sheet === 'XII') expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(i ? 1300 : 6000);
+      if (sheet === 'XI') expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(3500);
+      if (sheet === 'X') expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(2000);
+      if (sheet === 'IX') expect(container.querySelectorAll('[data-calculation] input:disabled')).toHaveLength(7);
       const displayedFields = config.sections[i].tables.filter(t=>!(/\bchosen\b/i.test(t.title)))
         .flatMap(t=>t.rows.filter(r=>!r.chosen && !(/\bchosen\b/i.test(r.label))).flatMap(r=>r.cells.filter(Boolean)));
       expect(inputs.map(input=>input.name).sort()).toEqual(displayedFields.map(f=>f.key).sort());

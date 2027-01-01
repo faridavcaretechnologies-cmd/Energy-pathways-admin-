@@ -1,4 +1,4 @@
-import { GDP_YEARS, GROWTH_ROWS } from "../config/gdpDataConfig";
+import { GDP_YEARS, GDP_PERIODS, GROWTH_ROWS } from "../config/gdpDataConfig";
 
 function read(values, field) {
   const raw = values[field.key];
@@ -8,10 +8,24 @@ function read(values, field) {
 const percent = value => Number(value.toFixed(6)) + "%";
 const sum = numbers => numbers.reduce((total, number) => total + number, 0);
 
-function calculation(label, value, explanation) {
-  return { label, value, suffix: "%", formula: label + "\n" + (Number.isFinite(value)
+function calculation(label, value, explanation, summary) {
+  return { summary, label, value, suffix: "%", formula: label + "\n" + (Number.isFinite(value)
     ? explanation + " ≈ " + percent(value)
     : "A required input is missing or invalid.") };
+}
+
+export function selectedGrowthRow(level, values) {
+  const low = Math.floor(level), high = Math.ceil(level), weight = level - low;
+  const label = 'Selected growth';
+  return { label, description: 'AssumptionsExplained · Level ' + level, unit: '%',
+    cells: GDP_PERIODS.map(() => null),
+    calculations: GDP_PERIODS.map((period, i) => {
+      const a = read(values, GROWTH_ROWS[low - 1].cells[i]);
+      const b = read(values, GROWTH_ROWS[high - 1].cells[i]);
+      const source = 'AssumptionsExplained → Growth of the Economy · Level ' + level;
+      const math = weight ? percent(a) + ' * ' + (1 - weight) + ' + ' + percent(b) + ' * ' + weight : 'Use the growth rate from Level ' + low;
+      return calculation(label + ' · ' + period, a * (1 - weight) + b * weight, source + '\n' + math, [source, 'Level ' + low + ' = ' + percent(a), weight && 'Level ' + high + ' = ' + percent(b)]);
+    }) };
 }
 
 export function transportGrowth(scenario, values) {
@@ -24,7 +38,7 @@ export function transportGrowth(scenario, values) {
     `Add the ${rates.length} rates and divide by ${rates.length}.`,
     `(${rates.map(percent).join(" + ")}) ÷ ${rates.length}`,
     `= ${percent(total)} ÷ ${rates.length}`
-  ].join("\n"));
+  ].join("\n"), [scenario.label + " · GDP growth", periods.slice(0,3).join(", "), periods.slice(3).join(", ")]);
 }
 
 const biomass = [68.3, 0.3, 0.4, 5.4, 0.1];
@@ -37,7 +51,7 @@ const historicalParts = {
 function fixedShare(field, label) {
   if (field.sourceKind !== "normalized-baseline") return undefined;
   const parts = historicalParts[field.source.slice(4)] ?? (field.key.includes("_Biomass_") ? biomass : coal);
-  return calculation(label, sum(parts), "Add the component shares\n" + parts.map(percent).join(" + "));
+  return calculation(label, sum(parts), "Add the component shares\n" + parts.map(percent).join(" + "), [label, "Component shares · " + parts.map(percent).join(", ")]);
 }
 
 export function historyRows(area) {
@@ -62,6 +76,11 @@ export function cookingRows(area, values, context) {
       const last = GDP_YEARS.length - 1;
       const target = share(row, last);
       const previous = share(row, index - 1);
+      if (start === 0 && target === 0 && previous === 0) {
+        row.calculations[index] = calculation(label(row, index), 0,
+          "Both the 2021 and 2050 shares are zero. The share stays at zero for " + year, [row.label + " · 2021 and 2050 = 0%"]);
+        continue;
+      }
       const span = GDP_YEARS[last] - GDP_YEARS[0];
       const growth = (target / start) ** (1 / span) - 1;
       // Urban Biogas uses four compounding years for every interval.
@@ -79,7 +98,7 @@ export function cookingRows(area, values, context) {
           : `Urban Biogas uses a fixed ${years} years for ${from}–${year}.`,
         `Multiply the ${from} share by ${factor} once per year for ${years} years.`,
         `${percent(previous)} × ${Number(multiplier.toFixed(9))}`
-      ].join("\n"));
+      ].join("\n"), [row.label + " · 2021 = " + percent(start), row.label + " · 2050 = " + percent(target), index > 1 && row.label + " · " + from + " = " + percent(previous)]);
     }
     const remainder = rows.find(row => row.label === balance);
     if (remainder.cells[index]) return;
@@ -88,7 +107,7 @@ export function cookingRows(area, values, context) {
     remainder.calculations[index] = calculation(label(remainder, index), 100 - total,
       `${balance} fills the remaining share in ${year}.\n` +
       others.map(row => row.label + " " + percent(share(row, index))).join(" + ") +
-      `\n100% − ${percent(total)}`);
+      `\n100% − ${percent(total)}`, [year + " · Other fuel shares", ...[0, 3].map(i => others.slice(i, i+3).map(row => row.label + " " + percent(share(row, index))).join(", "))]);
   });
   return rows;
 }

@@ -1,5 +1,10 @@
 // Main workbook sections
 export const SHEET_TOPICS = {
+  AssumptionsExplained: "Scenario choices and level descriptions for supply, demand, grid, temperature and costs",
+  "Data Sheet": "Source inputs and projections for energy supply, capacity and demand",
+  'Global assumptions': 'Population, households, discounting and sector financing',
+  Constants: 'Global warming potentials and combustion emission factors',
+  Preferences: 'Energy, power, area and money units',
   GDP: "GDP growth and demand projections",
   I: "Power generation from gas, coal and diesel",
   II: "Nuclear power generation",

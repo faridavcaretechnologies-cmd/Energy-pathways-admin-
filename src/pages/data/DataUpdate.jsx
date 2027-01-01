@@ -1,11 +1,21 @@
+import { SheetStatusSlot } from './components/SheetLoadedBadge';
+import AssumptionsExplained from './pages/AssumptionsExplained';
+import { ASSUMPTIONS, ScenarioContext, scenarioFields, selections } from './config/assumptions';
+import { readDraft } from './utils/drafts';
+import useSheetInputs from './hooks/useSheetInputs';
 import RemainingWorkbookPage from './pages/RemainingWorkbookPage';
 import EmptySheetPage from './pages/EmptySheetPage';
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiRotateCcw, FiSave } from "react-icons/fi";
+import SectionDraft from "./components/SectionDraft";
+import { FiArrowLeft } from "react-icons/fi";
 import Layout from "../../components/Layout";
 
 // Workbook pages
+import SettingsPage from './pages/SettingsPage';
+import SharedSources from './components/SharedSources';
+import { settings } from './utils/sharedInputs';
+import DataSheetUpdateForm from "./pages/DataSheetUpdateForm";
 import GdpUpdateForm from "./pages/GdpUpdateForm";
 import HydrocarbonUpdateForm from "./pages/HydrocarbonUpdateForm";
 import NuclearUpdateForm from "./pages/NuclearUpdateForm";
@@ -32,6 +42,10 @@ function positionTopic(button) {
 }
 
 const SHEET_DESCRIPTIONS = {
+  'Global assumptions': SHEET_TOPICS['Global assumptions'],
+  Constants: SHEET_TOPICS.Constants,
+  Preferences: SHEET_TOPICS.Preferences,
+  "Data Sheet": "Source inputs and calculated projections for generation, fuels, storage and trade",
   GDP: "GDP growth assumptions and editable demand inputs for transport, buildings, industry, telecom and cooking",
   I: "Category I: Hydrocarbon Fuel Power Generation (Gas, Coal, CCS, Balancing & Diesel)",
   II: "Category II: Nuclear Power Generation (Capacity, Plant Load Factors & Capex/Opex)",
@@ -52,22 +66,6 @@ const SHEET_DESCRIPTIONS = {
   XVII: "Refining and energy trade",
 };
 
-function ReadOnlyDraftControls({ sheet }) {
-  return <div className="sticky bottom-3 z-20 mt-5 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-gray-800">Section {sheet} inputs</p>
-        <p className="mt-1 text-xs text-gray-500">Data entry is currently unavailable.</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 opacity-50 cursor-not-allowed"><FiRotateCcw aria-hidden="true" />Restore defaults</button>
-        <button type="button" disabled className="rounded-lg px-3 py-2.5 text-xs font-medium text-red-600 opacity-50 cursor-not-allowed">Clear fields</button>
-        <button type="button" disabled className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm opacity-50 cursor-not-allowed"><FiSave aria-hidden="true" />Save Section {sheet} draft</button>
-      </div>
-    </div>
-  </div>;
-}
-
 const DataUpdate = () => {
   const switcher = useRef(null);
   useEffect(() => {
@@ -84,8 +82,13 @@ const DataUpdate = () => {
 
   // Selected sheet from query param, default to GDP
   const requestedSheet = searchParams.get("sheet") || "GDP";
-  const sheetParam = requestedSheet.startsWith("XVII.") ? "XVII" : requestedSheet;
+  const normalizedSheet = /^data\s*sheet$/i.test(requestedSheet) ? "Data Sheet" : requestedSheet.startsWith("XVII.") ? "XVII" : requestedSheet;
+  const sheetParam = ALL_SHEETS.includes(normalizedSheet) ? normalizedSheet : "GDP";
+  const [statusSlot, setStatusSlot] = useState(null);
   const [currentSheet, setCurrentSheet] = useState(sheetParam);
+  const api = useSheetInputs(ASSUMPTIONS, scenarioFields);
+  const choices = useMemo(() => currentSheet === ASSUMPTIONS ? null : selections(api.values, readDraft(ASSUMPTIONS)), [api.values, currentSheet]);
+  const pageTitle = currentSheet === ASSUMPTIONS || currentSheet === "Data Sheet" || Object.hasOwn(settings, currentSheet) ? currentSheet : `Update ${currentSheet} Data`;
 
   // Sync state if URL search param changes
   useEffect(() => {
@@ -104,7 +107,7 @@ const DataUpdate = () => {
       {/* Top Header: Title, Subtitle & Breadcrumbs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => navigate("/admin/data-upload")}
               className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
@@ -113,11 +116,12 @@ const DataUpdate = () => {
               <FiArrowLeft className="text-xl" />
             </button>
             <h1 className="text-2xl lg:text-[28px] font-bold text-gray-900 tracking-tight">
-              Update {currentSheet} Data
+              {pageTitle}
             </h1>
+            <div ref={setStatusSlot} className="empty:hidden" />
           </div>
           <p className="text-sm text-gray-500 mt-1 pl-9">
-            {SHEET_DESCRIPTIONS[currentSheet] || `Update ${currentSheet} projection data`}
+            {SHEET_DESCRIPTIONS[currentSheet] || SHEET_TOPICS[currentSheet] || `Update ${currentSheet} projection data`}
           </p>
         </div>
 
@@ -130,7 +134,7 @@ const DataUpdate = () => {
             Data Upload
           </span>
           <span className="text-gray-400">&gt;</span>
-          <span className="text-gray-700 font-medium">Update {currentSheet} Data</span>
+          <span className="text-gray-700 font-medium">{pageTitle}</span>
         </div>
       </div>
 
@@ -147,7 +151,7 @@ const DataUpdate = () => {
                 key={sheet}
                 onClick={() => handleSelectSheet(sheet)}
                 aria-label={sheet}
-                aria-describedby={`topic-${sheet}`}
+                aria-describedby={`topic-${sheet.replace(/ /g, '-')}`}
                 onMouseEnter={event => positionTopic(event.currentTarget)}
                 onFocus={event => positionTopic(event.currentTarget)}
                 className={`group px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
@@ -157,7 +161,7 @@ const DataUpdate = () => {
                 }`}
               >
                 {sheet}
-                <span id={`topic-${sheet}`} role="tooltip"
+                <span id={`topic-${sheet.replace(/ /g, '-')}`} role="tooltip"
                   className="pointer-events-none invisible fixed z-50 w-max max-w-[calc(100vw-16px)] rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-medium text-white shadow-md group-hover:visible group-focus-visible:visible">
                   {SHEET_TOPICS[sheet]}
                   <span className="absolute -bottom-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" style={{ left: "var(--arrow)" }} />
@@ -168,8 +172,15 @@ const DataUpdate = () => {
         </div>
       </div>
 
-      {/* Sheet Content: Dedicated form for each workbook section */}
-      {currentSheet === "GDP" && <GdpUpdateForm />}
+      <SheetStatusSlot.Provider value={statusSlot}>
+      <ScenarioContext.Provider value={choices}>
+      {currentSheet === ASSUMPTIONS && <AssumptionsExplained api={api} />}
+      {Object.hasOwn(settings, currentSheet) && <SettingsPage key={currentSheet} sheet={currentSheet} />}
+      {currentSheet === "Data Sheet" && <DataSheetUpdateForm />}
+      {currentSheet === "GDP" && <GdpUpdateForm displayOnly={false} />}
+      {["XV", "XVI"].includes(currentSheet) && <EmptySheetPage sheet={currentSheet} />}
+      {!Object.hasOwn(settings, currentSheet) && ![ASSUMPTIONS, "GDP", "Data Sheet", "XV", "XVI"].includes(currentSheet) && <SectionDraft key={currentSheet} sheet={currentSheet}>
+      <SharedSources sheet={currentSheet}>
       {currentSheet === "I" && <HydrocarbonUpdateForm />}
       {currentSheet === "II" && <NuclearUpdateForm />}
       {currentSheet === "III" && <HydroElectricUpdateForm />}
@@ -177,10 +188,12 @@ const DataUpdate = () => {
       {currentSheet === "V" && <BioenergyUpdateForm />}
       {currentSheet === "VI" && <WasteUpdateForm />}
       {currentSheet === "VII" && <GridStorageUpdateForm />}
+      </SharedSources>
       {currentSheet === "VIII" && <HydrogenUpdateForm />}
-      {['XV', 'XVI'].includes(currentSheet) && <EmptySheetPage sheet={currentSheet} />}
       {['IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XVII'].includes(currentSheet) && <RemainingWorkbookPage key={currentSheet} sheet={currentSheet} />}
-      {currentSheet !== "GDP" && <ReadOnlyDraftControls sheet={currentSheet} />}
+      </SectionDraft>}
+      </ScenarioContext.Provider>
+      </SheetStatusSlot.Provider>
     </Layout>
   );
 };

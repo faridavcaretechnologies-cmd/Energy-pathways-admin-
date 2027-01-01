@@ -151,7 +151,7 @@ const DataUpload = () => {
             Data Management
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Upload or add data for sheets from GDP to XVII
+            Upload a file or view inputs and projections across all sheets
           </p>
         </div>
 
@@ -212,7 +212,7 @@ const DataUpload = () => {
               Select Sheet
             </h2>
             <p className="text-sm text-gray-500 mt-0.5">
-              Choose a sheet from GDP to XVII to view its data.
+              Choose a sheet to view its data.
             </p>
           </div>
 
@@ -228,13 +228,13 @@ const DataUpload = () => {
                   key={sheet}
                   type="button"
                   onClick={() => handleSheetClick(sheet)}
-                  aria-describedby={`topic-${sheet}`}
+                  aria-describedby={`topic-${sheet.replace(/ /g, '-')}`}
                   className={`group relative hover:z-10 focus-visible:z-10 flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.99] ${isSelected
                       ? "border-2 border-[#2563eb] bg-[#f0f6ff] shadow-sm ring-1 ring-blue-500/20"
                       : "border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/30"
                     }`}
                 >
-                  <span id={`topic-${sheet}`} role="tooltip"
+                  <span id={`topic-${sheet.replace(/ /g, '-')}`} role="tooltip"
                     className="pointer-events-none invisible absolute bottom-full left-1/2 -mb-1 w-max max-w-full -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-medium text-white shadow-md before:absolute before:left-1/2 before:-bottom-1 before:h-2 before:w-2 before:-translate-x-1/2 before:rotate-45 before:bg-slate-900 group-hover:visible group-focus-visible:visible">
                     {topic}
                   </span>

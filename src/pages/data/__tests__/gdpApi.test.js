@@ -3,6 +3,12 @@ import { getToken } from '../../../utils/auth';
 jest.mock('../../../utils/auth', () => ({ getToken: jest.fn() }));
 afterEach(() => { jest.restoreAllMocks(); });
 
+test('industry rates accept source cells and prefer named inputs', () => {
+  const parse = values => parseGdpResponse({ sheet: 'GDP', values }).values.ind_l1_rate_cement;
+  expect(parse({ R137: 0.0553 })).toBe('5.53');
+  expect(parse({ R137: 0.0553, ind_l1_rate_cement: 6 })).toBe('6');
+});
+
 test('does not import formula CAGR results into displayed input values', () => {
   const data = parseGdpResponse({ sheet: 'GDP', values: {}, cells: [
     { address: 'D27', value: 0.0831542508710134 }, { address: 'D35', value: 0.07671764127966973 },

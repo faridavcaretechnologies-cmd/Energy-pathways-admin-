@@ -1,3 +1,4 @@
+import { extraInputs } from '../utils/presetInputs';
 import { getToken } from '../../../utils/auth';
 
 export function parseSheetInputs(payload, sheet, fields) {
@@ -8,6 +9,7 @@ export function parseSheetInputs(payload, sheet, fields) {
   return Object.fromEntries(fields.map((field) => {
     const raw = payload.values[field.source.split('!').pop()];
     if (raw == null || raw === '') return [field.key, ''];
+    if (field.inputType === 'text' && typeof raw === 'string') return [field.key, raw];
     if (!['number', 'string'].includes(typeof raw) || !String(raw).trim() || !Number.isFinite(Number(raw))) {
       throw new Error(`Invalid ${sheet} field value.`);
     }
@@ -22,5 +24,6 @@ export async function fetchSheetInputs(sheet, fields, signal) {
     headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
   });
   if (!response.ok) throw new Error(`Could not load ${sheet} (HTTP ${response.status}).`);
-  return parseSheetInputs(await response.json(), sheet, fields);
+  const payload = await response.json();
+  return { ...parseSheetInputs(payload, sheet, fields), ...extraInputs(sheet, payload.values) };
 }

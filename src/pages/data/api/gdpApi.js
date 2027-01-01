@@ -7,13 +7,17 @@ export function parseGdpResponse(payload) {
   }
   const metadata = Object.fromEntries((payload.sections || []).flatMap((section) => section.fields || []).map((field) => [field.key, field]));
   const values = {};
-  GDP_FIELDS.forEach(({ key }) => {
-    const value = payload.values[key];
+  GDP_FIELDS.forEach(({ key, source, unit }) => {
+    const ref = source.slice(4);
+    const named = Object.hasOwn(payload.values, key);
+    const value = payload.values[named ? key : ref];
     if (value !== null && value !== undefined && typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) {
       throw new Error('The server returned an invalid GDP field value.');
     }
-    values[key] = value == null ? '' : String(value);
-    if (!Object.prototype.hasOwnProperty.call(payload.values, key)) metadata[key] = { available: false, readOnly: true, sourceKind: 'missing' };
+    // Named fields use percentages. Raw cells store fractions.
+    values[key] = value == null ? '' : !named && unit === '%' && String(value).trim() && Number.isFinite(+value)
+      ? String(Number((Number(value) * 100).toPrecision(15))) : String(value);
+    if (!named && !Object.hasOwn(payload.values, ref)) metadata[key] = { available: false, readOnly: true, sourceKind: 'missing' };
   });
   return { values, metadata };
 }

@@ -47,7 +47,7 @@ export const GROWTH_ROWS = SCENARIOS.map((scenario, index) => ({
   label: `${scenario.number}. ${scenario.label}`, unit: "%",
   cells: GDP_PERIODS.map((period, column) => field(
     `growth_${scenario.id}_val_${period}`, `${String.fromCharCode(71 + column)}${16 + index}`,
-    `${scenario.label} · ${period}`, "%", "growth"
+    `${scenario.label} · ${period}`, "%", "growth", { scenario: scenario.id }
   ))
 }));
 
@@ -123,12 +123,12 @@ export const INDUSTRY_REFERENCE_ROWS = [
 export const TELECOM_ROWS = SCENARIOS.map((scenario, index) => ({
   label: scenario.label, unit: "%",
   cells: TELECOM_PERIODS.map((period, column) => field(`telecom_${scenario.id}_${period}`,
-    `${String.fromCharCode(70 + column)}${178 + index}`, `${scenario.label} · ${period}`, "%", "telecom", {}, true))
+    `${String.fromCharCode(70 + column)}${178 + index}`, `${scenario.label} · ${period}`, "%", "telecom", { scenario: scenario.id }, true))
 }));
 
 export const TELECOM_NOTE_ROWS = SCENARIOS.map((scenario, index) => ({
   label: scenario.label, unit: "Text",
-  cells: [field(`telecom_${scenario.id}_note`, `E${178 + index}`, `${scenario.label} · Telecom notes`, "Text", "telecom", { inputType: "text" }, true)]
+  cells: [field(`telecom_${scenario.id}_note`, `E${178 + index}`, `${scenario.label} · Telecom notes`, "Text", "telecom", { scenario: scenario.id, inputType: "text" }, true)]
 }));
 
 export const COOKING_TABLES = Object.fromEntries(SCENARIOS.map((scenario, index) => [scenario.id,
@@ -166,7 +166,7 @@ export const COOKING_HISTORY = ["urban", "rural"].map((area, areaIndex) => ({
 export const UNLABELLED_REFERENCE_ROWS = Object.fromEntries(["industry", "cooking"].map((section) => [section,
   source.unlabelledReferenceCells.filter((item) => item.section === section).map(({ ref, unit }) => ({
     label: `GDP!${ref}`, unit,
-    cells: [field(`reference_${ref}`, ref, `Additional workbook reference · GDP!${ref}`, unit, section, { referenceOnly: true })]
+    cells: [field(`reference_${ref}`, ref, `Additional reference · GDP!${ref}`, unit, section, { referenceOnly: true })]
   }))
 ]));
 

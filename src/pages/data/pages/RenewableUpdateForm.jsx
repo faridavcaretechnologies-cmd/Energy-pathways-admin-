@@ -1,6 +1,6 @@
 import useSheetInputs from '../hooks/useSheetInputs';
 import SheetApiStatus from '../components/SheetApiStatus';
-import withFormulaTables from '../utils/formulaTables';
+import { renewableSources, renewableTables } from '../utils/renewableProjections';
 import { useMemo, useState } from 'react';
 import WorkbookInputTable from '../components/WorkbookInputTable';
 import { RENEWABLE_FIELDS, RENEWABLE_SECTIONS } from '../config/renewableDataConfig';
@@ -8,8 +8,9 @@ import { RENEWABLE_FIELDS, RENEWABLE_SECTIONS } from '../config/renewableDataCon
 export default function RenewableUpdateForm() {
   const [activeTab, setActiveTab] = useState('iva');
   const section = RENEWABLE_SECTIONS.find(({ id }) => id === activeTab);
-  const fields = useMemo(() => RENEWABLE_FIELDS.filter(f => f.source.split('!')[0] === section.sheet), [section.sheet]);
+  const fields = useMemo(() => renewableSources(section, RENEWABLE_FIELDS.filter(f => f.sheet === section.sheet)), [section]);
   const api = useSheetInputs(section.sheet, fields);
+  const tables = useMemo(() => api.values ? renewableTables(section, fields, api.values) : [], [section, fields, api.values]);
   const form = { values: api.values || {}, errors: {}, readOnly: true, inputPrefix: 'renewable',
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   return <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -31,15 +32,7 @@ export default function RenewableUpdateForm() {
     <section role="tabpanel" id={'renewable-panel-' + activeTab} aria-labelledby={'renewable-tab-' + activeTab} className="space-y-6 p-4 sm:p-6">
       <h2 className="text-base font-bold text-gray-900">{section.tab} {section.title}</h2>
       <SheetApiStatus sheet={section.sheet} {...api}>
-      {withFormulaTables(section.sheet, section.tables).map((table, index) => {
-        if (section.id === 'iva' && table.startRow === 37) {
-          // Excel repeats trajectory 2 at row 39; this is the third trajectory.
-          table = { ...table, rows: table.rows.map(row => row.id === '39' ? { ...row, label: 'Trajectory 3' } : row) };
-        }
-        if (section.id === 'iva' && table.title === 'Capacity Utilisation Factors') {
-          // F65:F68 are formula cells already represented by null (dash) values.
-          table = { ...table, columns: table.columns.map((column, index) => index === 0 ? 'CAGR' : column) };
-        }
+      {tables.map((table, index) => {
         return <WorkbookInputTable key={table.title + index} {...table} form={form} />;
       })}
       </SheetApiStatus>

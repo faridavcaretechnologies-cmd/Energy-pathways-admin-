@@ -12,7 +12,7 @@ function row(label, refs, unit) {
 export const HYDRO_SECTIONS = [
   { id: 'growth', title: 'Trajectory assumptions', tables: [
     { title: 'Domestic Large Hydroelectric Cumulative Capacity',
-      columns: ['CAGR (2020-47)', 'Excel column P'], firstColumn: 'Trajectory',
+      columns: ['CAGR (2020–2047)', 'Additional rate'], firstColumn: 'Trajectory',
       rows: [16,17,18,19].map((r,i) => row('Trajectory ' + (i+1), ['O'+r,'P'+r], '%')) }
   ] },
   { id: 'fixed', title: 'Fixed assumptions', tables: [
@@ -20,9 +20,9 @@ export const HYDRO_SECTIONS = [
       rows: [row('Large Hydro', ['G54','H54','M54'], '%')] }
   ] },
   { id: 'cost', title: 'Cost assumptions', tables: [
-    { title: 'Capital cost of a 1 GW plant', columns: ['2050'], firstColumn: 'Estimate',
+    { title: 'Capital cost of a 1 MW plant', columns: ['2050'], firstColumn: 'Estimate',
       rows: [row('Low estimate', ['M68'], 'INR Billion/plant')] },
-    { title: 'Operating cost of a 1 GW plant', columns: ['Rate'], firstColumn: 'Estimate',
+    { title: 'Operating cost of a 1 MW plant', columns: ['Rate'], firstColumn: 'Estimate',
       rows: [row('High estimate', ['D73'], '%'), row('Low estimate', ['D75'], '%')] }
   ] }
 ];

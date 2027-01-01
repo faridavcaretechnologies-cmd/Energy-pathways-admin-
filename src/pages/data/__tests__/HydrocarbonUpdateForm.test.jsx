@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Simulate } from "react-dom/test-utils";
 import Swal from "sweetalert2";
 import HydrocarbonUpdateForm from "../pages/HydrocarbonUpdateForm";
+import SectionDraft from '../components/SectionDraft';
 import { fetchHydrocarbonInputs } from '../api/hydrocarbonApi';
 jest.mock('../api/hydrocarbonApi', () => ({ fetchHydrocarbonInputs: jest.fn() }));
 import { HYDROCARBON_FIELDS, HYDROCARBON_DRAFT_KEY } from "../config/hydrocarbonDataConfig";
@@ -24,6 +25,77 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); fetchHydrocarbonInputs.mockClear(); container.remove(); });
 const field = (key) => container.querySelector(`input[name="${key}"]`);
 
+test('admin keeps each gas efficiency independent and recalculates linked increases', async () => {
+  const render = () => act(async () => root.render(<SectionDraft sheet="I"><HydrocarbonUpdateForm /></SectionDraft>));
+  await render();
+  const edit = (key, value) => act(() => Simulate.change(field(key), { target: { value } }));
+  expect(field('ia_H69').readOnly).toBe(false);
+  edit('ia_H69', '62');
+  act(() => field('preset_ia_I69').focus());
+  const tip = document.querySelector('[role="tooltip"]');
+  expect(tip.textContent).toBe('Direct input · 58.326%');
+  expect(tip.querySelector('strong')).toBeNull();
+  act(() => field('preset_ia_I69').blur());
+  expect(field('preset_ia_I69').value).toBe('58.326');
+  edit('preset_ia_I69', '60');
+  expect(field('preset_ia_J69').value).toBe('58.326');
+  expect(field('ia_H69').value).toBe('62');
+  edit('ia_H70', '61');
+  expect(field('ia_H70').closest('tr').querySelector('input:disabled').value).toBe('61.5%');
+  const save = [...container.querySelectorAll('button')].find(button => button.textContent === 'Save draft');
+  edit('preset_ia_I69', '101');
+  expect(save.disabled).toBe(true);
+  edit('preset_ia_I69', '60');
+  act(() => save.click());
+  act(() => root.render(null));
+  await render();
+  expect(field('preset_ia_I69').value).toBe('60');
+  expect(field('ia_H70').value).toBe('61');
+  act(() => [...container.querySelectorAll('button')].find(b => b.textContent === 'Restore defaults').click());
+  expect(field('preset_ia_I69').value).toBe('58.326');
+});
+
+test('all five tabs render the worksheet formula cells as disabled results', async () => {
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  const counts = {};
+  for (const section of ['ia', 'ib', 'ic', 'id', 'ie']) {
+    await act(async () => container.querySelector('#hydrocarbon-tab-' + section).click());
+    counts[section] = container.querySelectorAll('[data-calculation] input:disabled').length;
+  }
+  // Exclude hidden Chosen rows and section headings. Include the nine coal metric cells.
+  expect(counts).toEqual({ ia: 479, ib: 955, ic: 730, id: 309, ie: 154 });
+});
+
+test('gas calculations use current inputs and show a readable breakdown on focus', async () => {
+  fetchHydrocarbonInputs.mockResolvedValueOnce({ ...HYDROCARBON_API_VALUES, ia_H70: '50', sources: { ia_DataG73: 100 } });
+  await act(async () => root.render(<HydrocarbonUpdateForm />));
+  const cell = container.querySelector('tbody tr [data-calculation] input[aria-label$="2025"]');
+  expect(cell.disabled).toBe(true);
+  expect(cell.value).toBe('0.1');
+  act(() => cell.parentElement.focus());
+  const tip = document.querySelector('[role="tooltip"]').textContent;
+  expect(tip).toContain('2025');
+  expect(tip).toContain('Retired Capacity · Trajectory 1 · 2025 = 0.1');
+  expect(tip).toContain('332 MW');
+  expect(tip).not.toMatch(/[÷≈]/);
+  expect(tip).toContain('Cumulative gas capacity → Trajectory 1 · 2021');
+  expect(tip).toContain('Cumulative gas capacity → Trajectory 1 · 2025');
+  expect(document.querySelector('[role="tooltip"] strong.text-red-300')).toBeNull();
+  expect(tip).not.toMatch(/H36|G36|H26/);
+  const projection = container.querySelector('[data-calculation][aria-label*="Cumulative Capacity · Trajectory 1 · 2029"]');
+  act(() => projection.focus());
+  expect(document.querySelector('[role="tooltip"]').textContent).toContain('Data Sheet → Gas power plants → Cumulative gas capacity → Trajectory 1 · 2029');
+  expect(document.querySelector('[role="tooltip"]').textContent).toContain('386.563444 MW');
+  expect([...document.querySelectorAll('[role="tooltip"] strong.text-red-300')].map(el => el.textContent)).not.toContain('386.563444 MW');
+  const addition = container.querySelector('tbody tr [data-calculation] input[aria-label$="2029"]');
+  act(() => addition.parentElement.focus());
+  expect(document.querySelector('[role="tooltip"]').textContent).toContain('332 MW');
+  expect([...document.querySelectorAll('[role="tooltip"] strong.text-red-300')].map(el => el.textContent)).not.toContain('332 MW');
+  const row = field('ia_H70').closest('tr');
+  expect(row.querySelector('[data-calculation] input[aria-label$="2025"]').value).toBe('50.5%');
+  expect(row.querySelector('[data-calculation] input[aria-label$="2029"]').value).toBe('51%');
+});
+
 test('technology trajectories use the Excel heading and keep totals inside each table', async () => {
   act(() => root.unmount()); fetchHydrocarbonInputs.mockClear();
   root = createRoot(container);
@@ -34,7 +106,7 @@ test('technology trajectories use the Excel heading and keep totals inside each 
     expect(table).toBeDefined();
     expect(table.querySelector('thead th').textContent).toBe('Technology');
     expect([...table.querySelectorAll('tbody th')].map(cell=>cell.textContent)).toEqual(['SubC', 'SC', 'USC', 'IGCC', 'Total']);
-    expect([...table.querySelectorAll('tbody tr:last-child td')].slice(1).every(cell=>cell.textContent.trim()==='-')).toBe(true);
+    expect(table.querySelectorAll('tbody tr:last-child input:disabled')).toHaveLength(8);
     expect([...container.querySelectorAll('caption')].some(c=>c.textContent===`Trajectory ${trajectory}`)).toBe(false);
   }
   expect([...container.querySelectorAll('thead th')].some(cell=>cell.textContent==='Input')).toBe(false);
@@ -46,7 +118,7 @@ test('technology trajectories use the Excel heading and keep totals inside each 
   costTables.forEach(table => {
     expect(table.querySelectorAll('thead th')).toHaveLength(9);
     expect(table.querySelector('tbody tr:last-child th').textContent).toBe('Total');
-    expect([...table.querySelectorAll('tbody tr:last-child td')].slice(1).every(cell => cell.textContent.trim() === '-')).toBe(true);
+    expect(table.querySelectorAll('tbody tr:last-child input:disabled')).toHaveLength(7);
   });
   expect([...container.querySelectorAll('caption')].some(c => c.textContent === 'Cost assumptions')).toBe(false);
   expect([...container.querySelectorAll('h3')].some(h => h.textContent === 'Cost assumptions')).toBe(true);
@@ -92,7 +164,8 @@ test('I.d preserves blank greenhouse-gas rows and keeps output costs in one tabl
   const gases = named('Greenhouse gases')[0];
   expect([...gases.querySelectorAll('thead th')].slice(0,2).map(c=>c.textContent)).toEqual(['GHG','IPCC Sector']);
   expect([...gases.querySelectorAll('tbody th')].map(c=>c.textContent)).toEqual(['CO2','CH4','N2O','Total']);
-  expect(gases.querySelectorAll('input')).toHaveLength(0);
+  expect(gases.querySelectorAll('tbody tr:not(:last-child) input')).toHaveLength(0);
+  expect(gases.querySelectorAll('tbody tr:last-child input:disabled')).toHaveLength(7);
   expect(named('Costs of this physical change')).toHaveLength(1);
   expect(named('Costs of this physical change')[0].querySelectorAll('tbody tr')).toHaveLength(6);
   expect(named('Solidfueled unabated generation')[0].querySelectorAll('tbody tr')).toHaveLength(2);
@@ -153,7 +226,8 @@ test('every tab fetches its own data and late responses cannot replace the selec
     const visible = HYDROCARBON_FIELDS.filter((item) => item.section === section && !item.hidden);
     fetchHydrocarbonInputs.mockResolvedValueOnce(Object.fromEntries(visible.map((item) => [item.key, '12.5'])));
     await act(async () => container.querySelector(`#hydrocarbon-tab-${section}`).click());
-    expect(fetchHydrocarbonInputs.mock.calls.at(-1)[0]).toBe(section);
+    if (section === 'id') expect(fetchHydrocarbonInputs.mock.calls.slice(-2).map(call => call[0])).toEqual(['id','ib']);
+    else expect(fetchHydrocarbonInputs.mock.calls.at(-1)[0]).toBe(section);
     expect(field(visible[0].key).value).toBe('12.5');
   }
   expect(oldSignal.aborted).toBe(true);
@@ -171,8 +245,7 @@ test("five ordered accordions render every visible input once, with one global a
   expect(inputs.map((input) => input.name).sort()).toEqual(visible.map((field) => field.key).sort());
   expect(new Set(inputs.map((input) => input.id)).size).toBe(visible.length);
   expect(container.querySelector('input[type="checkbox"]')).toBeNull();
-  const intro = [...container.querySelectorAll('h2')].find((heading) => heading.textContent === 'Section I assumptions & data entry');
-  expect(intro.closest('[hidden]')).not.toBeNull();
+  expect(container.textContent).toContain('Data loaded from API');
   ['Restore defaults','Clear fields','Save Section I draft'].forEach((label) => {
     const buttons = [...container.querySelectorAll('button')].filter((button) => button.textContent === label);
     expect(buttons).toHaveLength(1); expect(buttons[0].closest('[role="region"]')).toBeNull();
@@ -187,8 +260,7 @@ test("five ordered accordions render every visible input once, with one global a
   expect(field('ic_F67')).not.toBeNull();
   expect(field('ia_I70')).toBeNull();
   expect(field('ic_H60')).toBeNull();
-  click('Collapse all'); expect(container.querySelectorAll('input')).toHaveLength(0);
-  click('Expand all'); expect(container.querySelectorAll('input')).toHaveLength(visible.length);
+  expect(container.textContent).not.toMatch(/Expand all|Collapse all/);
 });
 
 test("edits persist across accordions and remounts, with a draft separate from GDP", async () => {

@@ -1,4 +1,11 @@
+import SheetLoadedBadge from '../components/SheetLoadedBadge';
+import { ScenarioContext, hydrocarbonSources } from '../config/assumptions';
+import { SectionDraftContext } from '../components/SectionDraft';
+import { useContext } from 'react';
+import { SharedContext } from '../hooks/useSheetInputs';
+import model from '../schemas/hydrocarbonFormulas.json';
 import withFormulaTables from '../utils/formulaTables';
+import { projectHydrocarbon } from '../utils/hydrocarbonProjections';
 import SheetLoadingCard from '../components/SheetLoadingCard';
 import { useEffect, useMemo, useState } from "react";
 import { FiSave, FiRotateCcw, FiAlertCircle, FiChevronUp, FiChevronDown } from "react-icons/fi";
@@ -32,6 +39,8 @@ function WorkbookTable({ table, form }) {
 }
 
 function HydrocarbonDisplayTabs() {
+  const linked = useContext(SharedContext);
+  const fetchGas = !linked;
   const [activeTab, setActiveTab] = useState('ia');
   const [tabValues, setTabValues] = useState(null);
   const [error, setError] = useState('');
@@ -41,13 +50,14 @@ function HydrocarbonDisplayTabs() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     setTabValues(null); setError('');
-    fetchHydrocarbonInputs(activeTab, controller.signal).then((data) => {
-      if (active) setTabValues(data);
+    const load = id => fetchHydrocarbonInputs(id, controller.signal, true, fetchGas);
+    Promise.all([load(activeTab), activeTab === 'id' ? load('ib') : null]).then(([data, coal]) => {
+      if (active) setTabValues({ ...coal, ...data, sources: { ...coal?.sources, ...data.sources } });
     }).catch(() => {
       if (active) setError(`Could not load I.${activeTab.slice(1)} data. Please try again.`);
     }).finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
-  }, [activeTab, attempt]);
+  }, [activeTab, attempt, fetchGas]);
   const section = HYDROCARBON_SECTIONS.find(({ id }) => id === activeTab);
   const inputTables = section.tables.filter(table => !table.hidden).map(table => {
     const source = workbook.sections.find(item => item.id === activeTab)?.tables.find(item => item.id === table.id);
@@ -55,8 +65,11 @@ function HydrocarbonDisplayTabs() {
       .map(row => ({ ...row, cells: table.columns.map(() => null), notes: null, delta: null }));
     return { ...table, firstColumn: workbookFirstColumn(section.sheet, table), rows: [...table.rows, ...totals].sort((a,b) => Number(a.id) - Number(b.id)) };
   });
-  const displayTables = withFormulaTables(section.sheet, inputTables);
-  const form = { values: tabValues || {},
+  const draft = useContext(SectionDraftContext);
+  const choices = useContext(ScenarioContext);
+  const values = { ...tabValues, ...draft?.values, linked, sources: hydrocarbonSources(tabValues?.sources, choices) };
+  const displayTables = tabValues ? projectHydrocarbon(activeTab, withFormulaTables(section.sheet, inputTables, undefined, model[activeTab]), values) : [];
+  const form = { values,
     errors: {}, readOnly: true, inputPrefix: 'hydrocarbon', inputPlaceholder: '-', emptyLabel: '-',
     isErrorVisible: () => false, onChange: () => {}, onBlur: () => {} };
   const selectTab = (id) => { if (id !== activeTab) { setTabValues(null); setError(''); } setActiveTab(id); };
@@ -77,6 +90,7 @@ function HydrocarbonDisplayTabs() {
     <section role="tabpanel" id={`hydrocarbon-tabpanel-${activeTab}`} aria-labelledby={`hydrocarbon-tab-${activeTab}`}
       className="space-y-6 p-4 sm:p-6">
       <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
+      {!error && tabValues !== null && <SheetLoadedBadge />}
       {error ? <div role="alert" className="text-sm text-red-700">{error}
         <button type="button" onClick={() => setAttempt((value) => value + 1)} className="ml-3 underline">Retry</button>
       </div> : tabValues === null ? <SheetLoadingCard sheet={`I.${activeTab.slice(1)}`} />
@@ -185,20 +199,7 @@ export default function HydrocarbonUpdateForm({ displayOnly = true }) {
   if (loadError) return <div role="alert" className="text-sm text-red-700">{loadError}<button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="ml-3 underline">Retry</button></div>;
   if (serverValues === null) return <SheetLoadingCard sheet="Section I" />;
   return <div className="space-y-5 pb-3">
-    <div hidden className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-gray-900">Section I assumptions &amp; data entry</h2>
-          <p className="mt-1 text-xs text-gray-500">Enter data section by section. Dashes mark calculated, linked, or blank cells with no input.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">22 October workbook</span>
-          <button type="button" onClick={() => setOpenSections(allSections(true))} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Expand all</button>
-          <button type="button" onClick={() => setOpenSections(allSections(false))} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
-        </div>
-      </div>
-    </div>
-
+    <SheetLoadedBadge />
     {HYDROCARBON_SECTIONS.map((section) => {
       const open = openSections[section.id];
       const sectionErrors = Object.keys(errors).filter((key) => HYDROCARBON_FIELD_MAP[key].section === section.id);

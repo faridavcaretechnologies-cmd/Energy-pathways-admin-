@@ -34,29 +34,34 @@ test.each(cases)('%s displays its manual fields read-only with working navigatio
     if (name === 'VII') {
       expect([...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['VII.a','VII.b','VII.c']);
       expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
-      expect(container.querySelectorAll('input')).toHaveLength(0);
+      expect(container.querySelectorAll('input[name]')).toHaveLength(0);
+      expect(container.querySelectorAll('[data-calculation] input:disabled').length).toBeGreaterThan(0);
       for (const section of config.sections) {
         await act(async () => container.querySelector(`#${prefix}-tab-${section.id}`).click());
-        seen.push(...[...container.querySelectorAll('input')].map((input) => input.name));
+        seen.push(...[...container.querySelectorAll('input[name]')].map((input) => input.name));
       }
       await act(async () => Simulate.keyDown(container.querySelector('#gridStorage-tab-viic'), { key: 'Home' }));
       expect(container.querySelector('[aria-selected="true"]').textContent).toBe('VII.a');
     } else {
-      seen.push(...[...container.querySelectorAll('input')].map((input) => input.name));
+      if (name === 'VIII') {
+        expect(container.querySelectorAll('[data-calculation] input:disabled')).toHaveLength(302);
+      }
+      seen.push(...[...container.querySelectorAll('input[name]')].map((input) => input.name));
       const heading = container.querySelector('button[aria-expanded]');
       act(() => heading.click());
       expect(heading.getAttribute('aria-expanded')).toBe('false');
-      expect(container.querySelectorAll('input').length).toBeLessThan(count);
+      expect(container.querySelectorAll('input[name]').length).toBeLessThan(count);
       act(() => heading.click());
-      expect(container.querySelectorAll('input')).toHaveLength(count);
-      const input = container.querySelector('input');
+      expect(container.querySelectorAll('input[name]')).toHaveLength(count);
+      const input = container.querySelector('input[name]');
       const value = input.value;
       act(() => Simulate.change(input, { target: { value: '999' } }));
       expect(input.value).toBe(value);
     }
     expect(seen.sort()).toEqual(config.fields.map((field) => field.key).sort());
-    expect([...container.querySelectorAll('input')].every((input) => input.readOnly)).toBe(true);
-    expect(container.textContent).not.toMatch(/Save|Restore defaults|Clear fields|Data loaded from API/);
+    expect([...container.querySelectorAll('input[name]')].every((input) => input.readOnly)).toBe(true);
+    expect(container.textContent).not.toMatch(/Save|Restore defaults|Clear fields|Expand all|Collapse all/);
+    expect(container.textContent).toContain('Data loaded from API');
   } finally { act(() => root.unmount()); container.remove(); }
 });
 

@@ -1,3 +1,4 @@
+import { SheetStatusSlot } from '../components/SheetLoadedBadge';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import NuclearUpdateForm from '../pages/NuclearUpdateForm';
@@ -29,22 +30,27 @@ test.each([
   let reject;
   fetchSheetInputs.mockImplementationOnce(() => new Promise((_, rejectRequest) => { reject = rejectRequest; }));
   try {
-    act(() => root.render(<Form />));
+    const header = document.createElement('div');
+    act(() => root.render(<SheetStatusSlot.Provider value={header}><Form /></SheetStatusSlot.Provider>));
+    expect(header.textContent).toBe('');
     expect(container.querySelector('[role="status"]').textContent).toContain(sheet);
     expect(container.querySelector('input')).toBeNull();
     await act(async () => reject(new Error('offline')));
     expect(container.querySelector('[role="alert"]').textContent).toContain('Could not load');
+    expect(header.textContent).toBe('');
     expect(container.querySelector('input')).toBeNull();
     fetchSheetInputs.mockResolvedValueOnce({ [key]: '12.345', [missing]: '' });
     await act(async () => container.querySelector('[role="alert"] button').click());
+    expect(header.textContent).toBe('Data loaded from API');
     const input = container.querySelector(`input[name="${key}"]`);
     expect(input.value).toBe('12.345');
     expect(input.readOnly).toBe(true);
-    expect(container.querySelector(`input[name="${missing}"]`).placeholder).toBe('-');
+    expect(container.querySelector(`input[name="${missing}"]`).placeholder).toBe('No data');
     expect(fetchSheetInputs.mock.calls[1][0]).toBe(sheet);
     const signal = fetchSheetInputs.mock.calls[1][2];
     act(() => root.unmount());
     expect(signal.aborted).toBe(true);
+    expect(header.textContent).toBe('');
   } finally { act(() => root.unmount()); }
 });
 

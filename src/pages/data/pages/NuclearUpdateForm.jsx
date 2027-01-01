@@ -1,16 +1,19 @@
-import withFormulaTables from '../utils/formulaTables';
+import SheetLoadedBadge from '../components/SheetLoadedBadge';
+import { nuclearTables } from '../utils/nuclearProjections';
 import SheetLoadingCard from '../components/SheetLoadingCard';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import WorkbookInputTable from '../components/WorkbookInputTable';
 import { NUCLEAR_FIELDS, NUCLEAR_SECTIONS } from '../config/nuclearDataConfig';
 
 import useSheetInputs from '../hooks/useSheetInputs';
 
+const nuclearSources = [...NUCLEAR_FIELDS, { key: 'ii_E7', source: 'II-ND!E7' }];
 
 export default function NuclearUpdateForm() {
   const [openSections, setOpenSections] = useState(() => Object.fromEntries(NUCLEAR_SECTIONS.map(({ id }) => [id, true])));
-  const { values, error, retry } = useSheetInputs('II-ND', NUCLEAR_FIELDS);
+  const { values, error, retry } = useSheetInputs('II-ND', nuclearSources);
+  const tables = useMemo(() => values && nuclearTables(values), [values]);
   const form = {
     values: values || {}, errors: {}, readOnly: true, inputPrefix: 'nuclear',
     inputPlaceholder: '-', emptyLabel: '-', isErrorVisible: () => false,
@@ -19,6 +22,7 @@ export default function NuclearUpdateForm() {
   if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700">{error}<button type="button" onClick={retry} className="ml-3 underline">Retry</button></div>;
   if (values === null) return <SheetLoadingCard sheet="II-ND" />;
   return <div className="space-y-5 pb-3">
+    <SheetLoadedBadge />
     {NUCLEAR_SECTIONS.map((section) => {
       const open = openSections[section.id];
       return <section key={section.id} className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby={`nuclear-heading-${section.id}`}>
@@ -35,8 +39,8 @@ export default function NuclearUpdateForm() {
         </h2>
         <div id={`nuclear-panel-${section.id}`} role="region" aria-labelledby={`nuclear-heading-${section.id}`} hidden={!open}>
           {open && <div className="space-y-6 border-t border-gray-100 p-4 sm:p-6">
-            {withFormulaTables('II-ND', section.tables, section.id === 'cost' ? [160, Infinity] : section.id === 'fixed' ? [75, 160] : [0, 75]).map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form}
-              metadataColumns={table.rows.some((row) => row.description) ? [{ key: 'description', label: 'Description' }] : []} />)}
+            {tables[section.id].map((table, index) => <WorkbookInputTable key={table.title + index} {...table} form={form}
+              metadataColumns={table.metadataColumns || (table.rows.some((row) => row.description) ? [{ key: 'description', label: 'Description' }] : [])} />)}
           </div>}
         </div>
       </section>;

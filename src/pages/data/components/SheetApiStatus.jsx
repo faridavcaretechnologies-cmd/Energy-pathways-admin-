@@ -1,3 +1,4 @@
+import SheetLoadedBadge from './SheetLoadedBadge';
 import SheetLoadingCard from './SheetLoadingCard';
 
 export default function SheetApiStatus({ sheet, values, error, retry, children }) {
@@ -5,5 +6,5 @@ export default function SheetApiStatus({ sheet, values, error, retry, children }
     {error}<button type="button" onClick={retry} className="ml-3 underline">Retry</button>
   </div>;
   if (values === null) return <SheetLoadingCard sheet={sheet} />;
-  return children;
+  return <><SheetLoadedBadge />{children}</>;
 }

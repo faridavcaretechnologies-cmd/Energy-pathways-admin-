@@ -1,9 +1,11 @@
-import { cookingRows, historyRows, transportGrowth } from "../utils/gdpProjections";
+import SheetLoadedBadge from '../components/SheetLoadedBadge';
+import { ScenarioContext } from '../config/assumptions';
+import { selectedGrowthRow, cookingRows, historyRows, transportGrowth } from "../utils/gdpProjections";
 import SheetLoadingCard from '../components/SheetLoadingCard';
 import InputTable from "../components/WorkbookInputTable";
 import { industryProjections } from "../utils/industryProjections";
 import { fetchGdpInputs } from "../api/gdpApi";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { FiSave, FiRotateCcw, FiCheckCircle, FiAlertCircle, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Swal from "sweetalert2";
 import {
@@ -16,7 +18,9 @@ import {
 
 const titleCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const inputId = (key) => `gdp-${key}`;
-const ENABLE_HIDDEN_WORKBOOK_ROWS = true;
+// Keep Low Growth in the data model. Restore the switch below to show it in GDP.
+// const ENABLE_HIDDEN_WORKBOOK_ROWS = true;
+const ENABLE_HIDDEN_WORKBOOK_ROWS = false;
 
 function ShareStatus({ area, values, isEditable = () => true, columns = ["2021 baseline", "2050 target"] }) {
   return <div className="mt-3 space-y-1.5" aria-live="polite">
@@ -48,7 +52,7 @@ function ScenarioGroup({ scenario, children }) {
   );
 }
 
-// Keep the full entry workflow available for later; the page currently displays data only.
+// The admin route enables browser drafts. The preview keeps fields read-only.
 export default function GdpUpdateForm({ displayOnly = true }) {
   const [localDraft, setLocalDraft] = useState(loadDraft);
   const [values, setValues] = useState({});
@@ -58,13 +62,15 @@ export default function GdpUpdateForm({ displayOnly = true }) {
   const [loadError, setLoadError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [openSections, setOpenSections] = useState(() => Object.fromEntries(SECTIONS.map((item) => [item.id, true])));
+  const selectedGrowth = useContext(ScenarioContext)?.E32;
   const [touched, setTouched] = useState({});
   const [reviewed, setReviewed] = useState({});
   const [notice, setNotice] = useState("");
   const [pendingFocus, setPendingFocus] = useState(null);
-  const [showHiddenRows, setShowHiddenRows] = useState(true);
-  const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.slice(0, 2);
+  const [showHiddenRows, setShowHiddenRows] = useState(ENABLE_HIDDEN_WORKBOOK_ROWS);
+  const visibleScenarios = showHiddenRows ? SCENARIOS : SCENARIOS.filter(s => s.id !== "low");
   const isEditable = useMemo(() => (field) => field.sourceKind !== "normalized-baseline"
+    && (ENABLE_HIDDEN_WORKBOOK_ROWS || field.scenario !== "low")
     && metadata[field.key]?.readOnly !== true
     && metadata[field.key]?.available !== false && metadata[field.key]?.sourceKind !== 'formula', [metadata]);
   const errors = useMemo(() => Object.fromEntries(Object.entries(validateGdp(values, undefined, isEditable))
@@ -158,8 +164,6 @@ export default function GdpUpdateForm({ displayOnly = true }) {
     setNotice(clear ? "GDP inputs cleared. Enter the replacement values before saving." : "Values from the GDP API restored. Save the draft to keep them.");
   };
 
-  const setAllSections = (open) => setOpenSections(Object.fromEntries(SECTIONS.map((item) => [item.id, open])));
-
   if (loadError) return <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5">
     <p className="text-sm text-red-800">{loadError}</p>
     <button type="button" onClick={() => setLoadAttempt((value) => value + 1)} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Retry loading GDP</button>
@@ -168,24 +172,11 @@ export default function GdpUpdateForm({ displayOnly = true }) {
 
   return (
     <div className="space-y-5 pb-3">
-      <div hidden className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
-        {!displayOnly && <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-gray-900">GDP assumptions &amp; data entry</h2>
-            <p className="mt-1 text-xs text-gray-500">Enter data section by section. Open multiple sections together or collapse the ones you are not using.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">Data loaded from API</span>
-            <button type="button" onClick={() => setAllSections(true)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Expand all</button>
-            <button type="button" onClick={() => setAllSections(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">Collapse all</button>
-          </div>
-        </div>}
-        {displayOnly && <span role="status" className="inline-block rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">Data loaded from API</span>}
-        {ENABLE_HIDDEN_WORKBOOK_ROWS && <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
+      <SheetLoadedBadge />
+      {!displayOnly && ENABLE_HIDDEN_WORKBOOK_ROWS && <label className="mt-4 flex items-center gap-2 text-xs text-gray-600">
           <input type="checkbox" checked={showHiddenRows} onChange={(event) => setShowHiddenRows(event.target.checked)} />
-          Show rows hidden in Excel
-        </label>}
-      </div>
+          Show additional scenarios and inputs
+      </label>}
 
       <div id="gdp-panel-growth">
         <InputTable title="GDP Growth Rate at Factor cost at real price" firstColumn="Trajectory"
@@ -196,9 +187,9 @@ export default function GdpUpdateForm({ displayOnly = true }) {
             return {
               ...GROWTH_ROWS[index],
               label: String(scenario.number),
-              description: `${titleCase(scenario.id)} Growth Scenario`
+              description: titleCase(scenario.id) + " Growth Scenario" + (index + 1 === selectedGrowth ? " · Selected in AssumptionsExplained" : "")
             };
-          })} form={form} />
+          }).concat(selectedGrowth ? [selectedGrowthRow(selectedGrowth, values)] : [])} form={form} />
       </div>
 
       {/* {displayOnly && formulaOnlyTables('GDP', GDP_FIELDS, [0, 23]).map((table, index) => <InputTable key={'growth-formula-' + index} {...table} form={form} />)} */}
@@ -266,12 +257,17 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                 </>}
 
                 {section === "industry" && <>
-                  {SCENARIOS.map((scenario) => {
+                  <InputTable title="Annual growth assumptions" firstColumn="Industry and period"
+                    columns={visibleScenarios.map(s => "Level " + s.number)} form={form}
+                    rows={INDUSTRY_TABLES.high.rates.map((row, index) => ({ ...row,
+                      cells: visibleScenarios.map(s => INDUSTRY_TABLES[s.id].rates[index].cells[0])
+                    }))} />
+                  {visibleScenarios.map((scenario) => {
                     const industry = INDUSTRY_TABLES[scenario.id];
-                    const projections = industryProjections(scenario, values, displayOnly);
-                    const notes = [...industry.rates, ...industry.referenceRates].flatMap((row) => row.cells).filter((item) => item.source.startsWith("GDP!E"));
+                    const projections = industryProjections(scenario, values);
+                    const notes = industry.referenceRates.flatMap((row) => row.cells).filter((item) => item.source.startsWith("GDP!E"));
                     return <InputTable key={scenario.id} title={`Level ${scenario.number}`} columns={GDP_YEARS} form={form} firstColumn="Industry"
-                      metadataColumns={[{ key: "notes", label: "Notes (%)" }]}
+                      metadataColumns={[{ key: "notes", label: "Reference (%)" }]}
                       rows={industry.baselines.map((row, index) => ({ ...row,
                         calculations: projections[index],
                         notes: notes.find((item) => item.source === `GDP!E${137 + (scenario.number - 1) * 9 + index}`),
@@ -279,24 +275,22 @@ export default function GdpUpdateForm({ displayOnly = true }) {
                       }))} />;
                   })}
                   {!displayOnly && <details className="space-y-4 rounded-xl border border-gray-200 p-4">
-                    <summary className="cursor-pointer text-sm font-semibold text-gray-700">Additional reference data and growth assumptions</summary>
-                    {SCENARIOS.map((scenario) => <InputTable key={scenario.id} title={`Level ${scenario.number} — additional growth assumptions`}
-                      columns={["Growth rate (%)"]} rows={INDUSTRY_TABLES[scenario.id].rates.filter((row) => !row.cells[0].source.startsWith("GDP!E"))} form={form} />)}
+                    <summary className="cursor-pointer text-sm font-semibold text-gray-700">Additional reference data</summary>
                     <InputTable title="Additional period reference rates" columns={["Growth rate (%)"]} rows={INDUSTRY_REFERENCE_ROWS} form={form} />
-                    <InputTable title="Additional reference data" columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS.industry} form={form} firstColumn="Excel cell" />
+                    <InputTable title="Additional reference data" columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS.industry} form={form} firstColumn="Reference" />
                   </details>}
                 </>}
 
                 {section === "telecom" && <InputTable title="Growth rate of Base Transceiver Stations" columns={TELECOM_PERIODS} form={form} firstColumn="Level" showUnit={false}
-                  description="Growth rates are in percent. Blank cells may be left empty, as in Excel."
+                  description="Growth rates are in percent. Optional values can be left blank."
                   metadataColumns={[{ key: "description", label: "Description" }, { key: "notes", label: "Notes" }]}
-                  rows={SCENARIOS.map((scenario, index) => ({ ...TELECOM_ROWS[index], label: String(scenario.number),
+                  rows={visibleScenarios.map((scenario, index) => ({ ...TELECOM_ROWS[index], label: String(scenario.number),
                     description: `${titleCase(scenario.id)} Growth Scenario`, notes: TELECOM_NOTE_ROWS[index].cells[0]
                   }))} />}
 
                 {section === "cooking" && <>
                   {!displayOnly && <p className="text-xs leading-relaxed text-gray-500">Enter fuel shares from 0–100%. Where PNG balances the baseline, enter the other fuels only. Targets must total 100%.</p>}
-                  {SCENARIOS.map((scenario) => <ScenarioGroup key={scenario.id} scenario={scenario}>
+                  {visibleScenarios.map((scenario) => <ScenarioGroup key={scenario.id} scenario={scenario}>
                     {COOKING_TABLES[scenario.id].map((table) => <section key={table.trajectory} className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/40 p-4">
                       <h4 className="text-sm font-semibold text-gray-800">{"Trajectory " + table.trajectory}</h4>
                       <InputTable title={`Trajectory ${table.trajectory} — Cooking Technologies`} columns={GDP_YEARS} form={form} firstColumn="Type"
@@ -323,8 +317,8 @@ export default function GdpUpdateForm({ displayOnly = true }) {
 
                 {section === "cooking" && !displayOnly && <InputTable
                   title="Additional reference data"
-                  description="These numbers have no individual names in the workbook. Their Excel cell addresses identify them until their labels are confirmed. Keep the displayed units when editing."
-                  columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS[section]} form={form} firstColumn="Excel cell"
+                  description="Use the reference codes to identify these inputs. Keep the displayed units when editing."
+                  columns={["Value"]} rows={UNLABELLED_REFERENCE_ROWS[section]} form={form} firstColumn="Reference"
                 />}
               </div>}
             </div>

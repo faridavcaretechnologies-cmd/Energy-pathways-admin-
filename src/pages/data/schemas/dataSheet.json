@@ -1,0 +1,2542 @@
+{
+  "sections": [
+    {
+      "title": "Global assumptions",
+      "start": 0
+    },
+    {
+      "title": "Coal power plants",
+      "start": 1
+    },
+    {
+      "title": "Gas power plants",
+      "start": 8
+    },
+    {
+      "title": "Large hydro power plants",
+      "start": 10
+    },
+    {
+      "title": "Solar PV",
+      "start": 11
+    },
+    {
+      "title": "Rooftop solar",
+      "start": 14
+    },
+    {
+      "title": "Offshore wind",
+      "start": 16
+    },
+    {
+      "title": "Onshore wind",
+      "start": 17
+    },
+    {
+      "title": "Domestic gas production",
+      "start": 19
+    },
+    {
+      "title": "Domestic coal production",
+      "start": 26
+    },
+    {
+      "title": "Nuclear power plants",
+      "start": 27
+    },
+    {
+      "title": "Small hydro power plants",
+      "start": 30
+    },
+    {
+      "title": "Carbon capture and storage",
+      "start": 33
+    },
+    {
+      "title": "Storage and demand shifting",
+      "start": 34
+    },
+    {
+      "title": "Domestic oil production",
+      "start": 36
+    },
+    {
+      "title": "Electricity trade",
+      "start": 37
+    },
+    {
+      "title": "Solar water heaters",
+      "start": 39
+    },
+    {
+      "title": "Bio-feedstock and conversion",
+      "start": 41
+    },
+    {
+      "title": "First and second generation biofuels",
+      "start": 42
+    },
+    {
+      "title": "Biogas",
+      "start": 44
+    }
+  ],
+  "tables": [
+    {
+      "title": "Gross domestic product",
+      "firstColumn": "Indicator",
+      "columns": {
+        "D": "2015",
+        "E": "2021",
+        "F": "2025",
+        "G": "2029",
+        "H": "2035",
+        "I": "2040",
+        "J": "2045",
+        "K": "2050"
+      },
+      "rows": [
+        {
+          "id": 6,
+          "label": "GDP",
+          "unit": "INR cr",
+          "refs": "DEFGHIJK"
+        }
+      ]
+    },
+    {
+      "title": "Technology penetration - Trajectory A",
+      "firstColumn": "Technology",
+      "columns": {
+        "D": "2010",
+        "E": "2015",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 14,
+          "label": "SubC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 15,
+          "label": "SC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 16,
+          "label": "USC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 17,
+          "label": "IGCC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 18,
+          "label": "Total share",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Technology penetration - Trajectory B",
+      "firstColumn": "Technology",
+      "columns": {
+        "D": "2010",
+        "E": "2015",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 21,
+          "label": "SubC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 22,
+          "label": "SC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 23,
+          "label": "USC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 24,
+          "label": "IGCC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 25,
+          "label": "Total share",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Technology penetration - Trajectory C",
+      "firstColumn": "Technology",
+      "columns": {
+        "D": "2010",
+        "E": "2015",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 28,
+          "label": "SubC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 29,
+          "label": "SC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 30,
+          "label": "USC",
+          "unit": "%",
+          "refs": "DEFHIJKL"
+        },
+        {
+          "id": 31,
+          "label": "IGCC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 32,
+          "label": "Total share",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Technology penetration - Trajectory D",
+      "firstColumn": "Technology",
+      "columns": {
+        "D": "2010",
+        "E": "2015",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 35,
+          "label": "SubC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 36,
+          "label": "SC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 37,
+          "label": "USC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 38,
+          "label": "IGCC",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 39,
+          "label": "Total share",
+          "unit": "%",
+          "refs": "DEFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Coal plant retirements",
+      "firstColumn": "Plant type",
+      "columns": {
+        "E": "Baseline",
+        "F": "2020",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 44,
+          "label": "Utility",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 45,
+          "label": "CAPTIVE",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Utility plant retirements",
+      "firstColumn": "Technology",
+      "columns": {
+        "D": "Baseline",
+        "E": "2020",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 50,
+          "label": "SubC",
+          "unit": "MW",
+          "refs": "DEFGHIJKL"
+        },
+        {
+          "id": 51,
+          "label": "SC",
+          "unit": "MW",
+          "refs": ""
+        },
+        {
+          "id": 52,
+          "label": "USC",
+          "unit": "MW",
+          "refs": ""
+        },
+        {
+          "id": 53,
+          "label": "IGCC",
+          "unit": "MW",
+          "refs": ""
+        }
+      ]
+    },
+    {
+      "title": "Cumulative installed coal capacity",
+      "firstColumn": "Plant and scenario",
+      "columns": {
+        "D": "2005",
+        "E": "2010",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 58,
+          "label": "Utility Sc1",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 59,
+          "label": "Utility Sc2",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 60,
+          "label": "Utility Sc3",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 61,
+          "label": "Utility Sc4",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 62,
+          "label": "CAPTIVE Sc1",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 63,
+          "label": "CAPTIVE Sc2",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 64,
+          "label": "CAPTIVE Sc3",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        },
+        {
+          "id": 65,
+          "label": "CAPTIVE Sc4",
+          "unit": "MW",
+          "refs": "DEFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Retired gas capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 73,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 74,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 75,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 76,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative gas capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 81,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 82,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 83,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 84,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Large hydro capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 90,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 91,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 92,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 93,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "New solar PV capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "Reference",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 101,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 102,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 103,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 104,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Retired solar PV capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "Reference",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 109,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 110,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 111,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 112,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative solar PV capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "2010",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050",
+        "M": "2055",
+        "N": "CAGR 2021-2035",
+        "O": "CAGR 2035-2050",
+        "Q": "CAGR 2021-2050",
+        "S": "Full potential"
+      },
+      "rows": [
+        {
+          "id": 117,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKLMQ"
+        },
+        {
+          "id": 118,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKLMNOQ"
+        },
+        {
+          "id": 119,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKLMQ"
+        },
+        {
+          "id": 120,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKLMQS"
+        }
+      ]
+    },
+    {
+      "title": "Average system size per household",
+      "firstColumn": "Measure",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 125,
+          "label": "Average System Size per Household",
+          "unit": "",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Residential rooftop solar penetration",
+      "firstColumn": "Level",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 128,
+          "label": "Level 1",
+          "unit": "%",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 129,
+          "label": "Level 2",
+          "unit": "%",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 130,
+          "label": "Level 3",
+          "unit": "%",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 131,
+          "label": "Level 4",
+          "unit": "%",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "New offshore wind capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "2010",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 139,
+          "label": "Trajectory 1",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 140,
+          "label": "Trajectory 2",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 141,
+          "label": "Trajectory 3",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 142,
+          "label": "Trajectory 4",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "New onshore wind capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "Reference",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 150,
+          "label": "Trajectory 1",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 151,
+          "label": "Trajectory 2",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 152,
+          "label": "Trajectory 3",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 153,
+          "label": "Trajectory 4",
+          "unit": "GW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Retired onshore wind capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "Reference",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 158,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 159,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 160,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 161,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "ONGC Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 168,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 169,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 170,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 171,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "OIL Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 175,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 176,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 177,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 178,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Private/JVC Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 182,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 183,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 184,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 185,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "CBM Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 189,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 190,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 191,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 192,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Shale gas Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 196,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 197,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 198,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 199,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "UCG Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 203,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 204,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 205,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 206,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Other Supply",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 210,
+          "label": "Trajectory 1",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 211,
+          "label": "Trajectory 2",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 212,
+          "label": "Trajectory 3",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 213,
+          "label": "Trajectory 4",
+          "unit": "BCM",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Coal and lignite production",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 221,
+          "label": "Trajectory 1",
+          "unit": "mtce/year",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 222,
+          "label": "Trajectory 2",
+          "unit": "mtce/year",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 223,
+          "label": "Trajectory 3",
+          "unit": "mtce/year",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 224,
+          "label": "Trajectory 4",
+          "unit": "mtce/year",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative Nuclear Capacity (PHWR and Boiling water reactors (TAPS1 &TAPS2))",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050",
+        "N": "Growth 2025-2035",
+        "O": "Annual growth"
+      },
+      "rows": [
+        {
+          "id": 232,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKLMO"
+        },
+        {
+          "id": 233,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKLMNO"
+        },
+        {
+          "id": 234,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKLMO"
+        },
+        {
+          "id": 235,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKLMO"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative Nuclear Capacity (LWR)",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050",
+        "O": "PHWR check"
+      },
+      "rows": [
+        {
+          "id": 240,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 241,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 242,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKLMO"
+        },
+        {
+          "id": 243,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative Nuclear Capacity (FBR)",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 248,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 249,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 250,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 251,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "New small hydro capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 259,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "GHIJKL"
+        },
+        {
+          "id": 260,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "GHIJKL"
+        },
+        {
+          "id": 261,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "GHIJKL"
+        },
+        {
+          "id": 262,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "GHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative small hydro capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 268,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 269,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 270,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 271,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Retired small hydro capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 276,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 277,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 278,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 279,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative CCS capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050",
+        "N": "Thermal share",
+        "O": "Thermal GW"
+      },
+      "rows": [
+        {
+          "id": 287,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "description": "No CCS built out",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 288,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "description": "CCS is built after 2045",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 289,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "description": "CCS is built after 2040",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 290,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "description": "CCS is built after 2035",
+          "refs": "FGHIJKLNO"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative storage - Overall scenario",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 298,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 299,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 300,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 301,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "EFGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative storage - Energy applications",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 306,
+          "label": "Trajectory 1",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 307,
+          "label": "Trajectory 2",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 308,
+          "label": "Trajectory 3",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 309,
+          "label": "Trajectory 4",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Total oil production",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 316,
+          "label": "Trajectory 1",
+          "unit": "'000 toe",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 317,
+          "label": "Trajectory 2",
+          "unit": "'000 toe",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 318,
+          "label": "Trajectory 3",
+          "unit": "'000 toe",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 319,
+          "label": "Trajectory 4",
+          "unit": "'000 toe",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Exports",
+      "firstColumn": "Capacity type",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 327,
+          "label": "Coal",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 328,
+          "label": "Gas",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 329,
+          "label": "Hydro",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 330,
+          "label": "Wind",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 331,
+          "label": "Nuclear",
+          "unit": "MW",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Imports",
+      "firstColumn": "Capacity type",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 336,
+          "label": "Coal",
+          "unit": "MUs",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 337,
+          "label": "Gas",
+          "unit": "MUs",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 338,
+          "label": "Hydro",
+          "unit": "MUs",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 339,
+          "label": "Wind",
+          "unit": "MUs",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 340,
+          "label": "Nuclear",
+          "unit": "MUs",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative residential capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 346,
+          "label": "Trajectory 1",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 347,
+          "label": "Trajectory 2",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 348,
+          "label": "Trajectory 3",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 349,
+          "label": "Trajectory 4",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative non-residential capacity",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "F": "2015",
+        "G": "2021",
+        "H": "2025",
+        "I": "2029",
+        "J": "2035",
+        "K": "2040",
+        "L": "2045",
+        "M": "2050"
+      },
+      "rows": [
+        {
+          "id": 353,
+          "label": "Trajectory 1",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 354,
+          "label": "Trajectory 2",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 355,
+          "label": "Trajectory 3",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 356,
+          "label": "Trajectory 4",
+          "unit": "km2",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Biogas projections",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 364,
+          "label": "Trajectory 1",
+          "unit": "TWh",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 365,
+          "label": "Trajectory 2",
+          "unit": "TWh",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 366,
+          "label": "Trajectory 3",
+          "unit": "TWh",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 367,
+          "label": "Trajectory 4",
+          "unit": "TWh",
+          "refs": "EFGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Area under cultivation",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050",
+        "M": "2055",
+        "N": "Weighted area"
+      },
+      "rows": [
+        {
+          "id": 374,
+          "label": "Trajectory 1",
+          "unit": "ha",
+          "description": "Area Under Sugarcane",
+          "refs": "EFGHIJKLMN"
+        },
+        {
+          "id": 375,
+          "label": "Trajectory 1",
+          "unit": "ha",
+          "description": "Area under Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 376,
+          "label": "Trajectory 1",
+          "unit": "ha",
+          "description": "Area under Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 377,
+          "label": "Trajectory 1",
+          "unit": "ha",
+          "description": "Area under Jatropha Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 378,
+          "label": "Trajectory 1",
+          "unit": "ha",
+          "description": "Wasteland area under 2nd Gen Bio Feedstock",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 380,
+          "label": "Trajectory 2",
+          "unit": "ha",
+          "description": "Area Under Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 381,
+          "label": "Trajectory 2",
+          "unit": "ha",
+          "description": "Area under Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 382,
+          "label": "Trajectory 2",
+          "unit": "ha",
+          "description": "Area under Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 383,
+          "label": "Trajectory 2",
+          "unit": "ha",
+          "description": "Area under Jatropha Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 384,
+          "label": "Trajectory 2",
+          "unit": "ha",
+          "description": "Wasteland area under 2nd Gen Bio Feedstock",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 386,
+          "label": "Trajectory 3",
+          "unit": "ha",
+          "description": "Area Under Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 387,
+          "label": "Trajectory 3",
+          "unit": "ha",
+          "description": "Area under Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 388,
+          "label": "Trajectory 3",
+          "unit": "ha",
+          "description": "Area under Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 389,
+          "label": "Trajectory 3",
+          "unit": "ha",
+          "description": "Area under Jatropha Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 390,
+          "label": "Trajectory 3",
+          "unit": "ha",
+          "description": "Wasteland area under 2nd Gen Bio Feedstock",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 392,
+          "label": "Trajectory 4",
+          "unit": "ha",
+          "description": "Area Under Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 393,
+          "label": "Trajectory 4",
+          "unit": "ha",
+          "description": "Area under Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 394,
+          "label": "Trajectory 4",
+          "unit": "ha",
+          "description": "Area under Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 395,
+          "label": "Trajectory 4",
+          "unit": "ha",
+          "description": "Area under Jatropha Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 396,
+          "label": "Trajectory 4",
+          "unit": "ha",
+          "description": "Wasteland area under 2nd Gen Bio Feedstock",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Crop and oil yields",
+      "firstColumn": "Trajectory",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050",
+        "M": "2055",
+        "N": "Weighted yield"
+      },
+      "rows": [
+        {
+          "id": 399,
+          "label": "Trajectory 1",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarcane",
+          "refs": "EFGHIJKLMN"
+        },
+        {
+          "id": 400,
+          "label": "Trajectory 1",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 401,
+          "label": "Trajectory 1",
+          "unit": "1/ha",
+          "description": "Crop yield for Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 402,
+          "label": "Trajectory 1",
+          "unit": "toe/ha",
+          "description": "Oil yield for Jatropha, Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 403,
+          "label": "Trajectory 1",
+          "unit": "1/ha",
+          "description": "Crop yield for Biomass from Wastelands",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 404,
+          "label": "Trajectory 2",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 405,
+          "label": "Trajectory 2",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 406,
+          "label": "Trajectory 2",
+          "unit": "1/ha",
+          "description": "Crop yield for Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 407,
+          "label": "Trajectory 2",
+          "unit": "toe/ha",
+          "description": "Oil yield for Jatropha, Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 408,
+          "label": "Trajectory 2",
+          "unit": "1/ha",
+          "description": "Crop yield for Biomass from Wastelands",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 409,
+          "label": "Trajectory 3",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 410,
+          "label": "Trajectory 3",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarbeet",
+          "refs": "FGHIKLM"
+        },
+        {
+          "id": 411,
+          "label": "Trajectory 3",
+          "unit": "1/ha",
+          "description": "Crop yield for Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 412,
+          "label": "Trajectory 3",
+          "unit": "toe/ha",
+          "description": "Oil yield for Jatropha, Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 413,
+          "label": "Trajectory 3",
+          "unit": "1/ha",
+          "description": "Crop yield for Biomass from Wastelands",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 414,
+          "label": "Trajectory 4",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarcane",
+          "refs": "EFGHIJKLM"
+        },
+        {
+          "id": 415,
+          "label": "Trajectory 4",
+          "unit": "1/ha",
+          "description": "Crop yield for Sugarbeet",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 416,
+          "label": "Trajectory 4",
+          "unit": "1/ha",
+          "description": "Crop yield for Sweet Sorghum",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 417,
+          "label": "Trajectory 4",
+          "unit": "toe/ha",
+          "description": "Oil yield for Jatropha, Pangomia",
+          "refs": "FGHIJKLM"
+        },
+        {
+          "id": 418,
+          "label": "Trajectory 4",
+          "unit": "1/ha",
+          "description": "Crop yield for Biomass from Wastelands",
+          "refs": "FGHIJKLM"
+        }
+      ]
+    },
+    {
+      "title": "Biogas capacity",
+      "firstColumn": "Level",
+      "columns": {
+        "E": "CAGR",
+        "F": "2021",
+        "G": "2025",
+        "H": "2029",
+        "I": "2035",
+        "J": "2040",
+        "K": "2045",
+        "L": "2050"
+      },
+      "rows": [
+        {
+          "id": 425,
+          "label": "Level 1",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 426,
+          "label": "Level 2",
+          "unit": "MW",
+          "refs": "EFGHIJKL"
+        },
+        {
+          "id": 427,
+          "label": "Level 3",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        },
+        {
+          "id": 428,
+          "label": "Level 4",
+          "unit": "MW",
+          "refs": "FGHIJKL"
+        }
+      ]
+    },
+    {
+      "title": "Biogas reference growth",
+      "firstColumn": "Measure",
+      "columns": {
+        "N": "2017",
+        "O": "2025",
+        "P": "Annual growth"
+      },
+      "rows": [
+        {
+          "id": 427,
+          "label": "Reference capacity",
+          "unit": "MW",
+          "refs": "NOP",
+          "links": {
+            "P": "N428"
+          }
+        }
+      ]
+    }
+  ],
+  "dates": {
+    "H34": 2029,
+    "I34": 2035,
+    "J34": 2040,
+    "K34": 2045,
+    "L34": 2050,
+    "F89": 2021,
+    "G89": 2025,
+    "H89": 2029,
+    "I89": 2035,
+    "J89": 2040,
+    "K89": 2045,
+    "L89": 2050,
+    "F116": 2021,
+    "H116": 2029,
+    "I116": 2035,
+    "J116": 2040,
+    "K116": 2045,
+    "L116": 2050,
+    "G231": 2021,
+    "I231": 2029,
+    "J231": 2035,
+    "K231": 2040,
+    "L231": 2045,
+    "M231": 2050,
+    "G267": 2025,
+    "H267": 2029,
+    "I267": 2035,
+    "J267": 2040,
+    "K267": 2045,
+    "L267": 2050,
+    "F286": 2021,
+    "H286": 2029,
+    "I286": 2035,
+    "J286": 2040,
+    "K286": 2045,
+    "L286": 2050,
+    "F363": 2021,
+    "G363": 2025,
+    "H363": 2029,
+    "I363": 2035,
+    "J363": 2040,
+    "K363": 2045,
+    "L363": 2050,
+    "G424": 2025,
+    "H424": 2029,
+    "I424": 2035,
+    "J424": 2040,
+    "K424": 2045,
+    "L424": 2050
+  },
+  "formulas": {
+    "D50": "E44",
+    "E50": "F44",
+    "F50": "G44",
+    "G50": "H44",
+    "H50": "I44",
+    "I50": "J44",
+    "J50": "K44",
+    "K50": "L44",
+    "L50": "M44",
+    "E81": "E82+0.5%",
+    "H81": "G81*(1+E81)^5",
+    "I81": "H81*(1+E81)^5",
+    "J81": "I81*(1+E81)^5",
+    "K81": "J81*(1+E81)^5",
+    "L81": "K81*(1+E81)^5",
+    "H82": "G82*(1+E82)^5",
+    "I82": "H82*(1+E82)^5",
+    "J82": "I82*(1+E82)^5",
+    "K82": "J82*(1+E82)^5",
+    "L82": "K82*(1+E82)^5",
+    "E83": "E82-0.5%",
+    "H83": "G83*(1+E83)^5",
+    "I83": "H83*(1+E83)^5",
+    "J83": "I83*(1+E83)^5",
+    "K83": "J83*(1+E83)^5",
+    "L83": "K83*(1+E83)^5",
+    "E84": "E82-1%",
+    "H84": "G84*(1+E84)^5",
+    "I84": "H84*(1+E84)^5",
+    "J84": "I84*(1+E84)^5",
+    "K84": "J84*(1+E84)^5",
+    "L84": "K84*(1+E84)^5",
+    "H90": "G90+(L90-G90)/(L89-G89)*(H89-G89)",
+    "I90": "H90+(L90-G90)/(L89-G89)*(I89-H89)",
+    "J90": "I90+(L90-G90)/(L89-G89)*(J89-I89)",
+    "K90": "J90+(L90-G90)/(L89-G89)*(K89-J89)",
+    "L90": "L91*0.9",
+    "H92": "G92+(L92-F92)/(L89-F89)*(H89-G89)",
+    "I92": "H92+(L92-F92)/(L89-F89)*(I89-H89)",
+    "J92": "I92+(L92-F92)/(L89-F89)*(J89-I89)",
+    "K92": "J92+(L92-F92)/(L89-F89)*(K89-J89)",
+    "L92": "L93*0.9",
+    "H93": "G93+(L93-F93)/(L89-F89)*(H89-G89)",
+    "I93": "H93+(L93-F93)/(L89-F89)*(I89-H89)",
+    "J93": "I93+(L93-F93)/(L89-F89)*(J89-I89)",
+    "K93": "J93+(L93-F93)/(L89-F89)*(K89-J89)",
+    "H117": "F117*(1+Q117)^(H116-F116)",
+    "I117": "F117*(1+Q117)^(I116-F116)",
+    "J117": "F117*(1+Q117)^(J116-F116)",
+    "K117": "F117*(1+Q117)^(K116-F116)",
+    "L117": "L118/2",
+    "Q117": "(L117/F117)^(1/(L116-F116))-1",
+    "H118": "F118*(1+N118)^(H116-F116)",
+    "I118": "(28009-2500)/1000",
+    "J118": "I118*(1+O118)^(J116-I116)",
+    "K118": "I118*(1+O118)^(K116-I116)",
+    "N118": "(I118/F118)^(1/(I116-F116))-1",
+    "O118": "(L118/I118)^(1/(L116-I116))-1",
+    "Q118": "(L118/F118)^(1/(L116-F116))-1",
+    "H119": "F119*(1+Q119)^(H116-F116)",
+    "I119": "F119*(1+Q119)^(I116-F116)",
+    "J119": "F119*(1+Q119)^(J116-F116)",
+    "K119": "F119*(1+Q119)^(K116-F116)",
+    "L119": "L120/2",
+    "Q119": "(L119/F119)^(1/(L116-F116))-1",
+    "H120": "F120*(1+Q120)^(H116-F116)",
+    "I120": "F120*(1+Q120)^(I116-F116)",
+    "J120": "F120*(1+Q120)^(J116-F116)",
+    "K120": "F120*(1+Q120)^(K116-F116)",
+    "L120": "0.7*318.97",
+    "Q120": "(S120/F120)^(1/(L116-F116))-1",
+    "G150": "2.52-2.52",
+    "H150": "3.2-2.84",
+    "I150": "WindI33-WindH33",
+    "J150": "WindJ33-WindI33",
+    "K150": "WindK33-WindJ33",
+    "L150": "WindL33-WindK33",
+    "M150": "WindM33-WindL33",
+    "G151": "2.52-2.52",
+    "H151": "3.2-2.84",
+    "I151": "WindI34-WindH34",
+    "J151": "WindJ34-WindI34",
+    "K151": "WindK34-WindJ34",
+    "L151": "WindL34-WindK34",
+    "M151": "WindM34-WindL34",
+    "G152": "2.52-2.52",
+    "H152": "3.2-2.84",
+    "I152": "WindI35-WindH35",
+    "J152": "WindJ35-WindI35",
+    "K152": "WindK35-WindJ35",
+    "L152": "WindL35-WindK35",
+    "M152": "WindM35-WindL35",
+    "G153": "2.52-2.52",
+    "H153": "3.2-2.84",
+    "I153": "WindI36-WindH36",
+    "J153": "WindJ36-WindI36",
+    "K153": "WindK36-WindJ36",
+    "L153": "WindL36-WindK36",
+    "M153": "WindM36-WindL36",
+    "I232": "H232*(1+O232)^4",
+    "J232": "I232*(1+O232)^6",
+    "K232": "J232*(1+O232)^5",
+    "L232": "K232*(1+O232)^5",
+    "M232": "L232*(1+O232)^5",
+    "O232": "O233-2%",
+    "I233": "AVERAGE(H233,J233)",
+    "K233": "J233*(1+O233)^5",
+    "L233": "K233*(1+O233)^5",
+    "M233": "L233*(1+O233)^5",
+    "N233": "(J233/H233)^(1/10)-1",
+    "O233": "N233",
+    "I234": "G234*(1+O234)^(2029-2021)",
+    "J234": "G234*(1+O234)^(J231-G231)",
+    "K234": "G234*(1+O234)^(K231-G231)",
+    "L234": "G234*(1+O234)^(L231-G231)",
+    "M234": "G234*(1+O234)^(M231-G231)",
+    "O234": "O233+1%",
+    "I235": "G235*(1+O235)^(I231-G231)",
+    "J235": "G235*(1+O235)^(J231-G231)",
+    "K235": "G235*(1+O235)^(K231-G231)",
+    "L235": "G235*(1+O235)^(L231-G231)",
+    "M235": "G235*(1+O235)^(M231-G231)",
+    "O235": "O233+2%",
+    "O242": "K234+I234",
+    "G259": "G268-F268-G276",
+    "H259": "H268-G268-H276",
+    "I259": "I268-H268-I276",
+    "J259": "J268-I268-J276",
+    "K259": "K268-J268-K276",
+    "L259": "L268-K268-L276",
+    "G260": "G269-F269-G277",
+    "H260": "H269-G269-H277",
+    "I260": "I269-H269-I277",
+    "J260": "J269-I269-J277",
+    "K260": "K269-J269-K277",
+    "L260": "L269-K269-L277",
+    "G261": "G270-F270-G278",
+    "H261": "H270-G270-H278",
+    "I261": "I270-H270-I278",
+    "J261": "J270-I270-J278",
+    "K261": "K270-J270-K278",
+    "L261": "L270-K270-L278",
+    "G262": "G271-F271-G279",
+    "H262": "H271-G271-H279",
+    "I262": "I271-H271-I279",
+    "J262": "J271-I271-J279",
+    "K262": "K271-J271-K279",
+    "L262": "L271-K271-L279",
+    "H268": "G268+(L268-G268)/(L267-G267)*(H267-G267)",
+    "I268": "H268+(L268-G268)/(L267-G267)*(I267-H267)",
+    "J268": "I268+(L268-G268)/(L267-G267)*(J267-I267)",
+    "K268": "J268+(L268-G268)/(L267-G267)*(K267-J267)",
+    "L268": "L269*0.75",
+    "E269": "((G269/86.16)^(1/(2025-2015)))-1",
+    "H269": "G269*(1+E269)^5",
+    "I269": "H269*(1+E269)^5",
+    "J269": "I269*(1+E269)^5",
+    "K269": "J269*(1+E269)^5",
+    "L269": "K269*(1+E269)^5",
+    "H270": "G270+(L270-G270)/(L267-G267)*(H267-G267)",
+    "I270": "H270+(L270-G270)/(L267-G267)*(I267-H267)",
+    "J270": "I270+(L270-G270)/(L267-G267)*(J267-I267)",
+    "K270": "J270+(L270-G270)/(L267-G267)*(K267-J267)",
+    "L270": "L271*0.75",
+    "H271": "G271+(L271-G271)/(L267-G267)*(H267-G267)",
+    "I271": "H271+(L271-G271)/(L267-G267)*(I267-H267)",
+    "J271": "I271+(L271-G271)/(L267-G267)*(J267-I267)",
+    "K271": "J271+(L271-G271)/(L267-G267)*(K267-J267)",
+    "K288": "J288+(L288-F288)/(L286-F286)*(K286-J286)",
+    "L288": "L290*0.25",
+    "J289": "I289+(L289-F289)/(L286-F286)*(J286-I286)",
+    "K289": "J289+(L289-F289)/(L286-F286)*(K286-J286)",
+    "L289": "L290*0.5",
+    "I290": "H290+(L290-F290)/(L286-F286)*(I286-H286)",
+    "J290": "I290+(L290-F290)/(L286-F286)*(J286-I286)",
+    "K290": "J290+(L290-F290)/(L286-F286)*(K286-J286)",
+    "L290": "(N290*O290)*1000",
+    "E298": "E299-1%",
+    "I298": "I299*0.75",
+    "J298": "I298*(1+E298)^5",
+    "K298": "J298*(1+E298)^5",
+    "L298": "K298*(1+E298)^5",
+    "M298": "L298*(1+E298)^5",
+    "K299": "J299*(1+E299)^5",
+    "L299": "K299*(1+E299)^5",
+    "M299": "L299*(1+E299)^5",
+    "E300": "E299+0.5%",
+    "I300": "I299*105%",
+    "J300": "I300*(1+E300)^5",
+    "K300": "J300*(1+E300)^5",
+    "L300": "K300*(1+E299)^5",
+    "M300": "L300*(1+E299)^5",
+    "E301": "E299+1%",
+    "I301": "I300*105%",
+    "J301": "I301*(1+E301)^5",
+    "K301": "J301*(1+E301)^5",
+    "L301": "K301*(1+E301)^5",
+    "M301": "L301*(1+E301)^5",
+    "E364": "E365-0.5%",
+    "G364": "F364*(1+E364)^(G363-F363)",
+    "H364": "G364*(1+E364)^(H363-G363)",
+    "I364": "H364*(1+E364)^(I363-H363)",
+    "J364": "I364*(1+E364)^(J363-I363)",
+    "K364": "J364*(1+E364)^(K363-J363)",
+    "L364": "K364*(1+E364)^(L363-K363)",
+    "G365": "F365*(1+E365)^(G363-F363)",
+    "H365": "G365*(1+E365)^(H363-G363)",
+    "I365": "H365*(1+E365)^(I363-H363)",
+    "J365": "I365*(1+E365)^(J363-I363)",
+    "K365": "J365*(1+E365)^(K363-J363)",
+    "L365": "K365*(1+E365)^(L363-K363)",
+    "G366": "F366*(1+E366)^(G363-F363)",
+    "H366": "G366*(1+E366)^(H363-G363)",
+    "I366": "H366*(1+E366)^(I363-H363)",
+    "J366": "I366*(1+E366)^(J363-I363)",
+    "K366": "J366*(1+E366)^(K363-J363)",
+    "L366": "K366*(1+E366)^(L363-K363)",
+    "G367": "F367*(1+E367)^(G363-F363)",
+    "H367": "G367*(1+E367)^(H363-G363)",
+    "I367": "H367*(1+E367)^(I363-H363)",
+    "J367": "I367*(1+E367)^(J363-I363)",
+    "K367": "J367*(1+E367)^(K363-J363)",
+    "L367": "K367*(1+E367)^(L363-K363)",
+    "E374": "E380-0.5%",
+    "F374": "(0.75*95078)+(0.25*93034)",
+    "G374": "F374*(1+E374)^4",
+    "H374": "G374*(1+E374)^6",
+    "I374": "H374*(1+E374)^6",
+    "J374": "I374*(1+E374)^5",
+    "K374": "J374*(1+E374)^5",
+    "L374": "K374*(1+E374)^5",
+    "M374": "L374*(1+E374)^5",
+    "N374": "(0.75*95078)+(0.25*93034)",
+    "F380": "(0.75*95078)+(0.25*93034)",
+    "G380": "F380*(1+E380)^4",
+    "H380": "G380*(1+E380)^4",
+    "I380": "H380*(1+E380)^6",
+    "J380": "I380*(1+E380)^5",
+    "K380": "J380*(1+E380)^5",
+    "L380": "K380*(1+E380)^5",
+    "M380": "L380*(1+E380)^5",
+    "E386": "E380+1%",
+    "F386": "(0.75*95078)+(0.25*93034)",
+    "G386": "F386*(1+E386)^4",
+    "H386": "G386*(1+E386)^4",
+    "I386": "H386*(1+E386)^6",
+    "J386": "I386*(1+E386)^5",
+    "K386": "J386*(1+E386)^5",
+    "L386": "K386*(1+E386)^5",
+    "M386": "L386*(1+E386)^5",
+    "E392": "E380+2%",
+    "F392": "(0.75*95078)+(0.25*93034)",
+    "G392": "F392*(1+E392)^4",
+    "H392": "G392*(1+E392)^4",
+    "I392": "H392*(1+E392)^6",
+    "J392": "I392*(1+E392)^5",
+    "K392": "J392*(1+E392)^5",
+    "L392": "K392*(1+E392)^5",
+    "M392": "L392*(1+E392)^5",
+    "E399": "E404-0.5%",
+    "F399": "(0.75*57.84)+(0.25*57.28)",
+    "G399": "F399*(E399+1)^4",
+    "H399": "G399*(E399+1)^4",
+    "I399": "H399*(E399+1)^6",
+    "J399": "I399*(E399+1)^5",
+    "K399": "J399*(E399+1)^5",
+    "L399": "K399*(E399+1)^5",
+    "M399": "L399*(E399+1)^5",
+    "N399": "(0.75*57.84)+(0.25*57.28)",
+    "G404": "F404*(1+E404)^4",
+    "H404": "G404*(1+E404)^4",
+    "I404": "H404*(1+E404)^6",
+    "J404": "I404*(1+E404)^5",
+    "K404": "J404*(1+E404)^5",
+    "L404": "K404*(1+E404)^5",
+    "M404": "L404*(1+E404)^5",
+    "E409": "E404+1%",
+    "G409": "F409*(1+E409)^4",
+    "H409": "G409*(1+E409)^4",
+    "I409": "H409*(1+E409)^6",
+    "J409": "I409*(1+E409)^5",
+    "K409": "J409*(1+E409)^5",
+    "L409": "K409*(1+E409)^5",
+    "M409": "L409*(1+E409)^5",
+    "E414": "E404+2%",
+    "G414": "F414*(E414+1)^4",
+    "H414": "G414*(E414+1)^4",
+    "I414": "H414*(E414+1)^6",
+    "J414": "I414*(E414+1)^5",
+    "K414": "J414*(E414+1)^5",
+    "L414": "K414*(E414+1)^5",
+    "M414": "L414*(E414+1)^5",
+    "E425": "E426-4%",
+    "H425": "G425*(1+E425)^4",
+    "I425": "H425*(1+E425)^6",
+    "J425": "I425*(1+E425)^5",
+    "K425": "J425*(1+E425)^5",
+    "L425": "K425*(1+E425)^5",
+    "H426": "G426*(1+E426)^4",
+    "I426": "H426*(1+E426)^6",
+    "J426": "I426*(1+E426)^5",
+    "K426": "J426*(1+E426)^5",
+    "L426": "K426*(1+E426)^5",
+    "H427": "G427+(L427-G427)/(L424-G424)*(H424-G424)",
+    "I427": "H427+(L427-G427)/(L424-G424)*(I424-H424)",
+    "J427": "I427+(L427-G427)/(L424-G424)*(J424-I424)",
+    "K427": "J427+(L427-G427)/(L424-G424)*(K424-J424)",
+    "L427": "L428*0.8",
+    "H428": "G428+(L428-G428)/(L424-G424)*(H424-G424)",
+    "I428": "H428+(L428-G428)/(L424-G424)*(I424-H424)",
+    "J428": "I428+(L428-G428)/(L424-G424)*(J424-I424)",
+    "K428": "J428+(L428-G428)/(L424-G424)*(K424-J424)",
+    "N428": "(O427/N427)^(1/9)-1"
+  }
+}
